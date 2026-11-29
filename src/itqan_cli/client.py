@@ -132,6 +132,19 @@ INVALID_API_KEY_MESSAGE = (
 )
 
 
+# The registry's version-resolution errors. Older registries sent them with 422,
+# newer ones with 400 (like every other validation error), so key on the name.
+VERSION_CONSTRAINT_ERRORS = frozenset(
+    {
+        "invalid_version_constraint",
+        "unsatisfiable_version_constraint",
+        "no_eligible_package_versions",
+        "canonical_version_collision",
+        "category_not_installable",
+    }
+)
+
+
 def _raise_if_invalid_key(response: requests.Response) -> None:
     """Turn the registry's `401 invalid_api_key` into one clear, actionable error."""
     if response.status_code != 401:
@@ -394,7 +407,9 @@ class RegistryClient:
         except Exception:
             message = response.text or message
 
-        if status_code == 401:
+        if error_name in VERSION_CONSTRAINT_ERRORS or status_code == 422:
+            friendly_msg = f"Cannot satisfy version constraints: {message}"
+        elif status_code == 401:
             friendly_msg = f"Authentication required (API key missing or invalid): {message}"
         elif status_code == 403:
             friendly_msg = f"Access denied for requested assets (approved access required): {message}"
@@ -405,8 +420,6 @@ class RegistryClient:
                 f"Version removed from the registry: {message} "
                 "Run `itqan install --force` to resolve another version, or change it in your manifest."
             )
-        elif status_code == 422:
-            friendly_msg = f"Cannot satisfy version constraints: {message}"
         else:
             friendly_msg = f"Registry API error [{status_code}]: {message}"
 
