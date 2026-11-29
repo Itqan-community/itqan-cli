@@ -1,3 +1,20 @@
+## v0.8.0 (2026-11-29)
+
+### Feat
+
+- `itqan browse` shows a recitation's timing level when the registry sends it: the CATEGORY column
+  reads `recitation (ayah timing)`, and `--json` includes `"timing_level"`. Nothing changes when
+  the registry doesn't send the field.
+
+### Fix
+
+- when the registry rejects your API key (not valid, revoked or expired), every command now says
+  so in one message and tells you to run `itqan login` with a new key, or `itqan logout` (and drop
+  `--api-key` / `ITQAN_API_KEY`) to continue without one. A failed `itqan install` no longer makes
+  a second catalog call that would fail on the same key.
+- "Cannot satisfy version constraints" is now picked from the registry's error name, so it still
+  shows when the registry reports these errors with status 400 instead of 422.
+
 ## v0.7.0 (2026-11-14)
 
 ### BREAKING CHANGE
