@@ -136,6 +136,62 @@ def test_resolve_manifest_where_no_version_satisfies_constraint_should_raise_reg
     assert "Cannot satisfy version constraints" in exc_info.value.message
 
 
+@pytest.mark.parametrize("status", [400, 422])
+@pytest.mark.parametrize(
+    "error_name",
+    [
+        "invalid_version_constraint",
+        "unsatisfiable_version_constraint",
+        "no_eligible_package_versions",
+        "canonical_version_collision",
+        "category_not_installable",
+    ],
+)
+@responses.activate
+def test_resolve_manifest_where_version_constraint_error_should_explain_it_on_old_and_new_registries(
+    error_name, status
+):
+    # Arrange: the registry moved these errors from 422 to 400; the name stays the same
+    base_url = "https://api.itqan.dev/api"
+    responses.add(
+        responses.POST,
+        f"{base_url}/packages/resolve/manifest/",
+        json={"error_name": error_name, "message": "No matching version", "extra": None},
+        status=status,
+    )
+    client = RegistryClient(base_url=base_url)
+
+    # Act
+    with pytest.raises(RegistryApiError) as exc_info:
+        client.resolve_manifest({"quran": "^99.0.0"})
+
+    # Assert
+    assert exc_info.value.message == "Cannot satisfy version constraints: No matching version"
+    assert exc_info.value.status_code == status
+    assert exc_info.value.error_name == error_name
+
+
+@responses.activate
+def test_resolve_manifest_where_other_400_error_should_not_blame_version_constraints():
+    # Arrange
+    base_url = "https://api.itqan.dev/api"
+    responses.add(
+        responses.POST,
+        f"{base_url}/packages/resolve/manifest/",
+        json={"error_name": "validation_error", "message": "Invalid Input", "extra": None},
+        status=400,
+    )
+    client = RegistryClient(base_url=base_url)
+
+    # Act
+    with pytest.raises(RegistryApiError) as exc_info:
+        client.resolve_manifest({"quran": "^1.0.0"})
+
+    # Assert
+    assert exc_info.value.message == "Registry API error [400]: Invalid Input"
+    assert exc_info.value.error_name == "validation_error"
+
+
 def test_registry_client_where_no_base_url_given_should_default_to_production():
     # Arrange / Act
     client = RegistryClient()
