@@ -358,6 +358,7 @@ class RegistryClient:
             )
         except requests.RequestException as exc:
             raise RegistryApiError(f"Failed to connect to package registry at {self.base_url}: {exc}") from exc
+        _raise_if_invalid_key(response)
         if response.status_code != 200:
             error_name: str | None = None
             try:
