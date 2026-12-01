@@ -348,3 +348,18 @@ def test_install_command_where_access_not_requested_should_hint_request_access(t
     # Assert
     assert result.exit_code == 1
     assert "itqan request-access tafsir-x" in result.output
+
+
+@responses.activate
+def test_request_access_command_where_key_rejected_should_show_the_standard_message():
+    # Arrange
+    credentials.save_api_key(REGISTRY, KEY)
+    _mock_request_access(status_code=401, error_name="invalid_api_key", message="Invalid API key.")
+
+    # Act
+    result = _run("request-access", "tafsir-x", "-u", "commercial", "--registry-url", REGISTRY)
+
+    # Assert
+    assert result.exit_code == 1
+    assert "rejected your API key" in result.output
+    assert "itqan logout" in result.output

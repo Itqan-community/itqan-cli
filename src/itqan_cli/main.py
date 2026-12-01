@@ -1039,7 +1039,9 @@ def request_access_command(
         if exc.error_name == "access_not_required":
             click.echo(f"{slug} is open access; no request is needed. Add it with `itqan add {slug}`.")
             return
-        if exc.status_code == 401:
+        if exc.error_name == INVALID_API_KEY:
+            click.echo(f"Error: {exc.message}", err=True)
+        elif exc.status_code == 401:
             click.echo(f"Error: {registry_url} did not accept the API key. Run `itqan login` again.", err=True)
         elif exc.status_code == 404:
             click.echo(
