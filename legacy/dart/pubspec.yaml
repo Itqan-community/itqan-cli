@@ -1,0 +1,21 @@
+name: itqan_cli
+description: >-
+  itqan_cli is now quran_pm. This last release depends on quran_pm and keeps the itqan command
+  working, with a note about the new name.
+version: 0.10.0
+homepage: https://github.com/Itqan-community/quran-pm
+repository: https://github.com/Itqan-community/quran-pm/tree/main/legacy/dart
+topics: [quran, flutter, assets, cli]
+platforms:
+  linux:
+  macos:
+  windows:
+
+environment:
+  sdk: ^3.5.0
+
+executables:
+  itqan: itqan
+
+dependencies:
+  quran_pm: ^0.10.0

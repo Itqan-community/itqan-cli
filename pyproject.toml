@@ -63,7 +63,7 @@ packages = ["src/quran_pm"]
 [tool.hatch.build.targets.sdist]
 # The source archive is for building and testing the package, not for
 # developing it: leave out CI, editor and lock files.
-exclude = [".github", ".pre-commit-config.yaml", "uv.lock", ".idea"]
+exclude = [".github", ".pre-commit-config.yaml", "uv.lock", ".idea", "legacy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
