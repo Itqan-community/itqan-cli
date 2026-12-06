@@ -41,7 +41,8 @@ Directory cacheDir(Map<String, String> env, {String? os}) {
   final sep = os == 'windows' ? r'\' : '/';
   String join(String base, List<String> parts) => [base, ...parts].join(sep);
 
-  final override = env['ITQAN_CACHE_DIR'];
+  // QURAN_PM_CACHE_DIR, or itqan-cli's ITQAN_CACHE_DIR when it isn't set.
+  final override = env['QURAN_PM_CACHE_DIR'] ?? env['ITQAN_CACHE_DIR'];
   if (override != null && override.isNotEmpty) return Directory(join(override, ['bin']));
   final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
   return Directory(switch (os) {
@@ -141,7 +142,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
       throw LauncherException('There is no quran binary for ${Abi.current()}. '
           'Install it with Python instead: pipx install quran-pm');
     }
-    final override = env['ITQAN_CLI_DOWNLOAD_URL'];
+    final override = env['QURAN_PM_DOWNLOAD_URL'] ?? env['ITQAN_CLI_DOWNLOAD_URL'];
     binary = await ensureBinary(
       version: cliVersion,
       suffix: suffix,

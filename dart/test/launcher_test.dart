@@ -28,8 +28,10 @@ void main() {
   });
 
   group('cacheDir', () {
-    test('honours ITQAN_CACHE_DIR', () {
-      expect(cacheDir({'ITQAN_CACHE_DIR': '/c', 'HOME': '/h'}, os: 'linux').path, '/c/bin');
+    test('honours QURAN_PM_CACHE_DIR, then the old ITQAN_CACHE_DIR', () {
+      expect(cacheDir({'QURAN_PM_CACHE_DIR': '/c', 'HOME': '/h'}, os: 'linux').path, '/c/bin');
+      expect(cacheDir({'ITQAN_CACHE_DIR': '/o', 'HOME': '/h'}, os: 'linux').path, '/o/bin');
+      expect(cacheDir({'QURAN_PM_CACHE_DIR': '/c', 'ITQAN_CACHE_DIR': '/o'}, os: 'linux').path, '/c/bin');
     });
 
     test('follows each OS convention', () {
@@ -135,7 +137,7 @@ void main() {
     final name = binaryName(cliVersion, suffix);
     await File('${tmp.path}/$name').writeAsBytes(bytes);
     await File('${tmp.path}/SHA256SUMS').writeAsString('${sha256.convert(bytes)}  $name\n');
-    final env = {'ITQAN_CLI_DOWNLOAD_URL': tmp.uri.toString(), 'ITQAN_CACHE_DIR': '${tmp.path}/cache'};
+    final env = {'QURAN_PM_DOWNLOAD_URL': tmp.uri.toString(), 'QURAN_PM_CACHE_DIR': '${tmp.path}/cache'};
 
     expect(await run(['3'], environment: env), 3);
     expect(await run(['0'], environment: env), 0);
