@@ -47,14 +47,14 @@ class QuranPm < Formula
   end
 
   def install
-    bin.install Dir["quran-*"].first => "quran"
-    bin.install_symlink "quran" => "quran-pm"
+    bin.install Dir["quran-pm-*"].first => "quran-pm"
+    bin.install_symlink "quran-pm" => "quran"
     # The command's old name, until it is retired. Run under this name, it prints a rename notice.
-    bin.install_symlink "quran" => "itqan"
+    bin.install_symlink "quran-pm" => "itqan"
   end
 
   test do
-    assert_equal "quran, version #{{version}}", shell_output("#{{bin}}/quran --version").strip
+    assert_equal "quran-pm, version #{{version}}", shell_output("#{{bin}}/quran-pm --version").strip
   end
 end
 """
@@ -73,7 +73,7 @@ def parse_checksums(text: str) -> dict[str, str]:
 def render(version: str, checksums: dict[str, str]) -> str:
     blocks = {}
     for (os, cpu), suffix in PLATFORMS.items():
-        name = f"quran-{version}-{suffix}"
+        name = f"quran-pm-{version}-{suffix}"
         if name not in checksums:
             raise ValueError(f"{name} is missing from SHA256SUMS")
         url = f"https://github.com/{REPO}/releases/download/v{version}/{name}"

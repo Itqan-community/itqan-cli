@@ -37,7 +37,7 @@ jobs:
           if-no-files-found: error
 
   smoke:
-    # Install the packed packages into an empty project, as a user would, and run `quran`.
+    # Install the packed packages into an empty project, as a user would, and run `quran-pm` and its alias `quran`.
     name: smoke ${{ matrix.platform }}
     needs: pack
     runs-on: ${{ matrix.runner }}
@@ -69,13 +69,14 @@ jobs:
           cp npm-dist/quran-pm-*.tgz npm-dist/itqan-community-cli-${{ matrix.platform }}-*.tgz "$RUNNER_TEMP/project"
           cd "$RUNNER_TEMP/project"
           npm init -y
-          npm pkg set scripts.assets="quran install"
+          npm pkg set scripts.assets="quran-pm install"
           # Only this platform's package is installed from a local file; the other optional
           # dependencies may not be on npm yet, and npm skips them.
           npm install --save-dev ./*.tgz
+          npx --no-install quran-pm --version
           npx --no-install quran --version
           npx --no-install quran-pm --help
           export QURAN_PM_CONFIG_DIR="$RUNNER_TEMP/quran-pm-config"
-          npx --no-install quran init
+          npx --no-install quran-pm init
           npm run assets
           test -f quran-assets.lock

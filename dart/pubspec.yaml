@@ -1,7 +1,7 @@
 name: quran_pm
 description: >-
   quran-pm, the Quran package manager: install and pin Quranic assets (mushafs, tafsirs,
-  translations, fonts) in Dart and Flutter projects. Runs the standalone quran binary; no Python needed.
+  translations, fonts) in Dart and Flutter projects. Runs the standalone quran-pm binary; no Python needed.
 # Set on each release by scripts/dart_package.py, to the CLI version it runs.
 version: 0.0.0-dev
 homepage: https://github.com/Itqan-community/quran-pm
@@ -17,8 +17,8 @@ environment:
   sdk: ^3.5.0
 
 executables:
-  quran: quran
-  quran-pm: quran
+  quran-pm: quran_pm
+  quran: quran_pm
 
 dependencies:
   crypto: ^3.0.6

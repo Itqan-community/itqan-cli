@@ -34,7 +34,7 @@ jobs:
         run: uv build
 
       - name: Smoke-test the wheel
-        run: uv tool run --from ./dist/*.whl quran --version
+        run: uv tool run --from ./dist/*.whl quran-pm --version
 
       - uses: actions/upload-artifact@v7
         with:
