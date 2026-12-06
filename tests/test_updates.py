@@ -1,5 +1,5 @@
 """Telling users that newer versions of their installed assets exist: the notice
-after `itqan install`, and `itqan outdated`."""
+after `quran install`, and `quran outdated`."""
 
 import json
 from pathlib import Path
@@ -89,7 +89,7 @@ def test_install_command_where_newer_version_in_range_should_suggest_install_for
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "1 asset has a newer version within your manifest's range: run `itqan install --force`" in result.output
+    assert "1 asset has a newer version within your manifest's range: run `quran install --force`" in result.output
     assert "outside" not in result.output
 
 
@@ -104,7 +104,7 @@ def test_install_command_where_newer_version_beyond_range_should_suggest_outdate
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "1 asset has a newer version outside your manifest's range: run `itqan outdated`" in result.output
+    assert "1 asset has a newer version outside your manifest's range: run `quran outdated`" in result.output
     assert "within" not in result.output
 
 
@@ -223,4 +223,4 @@ def test_outdated_command_where_no_lockfile_should_ask_to_install_first(tmp_path
 
     # Assert
     assert result.exit_code == 1
-    assert "run `itqan install` first" in result.output
+    assert "run `quran install` first" in result.output

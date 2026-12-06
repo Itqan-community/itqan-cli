@@ -1,7 +1,7 @@
 [project]
-name = "itqan-cli"
+name = "quran-pm"
 version = "0.9.0"
-description = "Itqan Quranic Asset Manager: install and pin Itqan Quranic assets in your project."
+description = "quran-pm, the Quran package manager: install and pin Quranic assets (mushafs, tafsirs, translations, fonts) from Itqan's Fanar registry in your project."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -10,7 +10,7 @@ authors = [
     { name = "Hassaan Alansary", email = "hassaanalansary@yahoo.com" },
     { name = "Itqan" },
 ]
-keywords = ["itqan", "quran", "quranic", "tafsir", "mushaf", "assets", "package-manager", "cli"]
+keywords = ["quran-pm", "itqan", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "package-manager", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -32,14 +32,14 @@ dependencies = [
 ]
 
 [project.scripts]
-itqan = "quran_pm.main:cli"
-# Same CLI under the package name, so `pipx install itqan-cli` then `itqan-cli ...` works too.
-itqan-cli = "quran_pm.main:cli"
+quran = "quran_pm.main:cli"
+# Same CLI under the package name, so `pipx install quran-pm` then `quran-pm ...` works too.
+quran-pm = "quran_pm.main:cli"
 
 [project.urls]
-Homepage = "https://github.com/Itqan-community/itqan-cli"
-Repository = "https://github.com/Itqan-community/itqan-cli"
-Issues = "https://github.com/Itqan-community/itqan-cli/issues"
+Homepage = "https://github.com/Itqan-community/quran-pm"
+Repository = "https://github.com/Itqan-community/quran-pm"
+Issues = "https://github.com/Itqan-community/quran-pm/issues"
 "Manifest format" = "https://github.com/Itqan-community/cms-backend/blob/main/docs/ASSET_MANIFEST.md"
 
 [dependency-groups]

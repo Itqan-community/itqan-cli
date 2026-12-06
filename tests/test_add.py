@@ -1,4 +1,4 @@
-"""`itqan add`: add assets to the manifest by name, then install them."""
+"""`quran add`: add assets to the manifest by name, then install them."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import responses
 from responses import matchers
 
 from quran_pm.add import parse_spec, set_entry_version
-from quran_pm.exceptions import ItqanCliError, ManifestError
+from quran_pm.exceptions import ManifestError, QuranPmError
 from quran_pm.main import cli
 from quran_pm.manifest import parse_manifest_content
 
@@ -183,7 +183,7 @@ def test_add_command_where_asset_unknown_should_fail_and_suggest_browse(tmp_path
     # Assert
     assert result.exit_code == 1
     assert "No installable asset named 'jalalayn'" in result.output
-    assert "itqan browse jalalayn" in result.output
+    assert "quran browse jalalayn" in result.output
     assert not (tmp_path / "itqan-assets.yaml").exists()
 
 
@@ -231,7 +231,7 @@ def test_parse_spec_where_range_given_should_split_it():
 
 
 def test_parse_spec_where_name_missing_should_raise():
-    with pytest.raises(ItqanCliError):
+    with pytest.raises(QuranPmError):
         parse_spec("@^1.0.0")
 
 

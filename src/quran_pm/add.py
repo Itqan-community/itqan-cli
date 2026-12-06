@@ -1,4 +1,4 @@
-"""`itqan add`: add assets to the manifest by name, like `uv add` or `npm install <pkg>`.
+"""`quran add`: add assets to the manifest by name, like `uv add` or `npm install <pkg>`.
 
 The pieces are plain functions; `main.add_command` does the I/O.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from quran_pm.client import CatalogLanguage, CatalogPackage
-from quran_pm.exceptions import ItqanCliError, ManifestError
+from quran_pm.exceptions import ManifestError, QuranPmError
 from quran_pm.manifest import AssetManifest, parse_manifest_content
 from quran_pm.semver import parse_constraint
 
@@ -17,18 +17,18 @@ def parse_spec(spec: str) -> tuple[str, str | None]:
     """``slug`` or ``slug@range`` → (slug, range or None).
 
     Raises:
-        ItqanCliError when the slug is empty or the range isn't valid.
+        QuranPmError when the slug is empty or the range isn't valid.
     """
     slug, sep, constraint = spec.partition("@")
     slug = slug.strip()
     if not slug:
-        raise ItqanCliError(f"Missing asset name in {spec!r}.")
+        raise QuranPmError(f"Missing asset name in {spec!r}.")
     if not sep:
         return slug, None
     try:
         parse_constraint(constraint)
     except ValueError as exc:
-        raise ItqanCliError(f"Invalid version range in {spec!r}: {exc}.") from exc
+        raise QuranPmError(f"Invalid version range in {spec!r}: {exc}.") from exc
     return slug, constraint.strip()
 
 
@@ -36,7 +36,7 @@ def pick_language(package: CatalogPackage, language: str | None) -> CatalogLangu
     """The rendition to add: ``language``, or the source language when None.
 
     Raises:
-        ItqanCliError when the asset has no such language.
+        QuranPmError when the asset has no such language.
     """
     if language is None:
         source = next((lang for lang in package.languages if lang.is_source), None)
@@ -49,7 +49,7 @@ def pick_language(package: CatalogPackage, language: str | None) -> CatalogLangu
         if match is not None:
             return match
     available = ", ".join(lang.language or "source" for lang in package.languages) or "none"
-    raise ItqanCliError(f"{package.slug} is not available in {language or 'any language'}; it has: {available}.")
+    raise QuranPmError(f"{package.slug} is not available in {language or 'any language'}; it has: {available}.")
 
 
 def existing_entry(manifest: AssetManifest | None, package: CatalogPackage, language: CatalogLanguage) -> str | None:

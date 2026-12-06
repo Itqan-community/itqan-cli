@@ -141,7 +141,7 @@ def _error_detail(response: requests.Response) -> str:
 INVALID_API_KEY = "invalid_api_key"
 INVALID_API_KEY_MESSAGE = (
     "The registry rejected your API key: it is not valid, was revoked or has expired. "
-    "Run `itqan login` with a new key, or `itqan logout` (and drop --api-key / ITQAN_API_KEY) "
+    "Run `quran login` with a new key, or `quran logout` (and drop --api-key / ITQAN_API_KEY) "
     "to continue without one."
 )
 
@@ -478,7 +478,7 @@ class RegistryClient:
         elif status_code == 410:
             friendly_msg = (
                 f"Version removed from the registry: {message} "
-                "Run `itqan install --force` to resolve another version, or change it in your manifest."
+                "Run `quran install --force` to resolve another version, or change it in your manifest."
             )
         else:
             friendly_msg = f"Registry API error [{status_code}]: {message}"

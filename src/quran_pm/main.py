@@ -1,4 +1,4 @@
-"""Itqan CLI entrypoint implementing the `itqan` commands."""
+"""quran-pm entrypoint implementing the `quran` commands."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from quran_pm.client import (
 )
 from quran_pm.columns_comment import refresh_blocks
 from quran_pm.downloader import AssetDownloader
-from quran_pm.exceptions import ItqanCliError, ManifestError, RegistryApiError
+from quran_pm.exceptions import ManifestError, QuranPmError, RegistryApiError
 from quran_pm.init_template import pick_samples, render_fallback, render_from_catalog, render_header
 from quran_pm.lockfile import (
     AssetLockfile,
@@ -38,9 +38,9 @@ DEFAULT_ASSETS_DIR = "assets"
 
 
 @click.group()
-@click.version_option(package_name="itqan-cli", prog_name="itqan")
+@click.version_option(package_name="quran-pm", prog_name="quran")
 def cli() -> None:
-    """Itqan Quranic Asset Manager.
+    """quran-pm: the Quran package manager.
 
     Install and pin Itqan Quranic assets in your project.
     """
@@ -189,7 +189,7 @@ def _run_install(
 
     click.echo(f"Success! {len(download_summary)} asset(s) materialized successfully.")
     if not manifest.assets:
-        click.echo(f"{m_path.name} has no assets yet: run `itqan browse` to add some, or uncomment its examples.")
+        click.echo(f"{m_path.name} has no assets yet: run `quran browse` to add some, or uncomment its examples.")
     _notify_updates(resolved_payloads, manifest)
     return 0
 
@@ -314,7 +314,7 @@ def install_command(
             no_progress=no_progress,
         )
         sys.exit(exit_code)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         # A rejected key fails every catalog call too, so there is nothing more to explain.
         if isinstance(exc, RegistryApiError) and exc.status_code in (401, 403) and exc.error_name != INVALID_API_KEY:
@@ -334,7 +334,7 @@ def _warn_withdrawn(resolved_payloads: list[ResolvedAssetPayload]) -> None:
         reason = f": {item.withdrawal_reason}" if item.withdrawal_reason else "."
         click.secho(
             f"Warning: {item.entry_name} {item.resolved_version} was withdrawn by its publisher{reason}\n"
-            "  Run `itqan install --force` to move to a supported version "
+            "  Run `quran install --force` to move to a supported version "
             "(or change its version in your manifest if it is pinned there).",
             fg="yellow",
             err=True,
@@ -347,12 +347,12 @@ def _interactive_terminal() -> bool:
 
 
 def _api_key(api_key: str | None, registry_url: str) -> str | None:
-    """--api-key / ITQAN_API_KEY when given, else the key `itqan login` saved for this registry."""
+    """--api-key / ITQAN_API_KEY when given, else the key `quran login` saved for this registry."""
     if api_key:
         return api_key
     try:
         return credentials.load_api_key(registry_url)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Warning: {exc.message}", err=True)
         return None
 
@@ -363,16 +363,16 @@ def _explain_access(m_path: Path, registry_url: str, api_key: str | None) -> Non
     try:
         manifest = load_manifest(m_path)
         catalog = {p.slug: p for p in RegistryClient(base_url=registry_url, api_key=api_key).list_all_packages()}
-    except ItqanCliError:
+    except QuranPmError:
         return
     declared = {entry.asset or entry.slug for entry in manifest.assets.values()}
     for line in browse.access_footer([catalog[slug] for slug in sorted(declared) if slug in catalog], bool(api_key)):
         click.echo(line, err=True)
 
 
-# Alias: `itqan sync` runs `install`
+# Alias: `quran sync` runs `install`
 sync_command = copy.copy(install_command)
-sync_command.short_help = "Same as `itqan install`."
+sync_command.short_help = "Same as `quran install`."
 cli.add_command(sync_command, name="sync")
 
 
@@ -413,7 +413,7 @@ def outdated_command(
     """List the locked assets that have newer versions.
 
     "In range" is the newest version the manifest's range allows, which
-    `itqan install --force` installs. "Latest" is the newest version overall;
+    `quran install --force` installs. "Latest" is the newest version overall;
     when the range doesn't allow it, change the range in the manifest to get it.
     Downloads nothing and changes no files.
     """
@@ -424,8 +424,8 @@ def outdated_command(
             LockfileState.ABSENT: f"No manifest found at {m_path}.",
             LockfileState.INVALID: "Manifest or lockfile is invalid or malformed.",
             LockfileState.ORPHAN: f"Lockfile exists but manifest {m_path} is missing.",
-            LockfileState.MISSING: "No lockfile yet: run `itqan install` first.",
-            LockfileState.STALE: "The lockfile doesn't match the manifest: run `itqan install` first.",
+            LockfileState.MISSING: "No lockfile yet: run `quran install` first.",
+            LockfileState.STALE: "The lockfile doesn't match the manifest: run `quran install` first.",
         }
         click.echo(f"Error: {reasons[state]}", err=True)
         sys.exit(1)
@@ -435,7 +435,7 @@ def outdated_command(
     try:
         client = RegistryClient(base_url=registry_url, api_key=api_key)
         payloads = client.resolve_manifest(_locked_requests(manifest, lockfile)) if lockfile.assets else []
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
 
@@ -478,7 +478,7 @@ def outdated_command(
     "assets_dir",
     default=DEFAULT_ASSETS_DIR,
     show_default=True,
-    help="Folder, relative to the manifest, that `itqan install` downloads into.",
+    help="Folder, relative to the manifest, that `quran install` downloads into.",
 )
 @click.option(
     "--registry-url",
@@ -499,7 +499,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
 
     The examples are real assets from the registry, or placeholders when it
     can't be reached. Uncomment the ones you want, or add assets with
-    `itqan browse`, which init offers to run when used in a terminal.
+    `quran browse`, which init offers to run when used in a terminal.
     """
     m_path = Path(manifest_path)
     if m_path.exists() and not force:
@@ -521,7 +521,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
         click.echo(f"Warning: Could not reach the registry ({exc.message}); writing commented examples.", err=True)
         samples = []
         content = render_fallback(assets_dir, reason="Could not reach the registry,")
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
 
@@ -533,7 +533,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
     if _interactive_terminal():
         import questionary
 
-        if questionary.confirm("Run `itqan browse` now to pick assets to add?", default=True).ask():
+        if questionary.confirm("Run `quran browse` now to pick assets to add?", default=True).ask():
             browse_command.callback(
                 query=None,
                 category=None,
@@ -546,11 +546,11 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
                 api_key=api_key,
             )
             return
-    click.echo("Next, run `itqan browse` to find assets and add them to it, or uncomment the examples.")
+    click.echo("Next, run `quran browse` to find assets and add them to it, or uncomment the examples.")
     if flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC):
-        click.echo(f"Then run `itqan install --flutter` to download them and list them in {flutter_pubspec.PUBSPEC}.")
+        click.echo(f"Then run `quran install --flutter` to download them and list them in {flutter_pubspec.PUBSPEC}.")
     else:
-        click.echo("Then run `itqan install` to download them.")
+        click.echo("Then run `quran install` to download them.")
 
 
 @cli.command("browse", short_help="Search the catalog and add assets to the manifest.")
@@ -622,7 +622,7 @@ def browse_command(
         targets = browse.manifest_targets(manifest)
         client = RegistryClient(base_url=registry_url, api_key=api_key)
         packages = client.list_all_packages(search=query, category=category, tag=tag)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
 
@@ -657,7 +657,7 @@ def browse_command(
 
     try:
         added = _add_to_manifest(m_path, manifest, picks)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
     if not added:
@@ -670,7 +670,7 @@ def browse_command(
     # In a Flutter project, offer the install that also lists the folders in pubspec.yaml;
     # the question names --flutter, so saying yes is the opt-in.
     flutter = flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC)
-    command = "itqan install --flutter" if flutter else "itqan install"
+    command = "quran install --flutter" if flutter else "quran install"
     if questionary.confirm(f"Run `{command}` now?", default=True).ask():
         install_command.callback(
             manifest_path=str(m_path),
@@ -753,7 +753,7 @@ def add_command(
 ) -> None:
     """Add assets to itqan-assets.yaml, then install them.
 
-    ASSET is the asset's name in the catalog, as `itqan browse` shows it. Add
+    ASSET is the asset's name in the catalog, as `quran browse` shows it. Add
     @RANGE to choose which versions it accepts, as in `tafsir-jalalayn@~2.1`;
     without it, the entry accepts the newest version and later compatible ones
     (`^`). An asset already in the manifest gets the new range. The manifest is
@@ -806,7 +806,7 @@ def add_command(
         if entries or changed:
             m_path.parent.mkdir(parents=True, exist_ok=True)
             m_path.write_text(content, encoding="utf-8")
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
 
@@ -815,7 +815,7 @@ def add_command(
     if changed:
         click.echo(f"Updated in {m_path}: {', '.join(changed)}")
     if not install:
-        click.echo("Run `itqan install` when you're ready to download them.")
+        click.echo("Run `quran install` when you're ready to download them.")
         return
     install_command.callback(
         manifest_path=str(m_path),
@@ -831,11 +831,11 @@ def _find_package(client: RegistryClient, slug: str) -> CatalogPackage:
     """The catalog asset named ``slug``.
 
     Raises:
-        ItqanCliError when the catalog has no installable asset by that name.
+        QuranPmError when the catalog has no installable asset by that name.
     """
     package = next((p for p in client.list_all_packages(search=slug) if p.slug == slug), None)
     if package is None:
-        raise ItqanCliError(f"No installable asset named {slug!r}. Search for it with `itqan browse {slug}`.")
+        raise QuranPmError(f"No installable asset named {slug!r}. Search for it with `quran browse {slug}`.")
     return package
 
 
@@ -886,7 +886,7 @@ def autoupdate_command(
 ) -> None:
     """Add a GitHub Actions workflow that keeps your assets up to date.
 
-    On a schedule, the workflow runs `itqan install --force`, which picks the
+    On a schedule, the workflow runs `quran install --force`, which picks the
     newest versions your manifest allows, and opens a pull request (or updates
     the open one) when that changes the lockfile. It runs from the current
     folder with the --manifest and --lockfile given here.
@@ -896,7 +896,7 @@ def autoupdate_command(
     try:
         schedule = autoupdate.validate_schedule(schedule)
         if not m_path.is_file():
-            raise ManifestError(f"No manifest found at {m_path}. Run `itqan init` or `itqan add` first.")
+            raise ManifestError(f"No manifest found at {m_path}. Run `quran init` or `quran add` first.")
         root = autoupdate.find_repo_root(cwd)
         if root is None:
             click.echo("Warning: not in a git repository; treating the current folder as its root.", err=True)
@@ -917,13 +917,13 @@ def autoupdate_command(
             install_args.append("--flutter")
         out = Path(output_path) if output_path else root / ".github" / "workflows" / autoupdate.WORKFLOW_FILE
         if out.exists() and not force:
-            raise ItqanCliError(f"{out} already exists. Use --force to overwrite it.")
+            raise QuranPmError(f"{out} already exists. Use --force to overwrite it.")
         content = autoupdate.render_workflow(
             install_args=install_args, working_directory=str(workdir), schedule=schedule
         )
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(content, encoding="utf-8")
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
     except OSError as exc:
@@ -976,12 +976,12 @@ def login_command(registry_url: str, api_key: str | None) -> None:
             sys.exit(exc.exit_code)
         account = None  # a registry without the key check: save the key unverified
         click.echo(f"Warning: {registry_url} can't check API keys; saving it unverified.", err=True)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
     try:
         path = credentials.save_api_key(registry_url, api_key)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
     if account is None:
@@ -1010,19 +1010,19 @@ def login_command(registry_url: str, api_key: str | None) -> None:
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
-@click.option("--api-key", envvar="ITQAN_API_KEY", default=None, help="API key; the one from `itqan login` by default.")
+@click.option("--api-key", envvar="ITQAN_API_KEY", default=None, help="API key; the one from `quran login` by default.")
 def request_access_command(
     slug: str, intended_use: str | None, purpose: str | None, registry_url: str, api_key: str | None
 ) -> None:
     """Request access to SLUG, an asset its publisher approves developer by developer.
 
-    Needs an API key (`itqan login`). Asking again while a request is pending
+    Needs an API key (`quran login`). Asking again while a request is pending
     does nothing new; it only reports the status. Once the publisher approves,
-    `itqan install` can download the asset.
+    `quran install` can download the asset.
     """
     api_key = _api_key(api_key, registry_url)
     if not api_key:
-        click.echo("Error: Requesting access needs an API key. Run `itqan login` first.", err=True)
+        click.echo("Error: Requesting access needs an API key. Run `quran login` first.", err=True)
         sys.exit(1)
     if intended_use is None:
         if not _interactive_terminal():
@@ -1037,26 +1037,26 @@ def request_access_command(
         )
     except RegistryApiError as exc:
         if exc.error_name == "access_not_required":
-            click.echo(f"{slug} is open access; no request is needed. Add it with `itqan add {slug}`.")
+            click.echo(f"{slug} is open access; no request is needed. Add it with `quran add {slug}`.")
             return
         if exc.error_name == INVALID_API_KEY:
             click.echo(f"Error: {exc.message}", err=True)
         elif exc.status_code == 401:
-            click.echo(f"Error: {registry_url} did not accept the API key. Run `itqan login` again.", err=True)
+            click.echo(f"Error: {registry_url} did not accept the API key. Run `quran login` again.", err=True)
         elif exc.status_code == 404:
             click.echo(
-                f"Error: No asset named {slug!r} on {registry_url}. Search for it with `itqan browse {slug}`.",
+                f"Error: No asset named {slug!r} on {registry_url}. Search for it with `quran browse {slug}`.",
                 err=True,
             )
         else:
             click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
 
     if result.status == "approved":
-        click.echo(f"Access to {slug} is approved. Run `itqan add {slug}` to install it.")
+        click.echo(f"Access to {slug} is approved. Run `quran add {slug}` to install it.")
         return
     if result.created:
         click.echo(f"Requested access to {slug}; the publisher will review it.")
@@ -1064,7 +1064,7 @@ def request_access_command(
         click.echo(f"You already asked for access to {slug}; it is still {result.status}.")
     if result.access_request_url:
         click.echo(f"Follow it at {result.access_request_url}")
-    click.echo("Check the status with `itqan browse`; once it shows `granted`, run `itqan install`.")
+    click.echo("Check the status with `quran browse`; once it shows `granted`, run `quran install`.")
 
 
 @cli.command("logout", short_help="Remove the saved API key.")
@@ -1076,10 +1076,10 @@ def request_access_command(
     help="Registry whose saved key to remove.",
 )
 def logout_command(registry_url: str) -> None:
-    """Remove the API key `itqan login` saved for the registry."""
+    """Remove the API key `quran login` saved for the registry."""
     try:
         removed = credentials.delete_api_key(registry_url)
-    except ItqanCliError as exc:
+    except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
     click.echo(f"Removed the saved key for {registry_url}." if removed else f"No key saved for {registry_url}.")

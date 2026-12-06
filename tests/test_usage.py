@@ -14,7 +14,7 @@ from quran_pm.credentials import config_dir
 from quran_pm.lockfile import AssetLockfile, LockfileEntry, serialize_lockfile
 from quran_pm.main import cli
 
-USER_AGENT = f"itqan-cli/{version('itqan-cli')}"
+USER_AGENT = f"quran-pm/{version('quran-pm')}"
 
 
 def _id_file() -> Path:

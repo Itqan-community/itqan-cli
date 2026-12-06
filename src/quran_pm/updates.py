@@ -11,7 +11,7 @@ from quran_pm.semver import SemVer, matches_constraint, parse_constraint, parse_
 @dataclass(frozen=True, slots=True)
 class AssetUpdate:
     """``in_range``: a newer version the manifest's range allows, which
-    `itqan install --force` installs. ``beyond_range``: a newer version the range
+    `quran install --force` installs. ``beyond_range``: a newer version the range
     doesn't allow, which needs a manifest change. Either may be None."""
 
     name: str
@@ -49,10 +49,10 @@ def summary_lines(updates: list[AssetUpdate]) -> list[str]:
     if in_range:
         lines.append(
             f"{_count(in_range)} a newer version within your manifest's range: "
-            "run `itqan install --force` to update."
+            "run `quran install --force` to update."
         )
     if beyond:
-        lines.append(f"{_count(beyond)} a newer version outside your manifest's range: run `itqan outdated` to see.")
+        lines.append(f"{_count(beyond)} a newer version outside your manifest's range: run `quran outdated` to see.")
     return lines
 
 
