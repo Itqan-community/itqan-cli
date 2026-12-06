@@ -1,7 +1,6 @@
 """The itqan-cli names quran-pm still accepts: new names win, old ones keep working."""
 
 import json
-from pathlib import Path
 import uuid
 
 from click.testing import CliRunner
@@ -350,7 +349,10 @@ def test_flutter_render_where_old_block_and_new_prefix_should_rewrite_with_new_m
 
     # Assert
     assert "# itqan:" not in updated
-    assert "    # quran-pm:start (managed by `quran install`, do not edit)\n    - assets/a/\n    # quran-pm:end\n" in updated
+    assert (
+        "    # quran-pm:start (managed by `quran install`, do not edit)\n    - assets/a/\n    # quran-pm:end\n"
+        in updated
+    )
 
 
 def test_flutter_render_where_old_prefix_should_keep_old_markers():
