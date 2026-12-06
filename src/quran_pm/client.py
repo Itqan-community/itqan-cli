@@ -141,7 +141,7 @@ def _error_detail(response: requests.Response) -> str:
 INVALID_API_KEY = "invalid_api_key"
 INVALID_API_KEY_MESSAGE = (
     "The registry rejected your API key: it is not valid, was revoked or has expired. "
-    "Run `quran login` with a new key, or `quran logout` (and drop --api-key / ITQAN_API_KEY) "
+    "Run `quran login` with a new key, or `quran logout` (and drop --api-key / QURAN_PM_API_KEY) "
     "to continue without one."
 )
 

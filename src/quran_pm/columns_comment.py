@@ -1,4 +1,4 @@
-"""The `# itqan:columns` comment block above a manifest entry.
+"""The `# quran-pm:columns` comment block above a manifest entry.
 
 A translation or tafsir can have several text columns; the registry describes
 the file (template, CSV header, columns with labels) as `structure`. The block
@@ -6,6 +6,9 @@ tells whoever reads the manifest what the downloaded CSV holds. Its format is
 shared byte for byte with the registry's Dependabot (see the backend's
 docs/ASSET_MANIFEST.md, "Column comment block"), so only lines carrying the
 marker are ever replaced.
+
+Blocks with the old `# itqan:columns` marker are recognised and replaced too. Which marker is
+written follows the manifest's name (see ``names.comment_prefix``).
 """
 
 from __future__ import annotations
@@ -13,10 +16,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
+from quran_pm import names
 from quran_pm.exceptions import ManifestError
 from quran_pm.manifest import ASSETS_KEY_LINE, parse_manifest_content
 
-MARKER = "# itqan:columns"
+MARKER = names.COMMENT_PREFIX + "columns"
+OLD_MARKER = names.OLD_COMMENT_PREFIX + "columns"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,16 +46,16 @@ def _one_line(value: str) -> str:
     return " ".join(value.split())
 
 
-def render_block(structure: PackageStructure, indent: str) -> list[str]:
+def render_block(structure: PackageStructure, indent: str, marker: str = MARKER) -> list[str]:
     """The block's lines at ``indent``; none for a single-column asset."""
     if len(structure.columns) <= 1:
         return []
     header = ", ".join(_one_line(name) for name in structure.header)
-    lines = [f"{indent}{MARKER} CSV, one row per {_one_line(structure.template)}: {header}"]
+    lines = [f"{indent}{marker} CSV, one row per {_one_line(structure.template)}: {header}"]
     for column in structure.columns:
         labels = " / ".join(_one_line(label) for label in (column.label_en, column.label_ar) if _one_line(label))
         if labels:
-            lines.append(f"{indent}{MARKER}   {_one_line(column.key)}: {labels}")
+            lines.append(f"{indent}{marker}   {_one_line(column.key)}: {labels}")
     return lines
 
 
@@ -90,7 +95,7 @@ def replace_block(content: str, name: str, block: list[str]) -> str:
     if index is None:
         return content
     start = index
-    while start > 0 and lines[start - 1].lstrip().startswith(MARKER):
+    while start > 0 and lines[start - 1].lstrip().startswith((MARKER, OLD_MARKER)):
         start -= 1
     updated = "\n".join(lines[:start] + block + lines[index:])
     if updated == content:
@@ -102,7 +107,7 @@ def replace_block(content: str, name: str, block: list[str]) -> str:
     return updated
 
 
-def refresh_blocks(content: str, payloads: list) -> str:
+def refresh_blocks(content: str, payloads: list, marker: str = MARKER) -> str:
     """``content`` with each resolved entry's block matching its resolved version.
 
     Entries whose registry reported no ``structure`` (older registries, other
@@ -114,5 +119,5 @@ def refresh_blocks(content: str, payloads: list) -> str:
         indent = entry_indent(content, payload.entry_name)
         if indent is None:
             continue
-        content = replace_block(content, payload.entry_name, render_block(payload.structure, indent))
+        content = replace_block(content, payload.entry_name, render_block(payload.structure, indent, marker))
     return content

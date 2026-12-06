@@ -12,7 +12,7 @@ import shutil
 from typing import TYPE_CHECKING, Any
 
 from quran_pm.client import CatalogLanguage, CatalogPackage
-from quran_pm.columns_comment import render_block
+from quran_pm.columns_comment import MARKER, render_block
 from quran_pm.exceptions import ManifestError
 from quran_pm.init_template import entry_lines
 from quran_pm.manifest import ASSETS_KEY_LINE, AssetManifest, parse_manifest_content
@@ -34,9 +34,9 @@ class NewEntry:
     language: CatalogLanguage
     constraint: str | None = None  # None: ^ the language's latest version
 
-    def lines(self, indent: str) -> list[str]:
-        # A multi-column asset gets its `# itqan:columns` notes right above the entry.
-        notes = render_block(self.language.structure, indent) if self._describes_accepted_version() else []
+    def lines(self, indent: str, marker: str = MARKER) -> list[str]:
+        # A multi-column asset gets its `# quran-pm:columns` notes right above the entry.
+        notes = render_block(self.language.structure, indent, marker) if self._describes_accepted_version() else []
         if self.language.is_source:
             return notes + entry_lines(
                 self.name, self.language.latest_version, indent=indent, constraint=self.constraint
@@ -109,7 +109,7 @@ def plan_entries(
 _ENTRY_INDENT = re.compile(r"^([ \t]+)[^ \t#]")
 
 
-def add_entries(content: str, entries: list[NewEntry]) -> str:
+def add_entries(content: str, entries: list[NewEntry], marker: str = MARKER) -> str:
     """``content`` with ``entries`` appended to the end of its `assets:` block.
 
     Edits the text rather than re-dumping the YAML, so the file's comments and
@@ -142,7 +142,7 @@ def add_entries(content: str, entries: list[NewEntry]) -> str:
     for entry in entries:
         name = " ".join(entry.package.name.split())
         block += ["", f"{indent or '  '}# {name} ({entry.language.language or 'source'})"]
-        block += entry.lines(indent or "  ")
+        block += entry.lines(indent or "  ", marker)
     if end == start:
         block = block[1:]  # first entry: no blank line right under `assets:`
 

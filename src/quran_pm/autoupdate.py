@@ -14,8 +14,10 @@ import shlex
 from quran_pm.exceptions import QuranPmError
 
 DEFAULT_SCHEDULE = "0 6 * * 1"  # every Monday at 06:00 UTC
-WORKFLOW_FILE = "update-itqan-assets.yml"
-PR_BRANCH = "itqan/update-assets"
+WORKFLOW_FILE = "update-quran-assets.yml"
+# Written by itqan-cli; `quran autoupdate --force` replaces it with WORKFLOW_FILE.
+OLD_WORKFLOW_FILE = "update-itqan-assets.yml"
+PR_BRANCH = "quran-pm/update-assets"
 
 _CRON_FIELD_RE = re.compile(r"^[0-9A-Za-z*/,\-]+$")
 
@@ -64,7 +66,7 @@ def render_workflow(*, install_args: list[str], working_directory: str, schedule
     return f"""\
 # Written by `quran autoupdate`. Runs `quran install --force` on a schedule and opens a pull
 # request (or updates the open one) when that picks newer versions allowed by the manifest.
-name: Update Itqan assets
+name: Update Quran assets
 
 on:
   schedule:
@@ -83,11 +85,12 @@ jobs:
       - uses: itqan-community/setup-quran-pm@v1
       - run: {_quote(command)}
 {workdir}        env:
-          ITQAN_API_KEY: ${{{{ secrets.ITQAN_API_KEY }}}}  # only needed for assets that need access approval
+          # Only needed for assets that need access approval. ITQAN_API_KEY is the secret's old name.
+          QURAN_PM_API_KEY: ${{{{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}}}
       - uses: peter-evans/create-pull-request@v8
         with:
           branch: {PR_BRANCH}
-          commit-message: "chore: update Itqan assets"
-          title: "Update Itqan assets"
+          commit-message: "chore: update Quran assets"
+          title: "Update Quran assets"
           body: {_quote(body)}
 """

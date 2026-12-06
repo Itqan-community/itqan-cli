@@ -84,7 +84,7 @@ def test_install_id_where_config_dir_cannot_be_written_should_return_none(monkey
     # Arrange: the config dir's parent is a regular file, so mkdir fails.
     blocker = tmp_path / "blocker"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("ITQAN_CONFIG_DIR", str(blocker / "itqan"))
+    monkeypatch.setenv("QURAN_PM_CONFIG_DIR", str(blocker / "quran-pm"))
 
     # Act / Assert
     assert usage.install_id() is None
@@ -104,7 +104,7 @@ def test_install_id_where_write_fails_should_leave_no_temp_files(monkeypatch):
     assert list(config_dir().iterdir()) == []
 
 
-@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "ITQAN_NO_TELEMETRY"])
+@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "QURAN_PM_NO_TELEMETRY"])
 @pytest.mark.parametrize("value", ["1", "true", "yes", "TRUE"])
 def test_telemetry_disabled_where_opt_out_set_should_be_true(monkeypatch, var: str, value: str):
     monkeypatch.setenv(var, value)
@@ -115,7 +115,7 @@ def test_telemetry_disabled_where_opt_out_set_should_be_true(monkeypatch, var: s
 @pytest.mark.parametrize("value", ["", "0", "false", "False", " 0 "])
 def test_telemetry_disabled_where_opt_out_unset_or_falsy_should_be_false(monkeypatch, value: str):
     monkeypatch.setenv("DO_NOT_TRACK", value)
-    monkeypatch.setenv("ITQAN_NO_TELEMETRY", value)
+    monkeypatch.setenv("QURAN_PM_NO_TELEMETRY", value)
 
     assert usage.telemetry_disabled() is False
 
@@ -126,11 +126,11 @@ def test_usage_headers_where_outside_a_command_should_send_user_agent_and_instal
 
     # Assert
     assert headers["User-Agent"] == USER_AGENT
-    assert headers["X-Itqan-Install-Id"] == usage.install_id()
-    assert "X-Itqan-Command" not in headers
+    assert headers["X-Quran-Pm-Install-Id"] == usage.install_id()
+    assert "X-Quran-Pm-Command" not in headers
 
 
-@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "ITQAN_NO_TELEMETRY"])
+@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "QURAN_PM_NO_TELEMETRY"])
 def test_usage_headers_where_opted_out_should_send_only_user_agent_and_create_no_file(monkeypatch, var: str):
     # Arrange
     monkeypatch.setenv(var, "1")
@@ -147,14 +147,14 @@ def test_usage_headers_where_install_id_cannot_be_stored_should_still_send_user_
     # Arrange
     blocker = tmp_path / "blocker"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("ITQAN_CONFIG_DIR", str(blocker / "itqan"))
+    monkeypatch.setenv("QURAN_PM_CONFIG_DIR", str(blocker / "quran-pm"))
 
     # Act
     headers = usage.usage_headers()
 
     # Assert
     assert headers["User-Agent"] == USER_AGENT
-    assert "X-Itqan-Install-Id" not in headers
+    assert "X-Quran-Pm-Install-Id" not in headers
 
 
 def test_install_id_file_should_not_be_world_writable():
@@ -171,14 +171,14 @@ DOWNLOAD = "https://cdn.itqan.dev/assets/tafsir.csv"
 
 
 def _project(tmp_path: Path, *, locked: bool) -> Path:
-    (tmp_path / "itqan-assets.yaml").write_text('schema_version: 1\n\nassets:\n  hafs-tafsir:\n    version: "^1.0.0"\n')
+    (tmp_path / "quran-assets.yaml").write_text('schema_version: 1\n\nassets:\n  hafs-tafsir:\n    version: "^1.0.0"\n')
     if locked:
         lockfile = AssetLockfile(
             lockfile_version=1,
             manifest_schema_version=1,
             assets={"hafs-tafsir": LockfileEntry(slug="hafs-tafsir", constraint="^1.0.0", version="1.0.0")},
         )
-        (tmp_path / "itqan-assets.lock").write_bytes(serialize_lockfile(lockfile))
+        (tmp_path / "quran-assets.lock").write_bytes(serialize_lockfile(lockfile))
     return tmp_path
 
 
@@ -200,9 +200,9 @@ def _run(project: Path, command: str):
         [
             command,
             "-m",
-            str(project / "itqan-assets.yaml"),
+            str(project / "quran-assets.yaml"),
             "-l",
-            str(project / "itqan-assets.lock"),
+            str(project / "quran-assets.lock"),
             "--registry-url",
             REGISTRY,
         ],
@@ -225,8 +225,8 @@ def test_install_command_should_send_usage_headers_on_api_calls_and_downloads(tm
     assert [call.request.url for call in responses.calls] == [f"{REGISTRY}/packages/resolve/manifest/", DOWNLOAD]
     for call in responses.calls:
         assert call.request.headers["User-Agent"] == USER_AGENT
-        assert call.request.headers["X-Itqan-Install-Id"] == install
-        assert call.request.headers["X-Itqan-Command"] == sent
+        assert call.request.headers["X-Quran-Pm-Install-Id"] == install
+        assert call.request.headers["X-Quran-Pm-Command"] == sent
 
 
 @responses.activate
@@ -242,12 +242,12 @@ def test_outdated_command_should_send_outdated_as_command(tmp_path: Path):
     assert result.exit_code == 0, result.output
     assert len(responses.calls) == 1
     headers = responses.calls[0].request.headers
-    assert headers["X-Itqan-Command"] == "outdated"
-    assert headers["X-Itqan-Install-Id"] == usage.install_id()
+    assert headers["X-Quran-Pm-Command"] == "outdated"
+    assert headers["X-Quran-Pm-Install-Id"] == usage.install_id()
 
 
 @responses.activate
-@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "ITQAN_NO_TELEMETRY"])
+@pytest.mark.parametrize("var", ["DO_NOT_TRACK", "QURAN_PM_NO_TELEMETRY"])
 def test_install_command_where_opted_out_should_send_only_user_agent(monkeypatch, tmp_path: Path, var: str):
     # Arrange
     monkeypatch.setenv(var, "1")
@@ -262,8 +262,8 @@ def test_install_command_where_opted_out_should_send_only_user_agent(monkeypatch
     assert len(responses.calls) == 2
     for call in responses.calls:
         assert call.request.headers["User-Agent"] == USER_AGENT
-        assert "X-Itqan-Install-Id" not in call.request.headers
-        assert "X-Itqan-Command" not in call.request.headers
+        assert "X-Quran-Pm-Install-Id" not in call.request.headers
+        assert "X-Quran-Pm-Command" not in call.request.headers
     assert not _id_file().exists()
 
 
@@ -272,7 +272,7 @@ def test_install_command_where_install_id_cannot_be_stored_should_still_install(
     # Arrange
     blocker = tmp_path / "blocker"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("ITQAN_CONFIG_DIR", str(blocker / "itqan"))
+    monkeypatch.setenv("QURAN_PM_CONFIG_DIR", str(blocker / "quran-pm"))
     project = _project(tmp_path, locked=False)
     _mock_registry()
 
@@ -283,5 +283,5 @@ def test_install_command_where_install_id_cannot_be_stored_should_still_install(
     assert result.exit_code == 0, result.output
     assert len(responses.calls) == 2
     for call in responses.calls:
-        assert "X-Itqan-Install-Id" not in call.request.headers
-        assert call.request.headers["X-Itqan-Command"] == "install"
+        assert "X-Quran-Pm-Install-Id" not in call.request.headers
+        assert call.request.headers["X-Quran-Pm-Command"] == "install"

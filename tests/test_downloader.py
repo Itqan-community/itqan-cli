@@ -93,7 +93,7 @@ def test_materialize_asset_should_keep_the_version_marker_out_of_the_asset_folde
 
     # Flutter bundles every file in a registered folder, so only the asset belongs there.
     assert [p.name for p in (assets_dir / "tafsir").iterdir()] == ["t.csv"]
-    assert (assets_dir / ".itqan" / "tafsir").read_text() == "1.2.0"
+    assert (assets_dir / ".quran-pm" / "tafsir").read_text() == "1.2.0"
 
 
 @responses.activate
@@ -117,7 +117,7 @@ def test_materialize_asset_where_install_has_the_old_in_folder_marker_should_mov
     assert result.downloaded is False
     assert len(responses.calls) == 0
     assert not (assets_dir / "tafsir" / ".itqan_version").exists()
-    assert (assets_dir / ".itqan" / "tafsir").read_text() == "1.2.0"
+    assert (assets_dir / ".quran-pm" / "tafsir").read_text() == "1.2.0"
 
 
 @responses.activate
@@ -139,12 +139,12 @@ def test_materialize_asset_where_old_marker_is_outdated_should_download_and_remo
 
     assert result.downloaded is True
     assert [p.name for p in (assets_dir / "tafsir").iterdir()] == ["t.csv"]
-    assert (assets_dir / ".itqan" / "tafsir").read_text() == "1.2.0"
+    assert (assets_dir / ".quran-pm" / "tafsir").read_text() == "1.2.0"
 
 
 def test_materialize_asset_where_entry_is_named_like_the_marker_folder_should_raise(tmp_path: Path):
     asset = ResolvedAssetPayload(
-        slug=".itqan",
+        slug=".quran-pm",
         asset_version_id=1,
         resolved_version="1.0.0",
         asset_name="T",

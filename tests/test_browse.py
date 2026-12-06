@@ -70,7 +70,7 @@ def _mock_catalog(results: list[dict], *, query: dict | None = None, count: int 
 
 def _browse(project: Path, *extra: str):
     return CliRunner().invoke(
-        cli, ["browse", "-m", str(project / "itqan-assets.yaml"), "--registry-url", REGISTRY, *extra]
+        cli, ["browse", "-m", str(project / "quran-assets.yaml"), "--registry-url", REGISTRY, *extra]
     )
 
 
@@ -303,7 +303,7 @@ def test_add_entries_where_assets_is_flow_mapping_should_raise():
 @responses.activate
 def test_browse_command_where_not_interactive_should_print_table_marking_declared(tmp_path: Path):
     # Arrange
-    (tmp_path / "itqan-assets.yaml").write_text(
+    (tmp_path / "quran-assets.yaml").write_text(
         'schema_version: 1\nassets:\n  mushaf-madinah:\n    version: "^1.0.0"\n'
     )
     _mock_catalog([SINGLE, GATED])
@@ -345,7 +345,7 @@ def test_browse_command_where_assets_picked_should_create_manifest_with_them(tmp
 
     # Assert
     assert result.exit_code == 0, result.output
-    manifest = parse_manifest_content((tmp_path / "itqan-assets.yaml").read_bytes())
+    manifest = parse_manifest_content((tmp_path / "quran-assets.yaml").read_bytes())
     assert list(manifest.assets) == ["mushaf-madinah", "tafsir-jalalayn", "tafsir-jalalayn-en"]
     assert "Added 3 asset(s)" in result.output
     assert "Run `quran install` when you're ready" in result.output
@@ -421,7 +421,7 @@ def test_browse_command_where_picker_cancelled_should_not_write_manifest(tmp_pat
     # Assert
     assert result.exit_code == 0, result.output
     assert "Nothing added." in result.output
-    assert not (tmp_path / "itqan-assets.yaml").exists()
+    assert not (tmp_path / "quran-assets.yaml").exists()
 
 
 @responses.activate

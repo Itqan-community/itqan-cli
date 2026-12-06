@@ -38,8 +38,8 @@ GATED = {
 
 @pytest.fixture(autouse=True)
 def _no_saved_key(monkeypatch, tmp_path: Path):
-    monkeypatch.delenv("ITQAN_API_KEY", raising=False)
-    monkeypatch.setenv("ITQAN_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.delenv("QURAN_PM_API_KEY", raising=False)
+    monkeypatch.setenv("QURAN_PM_CONFIG_DIR", str(tmp_path / "config"))
 
 
 def _mock_catalog(*packages: dict, search: str) -> None:
@@ -79,9 +79,9 @@ def _add(project: Path, *args: str):
             "add",
             *args,
             "-m",
-            str(project / "itqan-assets.yaml"),
+            str(project / "quran-assets.yaml"),
             "-l",
-            str(project / "itqan-assets.lock"),
+            str(project / "quran-assets.lock"),
             "--registry-url",
             REGISTRY,
         ],
@@ -89,7 +89,7 @@ def _add(project: Path, *args: str):
 
 
 def _manifest(project: Path):
-    return parse_manifest_content((project / "itqan-assets.yaml").read_bytes())
+    return parse_manifest_content((project / "quran-assets.yaml").read_bytes())
 
 
 @responses.activate
@@ -105,7 +105,7 @@ def test_add_command_where_no_manifest_should_create_it_with_caret_latest_and_in
     assert result.exit_code == 0, result.output
     entry = _manifest(tmp_path).assets["tafsir-jalalayn"]
     assert (entry.version, entry.language) == ("^2.4.0", None)
-    assert (tmp_path / "itqan-assets.lock").is_file()
+    assert (tmp_path / "quran-assets.lock").is_file()
     assert (tmp_path / "assets" / "tafsir-jalalayn" / "jalalayn.csv").is_file()
 
 
@@ -120,7 +120,7 @@ def test_add_command_where_range_given_should_write_it(tmp_path: Path):
     # Assert
     assert result.exit_code == 0, result.output
     assert _manifest(tmp_path).assets["tafsir-jalalayn"].version == "~2.1"
-    assert not (tmp_path / "itqan-assets.lock").exists()
+    assert not (tmp_path / "quran-assets.lock").exists()
 
 
 @responses.activate
@@ -140,7 +140,7 @@ def test_add_command_where_language_given_should_add_named_language_entry(tmp_pa
 @responses.activate
 def test_add_command_where_asset_already_added_and_range_given_should_update_its_version(tmp_path: Path):
     # Arrange
-    (tmp_path / "itqan-assets.yaml").write_text(
+    (tmp_path / "quran-assets.yaml").write_text(
         "schema_version: 1\nassets:\n  # my tafsir\n  tafsir-jalalayn:\n    version: '^2.0.0'  # pinned\n"
     )
     _mock_catalog(JALALAYN, search="tafsir-jalalayn")
@@ -151,7 +151,7 @@ def test_add_command_where_asset_already_added_and_range_given_should_update_its
     # Assert
     assert result.exit_code == 0, result.output
     assert "Updated in" in result.output
-    text = (tmp_path / "itqan-assets.yaml").read_text()
+    text = (tmp_path / "quran-assets.yaml").read_text()
     assert "# my tafsir" in text
     assert _manifest(tmp_path).assets["tafsir-jalalayn"].version == "^2.4.0"
 
@@ -160,7 +160,7 @@ def test_add_command_where_asset_already_added_and_range_given_should_update_its
 def test_add_command_where_asset_already_added_without_range_should_leave_manifest_unchanged(tmp_path: Path):
     # Arrange
     original = 'schema_version: 1\nassets:\n  tafsir-jalalayn:\n    version: "^2.0.0"\n'
-    (tmp_path / "itqan-assets.yaml").write_text(original)
+    (tmp_path / "quran-assets.yaml").write_text(original)
     _mock_catalog(JALALAYN, search="tafsir-jalalayn")
 
     # Act
@@ -169,7 +169,7 @@ def test_add_command_where_asset_already_added_without_range_should_leave_manife
     # Assert
     assert result.exit_code == 0, result.output
     assert "already in" in result.output
-    assert (tmp_path / "itqan-assets.yaml").read_text() == original
+    assert (tmp_path / "quran-assets.yaml").read_text() == original
 
 
 @responses.activate
@@ -184,7 +184,7 @@ def test_add_command_where_asset_unknown_should_fail_and_suggest_browse(tmp_path
     assert result.exit_code == 1
     assert "No installable asset named 'jalalayn'" in result.output
     assert "quran browse jalalayn" in result.output
-    assert not (tmp_path / "itqan-assets.yaml").exists()
+    assert not (tmp_path / "quran-assets.yaml").exists()
 
 
 @responses.activate
@@ -200,7 +200,7 @@ def test_add_command_where_asset_needs_access_should_fail_without_writing_anythi
     assert result.exit_code == 1
     assert "You don't have access to gated-tafsir" in result.output
     assert "https://cms.itqan.dev/gallery/asset/9" in result.output
-    assert not (tmp_path / "itqan-assets.yaml").exists()
+    assert not (tmp_path / "quran-assets.yaml").exists()
 
 
 @responses.activate
@@ -293,11 +293,11 @@ def test_add_command_where_asset_has_two_columns_should_write_columns_block_abov
 
     # Assert
     assert result.exit_code == 0, result.output
-    content = (tmp_path / "itqan-assets.yaml").read_text(encoding="utf-8")
+    content = (tmp_path / "quran-assets.yaml").read_text(encoding="utf-8")
     assert (
-        "  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer\n"
-        "  # itqan:columns   question: Question / السؤال\n"
-        "  # itqan:columns   answer: Answer / الجواب\n"
+        "  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer\n"
+        "  # quran-pm:columns   question: Question / السؤال\n"
+        "  # quran-pm:columns   answer: Answer / الجواب\n"
         '  "ayah-qa":\n'
     ) in content
     assert _manifest(tmp_path).assets["ayah-qa"].version == "^1.2.0"
@@ -326,7 +326,7 @@ def test_add_command_where_asset_has_one_column_should_write_no_columns_block(tm
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "itqan:columns" not in (tmp_path / "itqan-assets.yaml").read_text(encoding="utf-8")
+    assert "quran-pm:columns" not in (tmp_path / "quran-assets.yaml").read_text(encoding="utf-8")
 
 
 @responses.activate
@@ -339,7 +339,7 @@ def test_add_command_where_range_excludes_latest_should_leave_notes_to_install(t
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "itqan:columns" not in (tmp_path / "itqan-assets.yaml").read_text(encoding="utf-8")
+    assert "quran-pm:columns" not in (tmp_path / "quran-assets.yaml").read_text(encoding="utf-8")
     assert _manifest(tmp_path).assets["ayah-qa"].version == "~1.0"
 
 
@@ -353,4 +353,4 @@ def test_add_command_where_range_accepts_latest_should_write_notes(tmp_path: Pat
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "# itqan:columns CSV" in (tmp_path / "itqan-assets.yaml").read_text(encoding="utf-8")
+    assert "# quran-pm:columns CSV" in (tmp_path / "quran-assets.yaml").read_text(encoding="utf-8")

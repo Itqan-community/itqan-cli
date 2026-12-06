@@ -1,15 +1,15 @@
 """Headers that let the registry count CLI usage, sent with every request.
 
 - ``User-Agent: quran-pm/<version>``: always.
-- ``X-Itqan-Install-Id: <uuid4>``: a random ID made on first use and kept in
+- ``X-Quran-Pm-Install-Id: <uuid4>``: a random ID made on first use and kept in
   ``<config dir>/install-id``, so the registry can count installs of the CLI
   without knowing who runs it. Left out when it can't be stored.
-- ``X-Itqan-Command: <command>``: the command that made the request, as
+- ``X-Quran-Pm-Command: <command>``: the command that made the request, as
   ``quran --help`` lists it (``sync`` is sent as ``install``). The registry
   doesn't count asset installs for ``outdated``, the one command that only
   checks versions.
 
-``DO_NOT_TRACK`` or ``ITQAN_NO_TELEMETRY`` set to anything but ``0`` or
+``DO_NOT_TRACK`` or ``QURAN_PM_NO_TELEMETRY`` (or the old ``ITQAN_NO_TELEMETRY``) set to anything but ``0`` or
 ``false`` leaves out the last two, and no install-id file is made.
 """
 
@@ -23,9 +23,10 @@ import uuid
 
 import click
 
-from quran_pm.credentials import config_dir
+from quran_pm import names
+from quran_pm.credentials import config_dir, old_config_dir
 
-_OPT_OUT_VARS = ("DO_NOT_TRACK", "ITQAN_NO_TELEMETRY")
+_OPT_OUT_VARS = ("DO_NOT_TRACK", *names.env_names("NO_TELEMETRY"))
 
 
 def cli_version() -> str:
@@ -59,7 +60,13 @@ def install_id() -> str | None:
         return str(uuid.UUID(path.read_text(encoding="utf-8").strip()))
     except (OSError, ValueError):  # missing, unreadable, not text, or not a UUID
         pass
-    new_id = str(uuid.uuid4())
+    # An ID made by itqan-cli moves to the new config folder, so the installation keeps it.
+    old = old_config_dir()
+    try:
+        new_id = str(uuid.UUID((old / "install-id").read_text(encoding="utf-8").strip())) if old else None
+    except (OSError, ValueError):
+        new_id = None
+    new_id = new_id or str(uuid.uuid4())
     try:
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix=".install-id_", dir=path.parent)
@@ -91,7 +98,7 @@ def usage_headers() -> dict[str, str]:
     if telemetry_disabled():
         return headers
     if install := install_id():
-        headers["X-Itqan-Install-Id"] = install
+        headers["X-Quran-Pm-Install-Id"] = install
     if command := current_command():
-        headers["X-Itqan-Command"] = command
+        headers["X-Quran-Pm-Command"] = command
     return headers

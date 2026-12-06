@@ -17,19 +17,19 @@ DOWNLOAD = "https://cdn.itqan.dev/assets/tafsir.csv"
 
 @pytest.fixture(autouse=True)
 def _notice_on(monkeypatch):
-    monkeypatch.delenv("ITQAN_NO_UPDATE_NOTICE", raising=False)
+    monkeypatch.delenv("QURAN_PM_NO_UPDATE_NOTICE", raising=False)
 
 
 def _project(tmp_path: Path, *, locked: str | None = "1.0.0") -> Path:
     """A manifest with `hafs-tafsir: ^1.0.0`, locked to ``locked`` (no lockfile when None)."""
-    (tmp_path / "itqan-assets.yaml").write_text('schema_version: 1\n\nassets:\n  hafs-tafsir:\n    version: "^1.0.0"\n')
+    (tmp_path / "quran-assets.yaml").write_text('schema_version: 1\n\nassets:\n  hafs-tafsir:\n    version: "^1.0.0"\n')
     if locked is not None:
         lockfile = AssetLockfile(
             lockfile_version=1,
             manifest_schema_version=1,
             assets={"hafs-tafsir": LockfileEntry(slug="hafs-tafsir", constraint="^1.0.0", version=locked)},
         )
-        (tmp_path / "itqan-assets.lock").write_bytes(serialize_lockfile(lockfile))
+        (tmp_path / "quran-assets.lock").write_bytes(serialize_lockfile(lockfile))
     return tmp_path
 
 
@@ -53,9 +53,9 @@ def _run(project: Path, command: str, *extra: str):
         [
             command,
             "-m",
-            str(project / "itqan-assets.yaml"),
+            str(project / "quran-assets.yaml"),
             "-l",
-            str(project / "itqan-assets.lock"),
+            str(project / "quran-assets.lock"),
             "--registry-url",
             REGISTRY,
             *extra,
@@ -154,7 +154,7 @@ def test_install_command_where_locked_version_withdrawn_should_only_warn_once(tm
 @responses.activate
 def test_install_command_where_update_notice_disabled_should_print_no_notice(tmp_path: Path, monkeypatch):
     # Arrange
-    monkeypatch.setenv("ITQAN_NO_UPDATE_NOTICE", "1")
+    monkeypatch.setenv("QURAN_PM_NO_UPDATE_NOTICE", "1")
     project = _project(tmp_path)
     _mock_resolve(latest_in_range="1.2.0", latest_version="2.0.0")
 

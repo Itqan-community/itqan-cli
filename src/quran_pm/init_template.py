@@ -1,4 +1,4 @@
-"""Text of the starter itqan-assets.yaml written by `quran init`."""
+"""Text of the starter quran-assets.yaml written by `quran init`."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from quran_pm.semver import parse_semver
 SAMPLE_COUNT = 3
 
 _HEADER = """\
-# Itqan assets manifest: the Quranic data this project uses.
+# quran-pm manifest: the Quranic assets this project uses.
 # Spec: https://github.com/Itqan-community/cms-backend/blob/main/docs/ASSET_MANIFEST.md
 #
 # After editing, run `quran install` to download the assets and write
-# itqan-assets.lock. Commit both files.
+# quran-assets.lock. Commit both files.
 
 schema_version: 1
 

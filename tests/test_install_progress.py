@@ -19,7 +19,7 @@ SUMMARY = "  * quran-uthmani-hafs [2.4.1]: downloaded -> "
 
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
-    (tmp_path / "itqan-assets.yaml").write_text(
+    (tmp_path / "quran-assets.yaml").write_text(
         'schema_version: 1\n\nassets:\n  quran-uthmani-hafs:\n    version: "^2.1.0"\n'
     )
     responses.add(
@@ -49,7 +49,7 @@ def terminal(monkeypatch):
 
 
 def _install(project: Path, *extra: str):
-    args = ["-m", str(project / "itqan-assets.yaml"), "-l", str(project / "itqan-assets.lock")]
+    args = ["-m", str(project / "quran-assets.yaml"), "-l", str(project / "quran-assets.lock")]
     return CliRunner().invoke(cli, ["install", *args, "--registry-url", REGISTRY, *extra])
 
 
@@ -118,7 +118,7 @@ def test_install_command_where_download_fails_midway_should_clear_progress_befor
 
     # Assert
     assert result.exit_code != 0
-    assert not (project / "itqan-assets.lock").exists()
+    assert not (project / "quran-assets.lock").exists()
     cleared = result.output.rindex("\r")
     assert result.output[cleared - 1] == " "  # the bar was blanked out
     assert result.output.index("Error: connection reset") > cleared
