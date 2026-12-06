@@ -47,6 +47,11 @@ dev = [
     "commitizen==4.10.*",
     "pytest>=8",
     "responses>=0.25",
+    { include-group = "site" },
+]
+# The website (site/build.py, deployed by .github/workflows/site.yml).
+site = [
+    "markdown>=3.7,<4",
 ]
 # PyInstaller, for the standalone binaries attached to each GitHub Release (.github/workflows/binaries.yml).
 binary = [

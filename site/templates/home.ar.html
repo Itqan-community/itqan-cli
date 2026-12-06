@@ -1,0 +1,220 @@
+quran-pm: مدير حزم القرآن
+---
+أضف المصاحف والتفاسير والترجمات والخطوط من فنار إلى مشروعك كما تضيف أي مكتبة، بإصدارات مقيّدة في ملف قفل. يعمل مع الويب وFlutter وReact Native وPython.
+---
+<main id="main">
+<section class="hero">
+<div class="wrap">
+<div class="hero-copy">
+<p class="eyebrow">مدير حزم القرآن · من مجتمع إتقان</p>
+<h1 class="display-1">أضف <em>بيانات القرآن</em> إلى مشروعك كما تضيف أي مكتبة</h1>
+<p class="lead">يجلب الأمر <span class="mono">quran-pm</span> المصاحف والتفاسير والترجمات والخطوط من فنار، سجلّ إتقان للبيانات القرآنية، إلى مجلّد في مشروعك، ويقيّد إصداراتها في ملف قفل حتى يحصل فريقك وخادم البناء على الملفات نفسها.</p>
+<div class="actions">
+<a class="btn btn--primary" href="#start">ابدأ في دقيقة</a>
+<a class="btn btn--ghost" href="https://cms.itqan.dev">تصفّح فنار</a>
+</div>
+<p class="hero-note">يعمل مع الويب وFlutter وReact Native وPython وأي مشروع آخر، على macOS وLinux وWindows.</p>
+</div>
+<figure class="term" aria-label="مثال في الطرفية">
+<div class="term-bar"><span>~/my-quran-app</span><span>zsh</span></div>
+<pre><span class="c-cmd">$ quran-pm init</span>      <span class="c-dim"># create quran-assets.yaml</span>
+<span class="c-cmd">$ quran-pm browse</span>    <span class="c-dim"># search the catalog, pick assets</span>
+<span class="c-cmd">$ quran-pm install</span>   <span class="c-dim"># download, write quran-assets.lock</span>
+
+your-project/
+├── quran-assets.yaml   <span class="c-dim"># what you asked for</span>
+├── quran-assets.lock   <span class="c-dim"># what was installed</span>
+└── assets/
+    ├── english-translation/
+    │   └── tr-ab-en_hilali.csv
+    └── tafsir-jalalayn/</pre>
+</figure>
+</div>
+</section>
+
+<section id="start" class="section section--tight" style="border-block-end: 1px solid var(--line)">
+<div class="wrap stack" data-install data-copy-scope>
+<div class="install-head">
+<div class="section-head">
+<h2 class="display-2">ثبّته بالأداة التي تعمل بها</h2>
+<p class="muted">كل سطر يعطيك الأمر نفسه: <span class="mono">quran-pm</span>، واسمه المختصر <span class="mono">quran</span>.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="طريقة التثبيت">
+<button type="button" role="tab" id="t-npm" aria-controls="p-npm" aria-selected="true">npm</button>
+<button type="button" role="tab" id="t-dart" aria-controls="p-dart" aria-selected="false" tabindex="-1">Dart وFlutter</button>
+<button type="button" role="tab" id="t-brew" aria-controls="p-brew" aria-selected="false" tabindex="-1">Homebrew</button>
+<button type="button" role="tab" id="t-python" aria-controls="p-python" aria-selected="false" tabindex="-1">Python</button>
+<button type="button" role="tab" id="t-action" aria-controls="p-action" aria-selected="false" tabindex="-1">GitHub Actions</button>
+</div>
+</div>
+<div class="install-line">
+<div role="tabpanel" id="p-npm" aria-labelledby="t-npm" class="install-panel"><code class="install-cmd">npm install --save-dev quran-pm</code><span class="install-note">بلا Python. شغّله بـ <span class="mono">npx quran-pm</span></span></div>
+<div role="tabpanel" id="p-dart" aria-labelledby="t-dart" class="install-panel"><code class="install-cmd">dart pub global activate quran_pm</code><span class="install-note">بلا Python</span></div>
+<div role="tabpanel" id="p-brew" aria-labelledby="t-brew" class="install-panel"><code class="install-cmd">brew install itqan-community/tap/quran-pm</code><span class="install-note">macOS وLinux، بلا Python</span></div>
+<div role="tabpanel" id="p-python" aria-labelledby="t-python" class="install-panel"><code class="install-cmd">pipx install quran-pm</code><span class="install-note">Python 3.11 فأحدث، أو <span class="mono">uv tool install quran-pm</span></span></div>
+<div role="tabpanel" id="p-action" aria-labelledby="t-action" class="install-panel"><code class="install-cmd">uses: itqan-community/setup-quran-pm@v1</code><span class="install-note">على Linux وmacOS وWindows</span></div>
+<button type="button" class="btn btn--secondary btn--sm" data-copy=".install-cmd">انسخ</button>
+</div>
+<p class="muted" style="font-size: 15px">لا تجد أداتك؟ <a href="{{root}}docs/install/#download-the-program-directly">نزّل البرنامج مباشرة</a> لنظامك.</p>
+</div>
+</section>
+
+<section class="section">
+<div class="wrap split">
+<div class="stack-lg">
+<div class="section-head">
+<p class="eyebrow">كيف يعمل</p>
+<h2 class="display-2">ملفان في مستودعك، وكل الفريق على النسخة نفسها</h2>
+</div>
+<ol class="steps">
+<li><svg class="star" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,1.5 16.37,4.87 21.13,4.87 21.13,9.63 24.5,13 21.13,16.37 21.13,21.13 16.37,21.13 13,24.5 9.63,21.13 4.87,21.13 4.87,16.37 1.5,13 4.87,9.63 4.87,4.87 9.63,4.87"/><text x="13" y="17" text-anchor="middle">1</text></svg><div><b>quran-assets.yaml</b><p>تكتب فيه الأصول التي تريدها، ونطاق الإصدارات الذي تقبله لكل منها.</p></div></li>
+<li><svg class="star" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,1.5 16.37,4.87 21.13,4.87 21.13,9.63 24.5,13 21.13,16.37 21.13,21.13 16.37,21.13 13,24.5 9.63,21.13 4.87,21.13 4.87,16.37 1.5,13 4.87,9.63 4.87,4.87 9.63,4.87"/><text x="13" y="17" text-anchor="middle">2</text></svg><div><b>quran-pm install</b><p>ينزّل الأصول إلى مجلّد في مشروعك، ولا يكتب ملف القفل إلا بعد نجاح كل تنزيل.</p></div></li>
+<li><svg class="star" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,1.5 16.37,4.87 21.13,4.87 21.13,9.63 24.5,13 21.13,16.37 21.13,21.13 16.37,21.13 13,24.5 9.63,21.13 4.87,21.13 4.87,16.37 1.5,13 4.87,9.63 4.87,4.87 9.63,4.87"/><text x="13" y="17" text-anchor="middle">3</text></svg><div><b>quran-assets.lock</b><p>يسجّل الإصدارات المثبّتة بالضبط. ارفعه مع الملف التعريفي، فيحصل زملاؤك وخادم البناء على الملفات نفسها.</p></div></li>
+</ol>
+<p class="muted">تعرف الأصل الذي تريده؟ <span class="mono">quran-pm add tafsir-jalalayn</span> يضيفه ويثبّته في خطوة واحدة.</p>
+</div>
+<div class="stack">
+<figure class="codeblock">
+<figcaption class="code-title">quran-assets.yaml</figcaption>
+<pre>schema_version: 1
+assets_dir: "public/quran"
+
+assets:
+  <span class="c-cmd">tafsir-jalalayn</span>:
+    version: "^2.0.0"
+
+  <span class="c-cmd">tafsir-jalalayn-en</span>:
+    asset: tafsir-jalalayn
+    language: en
+    version: "~1.3"</pre>
+</figure>
+<p class="muted" style="font-size: 15px">لكل لغة من الأصل سجلّ إصدارات خاص بها، ولذلك التفسير على 2.x وترجمته الإنجليزية على 1.3.x.</p>
+</div>
+</div>
+</section>
+
+<section class="section section--soft">
+<div class="wrap stack-lg">
+<div class="section-head">
+<h2 class="display-2">أنت تختار أي الإصدارات تقبل</h2>
+<p class="muted">الناشر يرفع الرقم الأول حين قد يكسر التحديث التطبيقات التي تستعمل الأصل. استعمل <span class="mono">^</span> ما لم يكن لديك سبب لغيره.</p>
+</div>
+<div class="columns">
+<div><span class="glyph">^</span><b style="font-size: 18px">أي إصدار أحدث بالرقم الأول نفسه</b><p class="muted">الخيار الافتراضي. تحت 1.0 يحلّ الرقم الثاني محلّ الأول.</p><span class="example">^2.1.0 → 2.1.0, 2.4.3 · not 3.0.0</span></div>
+<div><span class="glyph">~</span><b style="font-size: 18px">الإصلاحات فقط</b><p class="muted">إصدارات 2.1 وحدها.</p><span class="example">~2.1 → 2.1.0, 2.1.7 · not 2.2.0</span></div>
+<div><span class="glyph">2.1.0</span><b style="font-size: 18px">هذا الإصدار بعينه</b><p class="muted">لا يتغيّر حتى تغيّره أنت.</p><span class="example">2.1.0 only</span></div>
+</div>
+</div>
+</section>
+
+<section id="apps" class="section">
+<div class="wrap stack-lg">
+<div class="section-head">
+<p class="eyebrow">في تطبيقك</p>
+<h2 class="display-2">ملفات عادية، في المجلّد الذي يقدّمه إطار عملك</h2>
+</div>
+<div class="columns">
+<div>
+<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9M12 3C9.5 5.5 8.5 8.5 8.5 12s1 6.5 3.5 9"/></svg>تطبيقات الويب</p>
+<p class="muted">Vite وNext.js وغيرهما: ثبّت في <span class="mono">public/</span> فتُقدَّم الملفات كما هي.</p>
+<pre class="snippet">assets_dir: "public/quran"
+
+fetch("/quran/english-translation/tr-ab-en_hilali.csv")</pre>
+<a href="{{root}}docs/use-the-assets-in-your-app/#web-apps-vite-nextjs-create-react-app-and-others">التفاصيل</a>
+</div>
+<div>
+<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM11 18h2"/></svg>Flutter</p>
+<p class="muted">ثبّت مرّة بـ <span class="mono">--flutter</span>، وتبقى قائمة الأصول في <span class="mono">pubspec.yaml</span> مطابقة للملف التعريفي.</p>
+<pre class="snippet">flutter:
+  assets:
+    - images/
+    # quran-pm:start
+    - assets/tafsir-jalalayn/
+    # quran-pm:end</pre>
+<a href="{{root}}docs/use-the-assets-in-your-app/#flutter">التفاصيل</a>
+</div>
+<div>
+<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>React Native وPython وغيرها</p>
+<p class="muted">كل أصل في مجلّده: <span class="mono">&lt;assets_dir&gt;/&lt;entry&gt;/</span>. اقرأه أو اجمعه كما تتعامل مع أي ملف بيانات.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="ci" class="section section--blue">
+<div class="wrap split split--center on-dark">
+<div class="stack">
+<p class="eyebrow" style="color: #ffffff">التكامل المستمر</p>
+<h2 class="display-2">صدر إصدار أحدث؟ يصلك طلب دمج</h2>
+<p style="font-size: 18px">يكتب <span class="mono">quran-pm autoupdate</span> سير عمل في GitHub Actions يشغّل <span class="mono">quran-pm install --force</span> كل أسبوع، ويفتح طلب دمج حين يتغيّر ملف القفل. لا يتجاوز النطاقات التي كتبتها.</p>
+<p>وفي أي خادم بناء آخر: ثبّت الأداة، ثم <span class="mono">quran-pm install</span> ينزّل الإصدارات المقيّدة في ملف القفل بالضبط.</p>
+<a href="{{root}}docs/ci/" style="color: #ffffff; text-decoration: underline">دليل التكامل المستمر</a>
+</div>
+<figure class="codeblock">
+<figcaption class="code-title">.github/workflows/update-quran-assets.yml</figcaption>
+<pre>on:
+  schedule:
+    - cron: "0 6 * * 1"   <span class="c-dim"># Mondays 06:00 UTC</span>
+jobs:
+  update:
+    steps:
+      - uses: actions/checkout@v7
+      - uses: <span class="c-cmd">itqan-community/setup-quran-pm@v1</span>
+      - run: <span class="c-cmd">quran-pm install --force</span>
+      - uses: peter-evans/create-pull-request@v8</pre>
+</figure>
+</div>
+</section>
+
+<section class="section">
+<div class="wrap split">
+<div class="section-head">
+<p class="eyebrow">أصول تحتاج موافقة</p>
+<h2 class="display-3">اطلب الإذن من الطرفية، والناشر يوافق</h2>
+<p class="muted">بعض الناشرين يوافقون على كل مطوّر قبل التنزيل. يظهر الأصل في <span class="mono">quran-pm browse</span> بحالته، ويثبَّت حين يُمنح الإذن.</p>
+</div>
+<div class="rows">
+<div><code>quran-pm login</code><p>احفظ مفتاح الواجهة البرمجية من حسابك في فنار.</p></div>
+<div><code>quran-pm request-access tafsir-jalalayn</code><p>يسأل عن نوع الاستخدام ويرسل غرضك إلى الناشر. تكراره لا ينشئ طلبًا ثانيًا.</p></div>
+<div><code>QURAN_PM_API_KEY</code><p>في التكامل المستمر ضع المفتاح في هذا المتغيّر بدل <span class="mono">quran-pm login</span>.</p></div>
+</div>
+</div>
+</section>
+
+<section id="commands" class="section" style="padding-block-start: 0">
+<div class="wrap stack">
+<h2 class="display-3">كل الأوامر</h2>
+<div class="cmd-grid">
+<div><code>quran-pm init</code><span>ينشئ quran-assets.yaml بأمثلة من الفهرس، ثم يعرض تشغيل browse.</span></div>
+<div><code>quran-pm browse</code><span>ابحث في الفهرس واختر الأصول وأضفها إلى الملف التعريفي.</span></div>
+<div><code>quran-pm add</code><span>يضيف أصلًا إلى الملف التعريفي ويثبّته في خطوة واحدة.</span></div>
+<div><code>quran-pm install</code><span>ينزّل الأصول ويكتب ملف القفل. <span class="mono">--force</span> للأحدث ضمن النطاق.</span></div>
+<div><code>quran-pm outdated</code><span>الأصول التي لها إصدارات أحدث، ضمن النطاق وخارجه.</span></div>
+<div><code>quran-pm autoupdate</code><span>يكتب سير عمل يفتح طلب دمج عند صدور إصدار أحدث.</span></div>
+<div><code>quran-pm login</code><span>يحفظ مفتاح الواجهة البرمجية بعد التحقّق منه.</span></div>
+<div><code>quran-pm request-access</code><span>يطلب من الناشر الإذن بأصل يحتاج موافقة.</span></div>
+<div><code>quran-pm migrate</code><span>ينقل مشروعًا من أسماء itqan-cli إلى أسماء quran-pm.</span></div>
+<div><code>quran-pm logout</code><span>يحذف المفتاح المحفوظ.</span></div>
+</div>
+<p class="muted">أضف <span class="mono">--help</span> إلى أي أمر لترى كل خياراته، أو اقرأ <a href="{{root}}docs/commands/">مرجع الأوامر</a> (بالإنجليزية).</p>
+</div>
+</section>
+
+<section class="section section--forest">
+<div class="wrap split on-dark">
+<div class="stack">
+<h2 class="display-3">كانت <span class="mono" style="color: var(--mint)">itqan-cli</span>، وصارت <span class="mono" style="color: var(--mint)">quran-pm</span></h2>
+<p style="font-size: 18px">منذ الإصدار 0.10.0. كل اسم قديم يبقى يعمل، فانتقل متى شئت.</p>
+<pre>quran-pm migrate --dry-run    # see what would change
+quran-pm migrate              # do it, after asking</pre>
+<a href="{{root}}docs/renamed-from-itqan-cli/" style="color: #ffffff; text-decoration: underline">كل الأسماء القديمة والجديدة</a>
+</div>
+<div class="renames">
+<div><span>itqan-cli · itqan</span><span>quran-pm · quran</span></div>
+<div><span>itqan-assets.yaml</span><span>quran-assets.yaml</span></div>
+<div><span>ITQAN_API_KEY</span><span>QURAN_PM_API_KEY</span></div>
+<div><span>setup-itqan@v1</span><span>setup-quran-pm@v1</span></div>
+</div>
+</div>
+</section>
+</main>
