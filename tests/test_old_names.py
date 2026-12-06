@@ -67,7 +67,7 @@ def test_default_lockfile_where_only_old_exists_should_use_it_and_note_the_new_n
     # Assert
     assert first == second == "itqan-assets.lock"
     err = capsys.readouterr().err
-    assert err.count("git mv itqan-assets.lock quran-assets.lock") == 1
+    assert err.count("itqan-assets.lock is the old name of quran-assets.lock") == 1
 
 
 @responses.activate
@@ -85,7 +85,7 @@ def test_install_where_project_has_old_files_should_keep_using_them(tmp_path, mo
     assert (tmp_path / "itqan-assets.lock").is_file()
     assert not (tmp_path / "quran-assets.lock").exists()
     assert not (tmp_path / "quran-assets.yaml").exists()
-    assert "git mv itqan-assets.yaml quran-assets.yaml" in result.output
+    assert "itqan-assets.yaml is the old name of quran-assets.yaml; run `quran-pm migrate`" in result.output
 
 
 @responses.activate
@@ -102,7 +102,7 @@ def test_install_where_new_project_should_write_new_lockfile(tmp_path, monkeypat
     assert result.exit_code == 0, result.output
     assert (tmp_path / "quran-assets.lock").is_file()
     assert (tmp_path / "assets" / ".quran-pm" / "tafsir").read_text() == "1.0.0"
-    assert "git mv" not in result.output
+    assert "old name" not in result.output
 
 
 def test_init_where_folder_is_empty_should_create_new_manifest(tmp_path, monkeypatch):

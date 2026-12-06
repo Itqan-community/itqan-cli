@@ -81,4 +81,4 @@ def notice_old_name(old: str, new: str) -> None:
     if old in _noticed:
         return
     _noticed.add(old)
-    click.echo(f"Note: {old} is the old name of {new}; rename it with `git mv {old} {new}`.", err=True)
+    click.echo(f"Note: {old} is the old name of {new}; run `quran-pm migrate` to switch this project.", err=True)

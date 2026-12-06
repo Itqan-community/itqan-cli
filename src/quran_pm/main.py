@@ -7,12 +7,13 @@ import dataclasses
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 
 import click
 
-from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, names, progress, updates
+from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, migrate, names, progress, updates
 from quran_pm.client import (
     DEFAULT_REGISTRY_URL,
     INVALID_API_KEY,
@@ -1078,6 +1079,50 @@ def request_access_command(
     if result.access_request_url:
         click.echo(f"Follow it at {result.access_request_url}")
     click.echo("Check the status with `quran-pm browse`; once it shows `granted`, run `quran-pm install`.")
+
+
+@cli.command("migrate", short_help="Switch this project from the itqan-cli names to the quran-pm ones.")
+@click.option("--dry-run", is_flag=True, help="Only show what would change.")
+@click.option("--yes", "-y", is_flag=True, help="Don't ask before changing files (needed outside a terminal).")
+def migrate_command(dry_run: bool, yes: bool) -> None:
+    """Rename itqan-assets.yaml / .lock to quran-assets.yaml / .lock and move the rest of the
+    project to the quran-pm names: comment markers in the manifest and pubspec.yaml, version
+    markers, and the update workflow (`quran-pm autoupdate`).
+
+    Run it in the folder with the manifest. It shows the changes first and asks before making
+    them; git-tracked files are renamed with `git mv`. Old names keep working without it, so
+    migrate when everyone working on the project has quran-pm.
+    """
+    try:
+        steps = migrate.plan(Path.cwd())
+    except QuranPmError as exc:
+        click.echo(f"Error: {exc.message}", err=True)
+        sys.exit(exc.exit_code)
+
+    click.echo("This will:")
+    for description, _ in steps.steps:
+        click.echo(f"  - {description}")
+    if steps.leftovers:
+        click.echo("These lines elsewhere still use the old names; update them yourself:")
+        for line in steps.leftovers:
+            click.echo(f"  {line}")
+    if dry_run:
+        return
+    if not yes:
+        if not _interactive_terminal():
+            click.echo("Error: Pass --yes to make these changes outside a terminal.", err=True)
+            sys.exit(1)
+        if not click.confirm("Make these changes?", default=True):
+            click.echo("Nothing changed.")
+            return
+    try:
+        migrate.apply(steps)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        click.echo(f"Error: Could not finish migrating: {exc}. Check `git status` for what changed.", err=True)
+        sys.exit(1)
+    click.echo("Done. Commit the changes. Then:")
+    for follow_up in steps.follow_ups:
+        click.echo(f"  - {follow_up}")
 
 
 @cli.command("logout", short_help="Remove the saved API key.")
