@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from itqan_cli.client import CatalogLanguage, CatalogPackage
-from itqan_cli.semver import parse_semver
+from quran_pm.client import CatalogLanguage, CatalogPackage
+from quran_pm.semver import parse_semver
 
 SAMPLE_COUNT = 3
 

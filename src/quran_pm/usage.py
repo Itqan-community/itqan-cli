@@ -23,7 +23,7 @@ import uuid
 
 import click
 
-from itqan_cli.credentials import config_dir
+from quran_pm.credentials import config_dir
 
 _OPT_OUT_VARS = ("DO_NOT_TRACK", "ITQAN_NO_TELEMETRY")
 

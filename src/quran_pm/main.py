@@ -12,8 +12,8 @@ import tempfile
 
 import click
 
-from itqan_cli import add, autoupdate, browse, credentials, flutter as flutter_pubspec, progress, updates
-from itqan_cli.client import (
+from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, progress, updates
+from quran_pm.client import (
     DEFAULT_REGISTRY_URL,
     INVALID_API_KEY,
     CatalogLanguage,
@@ -21,18 +21,18 @@ from itqan_cli.client import (
     RegistryClient,
     ResolvedAssetPayload,
 )
-from itqan_cli.columns_comment import refresh_blocks
-from itqan_cli.downloader import AssetDownloader
-from itqan_cli.exceptions import ItqanCliError, ManifestError, RegistryApiError
-from itqan_cli.init_template import pick_samples, render_fallback, render_from_catalog, render_header
-from itqan_cli.lockfile import (
+from quran_pm.columns_comment import refresh_blocks
+from quran_pm.downloader import AssetDownloader
+from quran_pm.exceptions import ItqanCliError, ManifestError, RegistryApiError
+from quran_pm.init_template import pick_samples, render_fallback, render_from_catalog, render_header
+from quran_pm.lockfile import (
     AssetLockfile,
     LockfileEntry,
     LockfileState,
     evaluate_lockfile_state,
     serialize_lockfile,
 )
-from itqan_cli.manifest import AssetManifest, load_manifest, parse_manifest_content, validate_assets_dir
+from quran_pm.manifest import AssetManifest, load_manifest, parse_manifest_content, validate_assets_dir
 
 DEFAULT_ASSETS_DIR = "assets"
 

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from itqan_cli.client import ResolvedAssetPayload
-from itqan_cli.semver import SemVer, matches_constraint, parse_constraint, parse_semver
+from quran_pm.client import ResolvedAssetPayload
+from quran_pm.semver import SemVer, matches_constraint, parse_constraint, parse_semver
 
 
 @dataclass(frozen=True, slots=True)

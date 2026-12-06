@@ -11,9 +11,9 @@ import urllib.parse
 
 import requests
 
-from itqan_cli.client import ResolvedAssetPayload
-from itqan_cli.exceptions import DownloadError
-from itqan_cli.usage import usage_headers
+from quran_pm.client import ResolvedAssetPayload
+from quran_pm.exceptions import DownloadError
+from quran_pm.usage import usage_headers
 
 # Version markers live in <assets_dir>/.itqan/<entry name>, outside the asset folders, so
 # bundlers that ship a whole folder (Flutter) don't ship them. The folder name is reserved.

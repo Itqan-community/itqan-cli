@@ -6,10 +6,10 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli import progress
-from itqan_cli.downloader import AssetDownloader
-from itqan_cli.exceptions import DownloadError
-from itqan_cli.main import cli
+from quran_pm import progress
+from quran_pm.downloader import AssetDownloader
+from quran_pm.exceptions import DownloadError
+from quran_pm.main import cli
 
 REGISTRY = "https://api.itqan.dev/api"
 URL = "https://cdn.itqan.dev/assets/quran.pdf"

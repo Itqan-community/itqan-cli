@@ -7,9 +7,9 @@ from urllib.parse import quote
 
 import requests
 
-from itqan_cli.columns_comment import PackageColumn, PackageStructure
-from itqan_cli.exceptions import RegistryApiError
-from itqan_cli.usage import usage_headers
+from quran_pm.columns_comment import PackageColumn, PackageStructure
+from quran_pm.exceptions import RegistryApiError
+from quran_pm.usage import usage_headers
 
 
 @dataclass(frozen=True, slots=True)

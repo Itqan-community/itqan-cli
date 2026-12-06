@@ -8,8 +8,8 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.exceptions import DuplicateAssetEntryError, UnknownFieldError
-from itqan_cli.lockfile import (
+from quran_pm.exceptions import DuplicateAssetEntryError, UnknownFieldError
+from quran_pm.lockfile import (
     AssetLockfile,
     LockfileEntry,
     LockfileState,
@@ -17,8 +17,8 @@ from itqan_cli.lockfile import (
     parse_lockfile_content,
     serialize_lockfile,
 )
-from itqan_cli.main import cli
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm.main import cli
+from quran_pm.manifest import parse_manifest_content
 
 TWO_LANGUAGE_MANIFEST = b"""schema_version: 1
 

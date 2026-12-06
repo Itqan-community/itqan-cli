@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 import responses
 
-from itqan_cli.client import ResolvedAssetPayload
-from itqan_cli.downloader import AssetDownloader
-from itqan_cli.exceptions import DownloadError
+from quran_pm.client import ResolvedAssetPayload
+from quran_pm.downloader import AssetDownloader
+from quran_pm.exceptions import DownloadError
 
 
 @responses.activate

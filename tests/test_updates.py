@@ -8,8 +8,8 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.lockfile import AssetLockfile, LockfileEntry, serialize_lockfile
-from itqan_cli.main import cli
+from quran_pm.lockfile import AssetLockfile, LockfileEntry, serialize_lockfile
+from quran_pm.main import cli
 
 REGISTRY = "https://api.itqan.dev/api"
 DOWNLOAD = "https://cdn.itqan.dev/assets/tafsir.csv"

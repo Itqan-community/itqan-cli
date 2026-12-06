@@ -6,9 +6,9 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.client import RegistryClient
-from itqan_cli.exceptions import RegistryApiError
-from itqan_cli.main import cli, install_command
+from quran_pm.client import RegistryClient
+from quran_pm.exceptions import RegistryApiError
+from quran_pm.main import cli, install_command
 
 
 @responses.activate
@@ -317,7 +317,7 @@ QA_STRUCTURE = {
 
 @responses.activate
 def test_list_packages_where_language_has_structure_should_parse_it():
-    from itqan_cli.columns_comment import PackageColumn, PackageStructure
+    from quran_pm.columns_comment import PackageColumn, PackageStructure
 
     base_url = "https://api.itqan.dev/api"
     responses.add(

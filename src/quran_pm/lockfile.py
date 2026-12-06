@@ -6,16 +6,16 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from itqan_cli.exceptions import (
+from quran_pm.exceptions import (
     LockfileError,
     YamlProfileViolationError,
 )
-from itqan_cli.manifest import (
+from quran_pm.manifest import (
     AssetManifest,
     _StrictYamlLoader,
     load_manifest,
 )
-from itqan_cli.semver import (
+from quran_pm.semver import (
     matches_constraint,
     parse_constraint,
     parse_semver,

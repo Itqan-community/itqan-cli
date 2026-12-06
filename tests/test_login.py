@@ -9,8 +9,8 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli import credentials
-from itqan_cli.main import cli
+from quran_pm import credentials
+from quran_pm.main import cli
 
 REGISTRY = "https://registry.example"
 OTHER_REGISTRY = "https://staging.registry.example"

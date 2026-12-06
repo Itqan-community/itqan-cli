@@ -15,7 +15,7 @@ from yaml.reader import Reader
 from yaml.resolver import Resolver
 from yaml.scanner import Scanner
 
-from itqan_cli.exceptions import (
+from quran_pm.exceptions import (
     DuplicateAssetEntryError,
     InvalidConstraintSyntaxError,
     MissingRequiredFieldError,
@@ -25,7 +25,7 @@ from itqan_cli.exceptions import (
     UnsupportedSchemaVersionError,
     YamlProfileViolationError,
 )
-from itqan_cli.semver import parse_constraint
+from quran_pm.semver import parse_constraint
 
 # The manifest's top-level `assets:` line. A top-level YAML key always starts at
 # column 0, so an indented `assets:` belongs to something else and is not matched.

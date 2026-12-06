@@ -9,10 +9,10 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli import usage
-from itqan_cli.credentials import config_dir
-from itqan_cli.lockfile import AssetLockfile, LockfileEntry, serialize_lockfile
-from itqan_cli.main import cli
+from quran_pm import usage
+from quran_pm.credentials import config_dir
+from quran_pm.lockfile import AssetLockfile, LockfileEntry, serialize_lockfile
+from quran_pm.main import cli
 
 USER_AGENT = f"itqan-cli/{version('itqan-cli')}"
 

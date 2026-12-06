@@ -14,7 +14,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from itqan_cli.exceptions import ItqanCliError
+from quran_pm.exceptions import ItqanCliError
 
 
 class CredentialsError(ItqanCliError):

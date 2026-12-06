@@ -2,9 +2,9 @@
 
 import pytest
 
-from itqan_cli.columns_comment import PackageColumn, PackageStructure, render_block, replace_block
-from itqan_cli.exceptions import ManifestError
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm.columns_comment import PackageColumn, PackageStructure, render_block, replace_block
+from quran_pm.exceptions import ManifestError
+from quran_pm.manifest import parse_manifest_content
 
 QA = PackageStructure(
     template="ayah",
