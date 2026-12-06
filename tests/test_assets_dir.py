@@ -1,4 +1,4 @@
-"""`assets_dir` in the manifest: where `itqan install` puts downloaded assets."""
+"""`assets_dir` in the manifest: where `quran install` puts downloaded assets."""
 
 from pathlib import Path
 

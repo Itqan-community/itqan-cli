@@ -1,4 +1,4 @@
-"""Text of the starter itqan-assets.yaml written by `itqan init`."""
+"""Text of the starter itqan-assets.yaml written by `quran init`."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ _HEADER = """\
 # Itqan assets manifest: the Quranic data this project uses.
 # Spec: https://github.com/Itqan-community/cms-backend/blob/main/docs/ASSET_MANIFEST.md
 #
-# After editing, run `itqan install` to download the assets and write
+# After editing, run `quran install` to download the assets and write
 # itqan-assets.lock. Commit both files.
 
 schema_version: 1
@@ -102,7 +102,7 @@ def pick_samples(packages: list[CatalogPackage], count: int = SAMPLE_COUNT) -> l
 
 _CATALOG_INTRO = """\
   # Examples from the catalog, commented out so nothing is installed until you
-  # choose. Uncomment the ones you want, or run `itqan browse` to search the
+  # choose. Uncomment the ones you want, or run `quran browse` to search the
   # catalog and add assets here.
 """
 

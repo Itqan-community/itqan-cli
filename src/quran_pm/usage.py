@@ -1,11 +1,11 @@
 """Headers that let the registry count CLI usage, sent with every request.
 
-- ``User-Agent: itqan-cli/<version>``: always.
+- ``User-Agent: quran-pm/<version>``: always.
 - ``X-Itqan-Install-Id: <uuid4>``: a random ID made on first use and kept in
   ``<config dir>/install-id``, so the registry can count installs of the CLI
   without knowing who runs it. Left out when it can't be stored.
 - ``X-Itqan-Command: <command>``: the command that made the request, as
-  ``itqan --help`` lists it (``sync`` is sent as ``install``). The registry
+  ``quran --help`` lists it (``sync`` is sent as ``install``). The registry
   doesn't count asset installs for ``outdated``, the one command that only
   checks versions.
 
@@ -30,13 +30,13 @@ _OPT_OUT_VARS = ("DO_NOT_TRACK", "ITQAN_NO_TELEMETRY")
 
 def cli_version() -> str:
     try:
-        return version("itqan-cli")
+        return version("quran-pm")
     except PackageNotFoundError:  # running from a source checkout that isn't installed
         return "unknown"
 
 
 def user_agent() -> str:
-    return f"itqan-cli/{cli_version()}"
+    return f"quran-pm/{cli_version()}"
 
 
 def telemetry_disabled() -> bool:
@@ -76,7 +76,7 @@ def install_id() -> str | None:
 
 
 def current_command() -> str | None:
-    """The `itqan` subcommand running now, or None outside one."""
+    """The `quran` subcommand running now, or None outside one."""
     ctx = click.get_current_context(silent=True)
     if ctx is None or ctx.parent is None:
         return None

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 
-class ItqanCliError(Exception):
-    """Base exception for all Itqan CLI errors."""
+class QuranPmError(Exception):
+    """Base exception for all quran-pm errors."""
 
     def __init__(self, message: str, *, exit_code: int = 1) -> None:
         super().__init__(message)
@@ -12,7 +12,7 @@ class ItqanCliError(Exception):
         self.exit_code = exit_code
 
 
-class ManifestError(ItqanCliError):
+class ManifestError(QuranPmError):
     """Base exception for manifest parsing/validation failures."""
 
 
@@ -48,7 +48,7 @@ class DuplicateAssetEntryError(ManifestError):
     """Two entries name the same asset and language."""
 
 
-class LockfileError(ItqanCliError):
+class LockfileError(QuranPmError):
     """Base exception for lockfile operations."""
 
 
@@ -56,7 +56,7 @@ class LockfileStateError(LockfileError):
     """Lockfile is in an unexpected or invalid state."""
 
 
-class RegistryApiError(ItqanCliError):
+class RegistryApiError(QuranPmError):
     """Error communicating with the Package Registry API."""
 
     def __init__(self, message: str, *, status_code: int | None = None, error_name: str | None = None) -> None:
@@ -65,9 +65,9 @@ class RegistryApiError(ItqanCliError):
         self.error_name = error_name
 
 
-class DownloadError(ItqanCliError):
+class DownloadError(QuranPmError):
     """Error downloading or verifying an asset artifact."""
 
 
-class FlutterPubspecError(ItqanCliError):
-    """pubspec.yaml is missing or can't be updated for `itqan install --flutter`."""
+class FlutterPubspecError(QuranPmError):
+    """pubspec.yaml is missing or can't be updated for `quran install --flutter`."""

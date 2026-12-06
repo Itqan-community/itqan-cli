@@ -56,7 +56,7 @@ assets:
         status=200,
     )
 
-    # 1. Run itqan install
+    # 1. Run quran install
     result = runner.invoke(
         cli,
         [
@@ -89,7 +89,7 @@ assets:
     assert target_asset.is_file()
     assert target_asset.read_bytes() == b"%PDF-1.4 dummy pdf bytes"
 
-    # 2. Run itqan sync (alias) again -> verify FRESH state & idempotency
+    # 2. Run quran sync (alias) again -> verify FRESH state & idempotency
     result_sync = runner.invoke(
         cli,
         [
@@ -183,7 +183,7 @@ assets:
 
     assert result.exit_code == 1
     assert "rejected your API key" in result.output
-    assert "itqan login" in result.output
+    assert "quran login" in result.output
     # No catalog lookup to explain access: it would fail on the same key.
     assert [call.request.method for call in responses.calls] == ["POST"]
 
@@ -237,7 +237,7 @@ assets:
 
     assert result.exit_code == 0, result.output
     assert "hafs-tafsir 1.3.0 was withdrawn by its publisher: Errors in Surah 2" in result.output
-    assert "itqan install --force" in result.output
+    assert "quran install --force" in result.output
     assert (assets_dir / "hafs-tafsir" / "tafsir.csv").is_file()
 
 
@@ -265,7 +265,7 @@ def test_install_command_where_manifest_has_no_assets_should_suggest_browse(runn
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "has no assets yet: run `itqan browse`" in result.output
+    assert "has no assets yet: run `quran browse`" in result.output
 
 
 QA_MANIFEST = b"""schema_version: 1

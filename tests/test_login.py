@@ -1,4 +1,4 @@
-"""`itqan login` / `logout` and the saved API key."""
+"""`quran login` / `logout` and the saved API key."""
 
 import os
 from pathlib import Path

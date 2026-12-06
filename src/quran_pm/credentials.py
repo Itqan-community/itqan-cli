@@ -1,4 +1,4 @@
-"""API keys saved by `itqan login`, one per registry URL.
+"""API keys saved by `quran login`, one per registry URL.
 
 Keys live in ``<config dir>/credentials`` (JSON), readable only by the owner.
 The config dir is ``$ITQAN_CONFIG_DIR``, else ``%APPDATA%\\itqan`` on Windows,
@@ -14,10 +14,10 @@ from pathlib import Path
 import sys
 import tempfile
 
-from quran_pm.exceptions import ItqanCliError
+from quran_pm.exceptions import QuranPmError
 
 
-class CredentialsError(ItqanCliError):
+class CredentialsError(QuranPmError):
     """The credentials file can't be read or written."""
 
 
@@ -47,7 +47,7 @@ def _read() -> dict:
     except (OSError, ValueError) as exc:
         raise CredentialsError(f"Could not read {path}: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("registries", {}), dict):
-        raise CredentialsError(f"{path} is not a valid credentials file; delete it and run `itqan login` again.")
+        raise CredentialsError(f"{path} is not a valid credentials file; delete it and run `quran login` again.")
     return data
 
 

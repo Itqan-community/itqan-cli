@@ -75,7 +75,7 @@ def test_resolve_manifest_where_api_key_rejected_should_raise_invalid_api_key_er
         client.resolve_manifest({"quran": "1.0.0"})
 
     assert (exc_info.value.status_code, exc_info.value.error_name) == (401, "invalid_api_key")
-    assert "itqan login" in exc_info.value.message
+    assert "quran login" in exc_info.value.message
 
 
 @responses.activate
@@ -214,7 +214,7 @@ def test_cli_where_version_flag_given_should_print_package_version():
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert result.output.strip() == f"itqan, version {version('itqan-cli')}"
+    assert result.output.strip() == f"quran, version {version('quran-pm')}"
 
 
 @responses.activate
@@ -226,7 +226,7 @@ def test_resolve_manifest_where_called_should_send_installed_version_in_user_age
     RegistryClient().resolve_manifest({})
 
     # Assert
-    assert responses.calls[0].request.headers["User-Agent"] == f"itqan-cli/{version('itqan-cli')}"
+    assert responses.calls[0].request.headers["User-Agent"] == f"quran-pm/{version('quran-pm')}"
 
 
 @responses.activate
@@ -302,7 +302,7 @@ def test_resolve_manifest_where_version_removed_should_raise_registry_api_error_
     assert exc_info.value.status_code == 410
     assert exc_info.value.error_name == "version_removed"
     assert "Licence revoked." in exc_info.value.message
-    assert "itqan install --force" in exc_info.value.message
+    assert "quran install --force" in exc_info.value.message
 
 
 QA_STRUCTURE = {

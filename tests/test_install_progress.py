@@ -1,4 +1,4 @@
-"""`itqan install` draws download progress only in a terminal."""
+"""`quran install` draws download progress only in a terminal."""
 
 from pathlib import Path
 

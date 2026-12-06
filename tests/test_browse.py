@@ -1,4 +1,4 @@
-"""`itqan browse`: list the catalog, pick assets and add them to the manifest."""
+"""`quran browse`: list the catalog, pick assets and add them to the manifest."""
 
 import json
 from pathlib import Path
@@ -348,7 +348,7 @@ def test_browse_command_where_assets_picked_should_create_manifest_with_them(tmp
     manifest = parse_manifest_content((tmp_path / "itqan-assets.yaml").read_bytes())
     assert list(manifest.assets) == ["mushaf-madinah", "tafsir-jalalayn", "tafsir-jalalayn-en"]
     assert "Added 3 asset(s)" in result.output
-    assert "Run `itqan install` when you're ready" in result.output
+    assert "Run `quran install` when you're ready" in result.output
 
 
 def _pick_everything_and_answer(monkeypatch, answer: bool) -> tuple[list[str], list[dict]]:
@@ -369,9 +369,9 @@ def _pick_everything_and_answer(monkeypatch, answer: bool) -> tuple[list[str], l
 @pytest.mark.parametrize(
     ("pubspec", "command", "flutter"),
     [
-        ("name: app\nflutter:\n  uses-material-design: true\n", "itqan install --flutter", True),
-        ("name: pure_dart\n", "itqan install", None),
-        (None, "itqan install", None),
+        ("name: app\nflutter:\n  uses-material-design: true\n", "quran install --flutter", True),
+        ("name: pure_dart\n", "quran install", None),
+        (None, "quran install", None),
     ],
     ids=["flutter project", "dart package", "no pubspec"],
 )
@@ -406,7 +406,7 @@ def test_browse_command_where_flutter_user_declines_install_should_suggest_insta
     # Assert
     assert result.exit_code == 0, result.output
     assert installs == []
-    assert "Run `itqan install --flutter` when you're ready" in result.output
+    assert "Run `quran install --flutter` when you're ready" in result.output
 
 
 @responses.activate
