@@ -1085,5 +1085,36 @@ def logout_command(registry_url: str) -> None:
     click.echo(f"Removed the saved key for {registry_url}." if removed else f"No key saved for {registry_url}.")
 
 
-if __name__ == "__main__":
+# The command's names before the rename to quran-pm. Started under one of them (a Homebrew
+# symlink, or the last itqan-cli release), the CLI works as usual after a one-line notice.
+OLD_COMMAND_NAMES = ("itqan", "itqan-cli")
+RENAME_NOTICE = (
+    "Note: itqan-cli is now quran-pm, and the `itqan` command is now `quran`. "
+    "`itqan` still works for now. See https://github.com/Itqan-community/quran-pm#renamed-from-itqan-cli"
+)
+
+
+def command_name(argv0: str) -> str:
+    """The name the CLI was started under: `/usr/local/bin/itqan.exe` -> `itqan`."""
+    name = Path(argv0).name.lower()
+    for ext in (".exe", ".bat", ".cmd", ".js", ".py"):
+        name = name.removesuffix(ext)
+    return name
+
+
+def legacy_cli() -> None:
+    """Entry point for the old `itqan` command: the rename notice, then the CLI."""
+    click.echo(RENAME_NOTICE, err=True)
     cli()
+
+
+def run() -> None:
+    """Run the CLI, with the rename notice when started under an old command name."""
+    if command_name(sys.argv[0]) in OLD_COMMAND_NAMES:
+        legacy_cli()
+    else:
+        cli()
+
+
+if __name__ == "__main__":
+    run()

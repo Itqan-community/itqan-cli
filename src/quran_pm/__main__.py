@@ -1,5 +1,5 @@
-"""Allow `python -m quran_pm`."""
+"""Allow `python -m quran_pm`; also the standalone binaries' entry point."""
 
-from quran_pm.main import cli
+from quran_pm.main import run
 
-cli()
+run()
