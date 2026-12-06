@@ -13,11 +13,11 @@ npm_packages = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(npm_packages)
 
 BINARIES = [
-    "itqan-0.2.0rc1-macos-arm64",
-    "itqan-0.2.0rc1-macos-x86_64",
-    "itqan-0.2.0rc1-linux-arm64",
-    "itqan-0.2.0rc1-linux-x86_64",
-    "itqan-0.2.0rc1-windows-x86_64.exe",
+    "quran-0.2.0rc1-macos-arm64",
+    "quran-0.2.0rc1-macos-x86_64",
+    "quran-0.2.0rc1-linux-arm64",
+    "quran-0.2.0rc1-linux-x86_64",
+    "quran-0.2.0rc1-windows-x86_64.exe",
 ]
 
 
@@ -54,39 +54,39 @@ def test_build_where_all_binaries_present_should_write_platform_packages_then_ma
         "cli-linux-arm64",
         "cli-linux-x64",
         "cli-win32-x64",
-        "itqan-cli",
+        "quran-pm",
     ]
     linux = json.loads((folders[3] / "package.json").read_text())
     assert linux["name"] == "@itqan-community/cli-linux-x64"
     assert linux["version"] == "0.2.0-rc.1"
     assert (linux["os"], linux["cpu"], linux["libc"]) == (["linux"], ["x64"], ["glibc"])
-    binary = folders[3] / "bin" / "itqan"
-    assert binary.read_bytes() == b"itqan-0.2.0rc1-linux-x86_64"
+    binary = folders[3] / "bin" / "quran"
+    assert binary.read_bytes() == b"quran-0.2.0rc1-linux-x86_64"
     assert binary.stat().st_mode & 0o111
-    assert (folders[4] / "bin" / "itqan.exe").read_bytes() == b"itqan-0.2.0rc1-windows-x86_64.exe"
+    assert (folders[4] / "bin" / "quran.exe").read_bytes() == b"quran-0.2.0rc1-windows-x86_64.exe"
 
     main = json.loads((folders[5] / "package.json").read_text())
-    assert main["bin"] == {"itqan": "bin/itqan.js", "itqan-cli": "bin/itqan.js"}
+    assert main["bin"] == {"quran": "bin/quran.js", "quran-pm": "bin/quran.js"}
     assert main["optionalDependencies"] == {
         f"@itqan-community/cli-{platform}": "0.2.0-rc.1"
         for platform in ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-x64"]
     }
-    assert (folders[5] / "bin" / "itqan.js").is_file()
+    assert (folders[5] / "bin" / "quran.js").is_file()
     assert all((folder / "LICENSE").is_file() for folder in folders)
 
 
 def test_build_where_binary_missing_should_refuse(binaries: Path, tmp_path: Path):
     # Arrange
-    (binaries / "itqan-0.2.0rc1-linux-arm64").unlink()
+    (binaries / "quran-0.2.0rc1-linux-arm64").unlink()
 
     # Act / Assert
-    with pytest.raises(FileNotFoundError, match="itqan-0.2.0rc1-linux-arm64"):
+    with pytest.raises(FileNotFoundError, match="quran-0.2.0rc1-linux-arm64"):
         npm_packages.build("0.2.0rc1", binaries, tmp_path / "out")
 
 
 def test_shim_where_compared_with_script_should_name_the_same_platform_packages():
     # Arrange
-    shim = (npm_packages.SHIM_DIR / "bin" / "itqan.js").read_text()
+    shim = (npm_packages.SHIM_DIR / "bin" / "quran.js").read_text()
 
     # Act
     in_shim = dict(re.findall(r'"([a-z0-9]+-[a-z0-9]+)": "(@itqan-community/cli-[a-z0-9-]+)"', shim))

@@ -11,12 +11,12 @@ homebrew_formula = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(homebrew_formula)
 
 SUMS = """\
-b6b1  itqan-0.2.0-linux-arm64
-60c4  itqan-0.2.0-linux-x86_64
-bca1  itqan-0.2.0-macos-arm64
-7bd3 *itqan-0.2.0-macos-x86_64
-f805  itqan-0.2.0-windows-x86_64.exe
-3dee  itqan_cli-0.2.0-py3-none-any.whl
+b6b1  quran-0.2.0-linux-arm64
+60c4  quran-0.2.0-linux-x86_64
+bca1  quran-0.2.0-macos-arm64
+7bd3 *quran-0.2.0-macos-x86_64
+f805  quran-0.2.0-windows-x86_64.exe
+3dee  quran_pm-0.2.0-py3-none-any.whl
 """
 
 
@@ -28,7 +28,7 @@ def test_render_where_all_binaries_listed_should_pin_each_platform_url_and_check
     formula = homebrew_formula.render("0.2.0", checksums)
 
     # Assert
-    base = "https://github.com/Itqan-community/itqan-cli/releases/download/v0.2.0"
+    base = "https://github.com/Itqan-community/quran-pm/releases/download/v0.2.0"
     assert 'version "0.2.0"' in formula
     for name, checksum in [
         ("macos-arm64", "bca1"),
@@ -36,17 +36,21 @@ def test_render_where_all_binaries_listed_should_pin_each_platform_url_and_check
         ("linux-arm64", "b6b1"),
         ("linux-x86_64", "60c4"),
     ]:
-        assert f'url "{base}/itqan-0.2.0-{name}"\n      sha256 "{checksum}"' in formula
+        assert f'url "{base}/quran-0.2.0-{name}"\n      sha256 "{checksum}"' in formula
     assert "windows" not in formula
-    assert 'assert_equal "itqan, version #{version}", shell_output("#{bin}/itqan --version").strip' in formula
+    assert 'assert_equal "quran, version #{version}", shell_output("#{bin}/quran --version").strip' in formula
+    assert "class QuranPm < Formula" in formula
+    assert 'bin.install Dir["quran-*"].first => "quran"' in formula
+    assert 'bin.install_symlink "quran" => "quran-pm"' in formula
+    assert 'bin.install_symlink "quran" => "itqan"' in formula
 
 
 def test_render_where_binary_missing_should_refuse():
     # Arrange
-    checksums = homebrew_formula.parse_checksums(SUMS.replace("  itqan-0.2.0-linux-arm64\n", "  other\n"))
+    checksums = homebrew_formula.parse_checksums(SUMS.replace("  quran-0.2.0-linux-arm64\n", "  other\n"))
 
     # Act / Assert
-    with pytest.raises(ValueError, match="itqan-0.2.0-linux-arm64"):
+    with pytest.raises(ValueError, match="quran-0.2.0-linux-arm64"):
         homebrew_formula.render("0.2.0", checksums)
 
 

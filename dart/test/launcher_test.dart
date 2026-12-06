@@ -2,8 +2,8 @@ import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:itqan_cli/src/launcher.dart';
-import 'package:itqan_cli/src/version.dart';
+import 'package:quran_pm/src/launcher.dart';
+import 'package:quran_pm/src/version.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -23,8 +23,8 @@ void main() {
   });
 
   test('binaryName adds .exe on Windows only', () {
-    expect(binaryName('0.2.0', 'linux-x86_64'), 'itqan-0.2.0-linux-x86_64');
-    expect(binaryName('0.2.0rc1', 'windows-x86_64'), 'itqan-0.2.0rc1-windows-x86_64.exe');
+    expect(binaryName('0.2.0', 'linux-x86_64'), 'quran-0.2.0-linux-x86_64');
+    expect(binaryName('0.2.0rc1', 'windows-x86_64'), 'quran-0.2.0rc1-windows-x86_64.exe');
   });
 
   group('cacheDir', () {
@@ -33,10 +33,10 @@ void main() {
     });
 
     test('follows each OS convention', () {
-      expect(cacheDir({'HOME': '/h'}, os: 'linux').path, '/h/.cache/itqan/bin');
-      expect(cacheDir({'HOME': '/h', 'XDG_CACHE_HOME': '/x'}, os: 'linux').path, '/x/itqan/bin');
-      expect(cacheDir({'HOME': '/h'}, os: 'macos').path, '/h/Library/Caches/itqan/bin');
-      expect(cacheDir({'LOCALAPPDATA': r'C:\L'}, os: 'windows').path, r'C:\L\itqan\bin');
+      expect(cacheDir({'HOME': '/h'}, os: 'linux').path, '/h/.cache/quran-pm/bin');
+      expect(cacheDir({'HOME': '/h', 'XDG_CACHE_HOME': '/x'}, os: 'linux').path, '/x/quran-pm/bin');
+      expect(cacheDir({'HOME': '/h'}, os: 'macos').path, '/h/Library/Caches/quran-pm/bin');
+      expect(cacheDir({'LOCALAPPDATA': r'C:\L'}, os: 'windows').path, r'C:\L\quran-pm\bin');
     });
   });
 
@@ -45,16 +45,16 @@ void main() {
     late Directory release;
     late Directory cache;
     const suffix = 'linux-x86_64';
-    const name = 'itqan-1.2.3-linux-x86_64';
+    const name = 'quran-1.2.3-linux-x86_64';
     final payload = 'binary bytes'.codeUnits;
 
     setUp(() async {
-      tmp = await Directory.systemTemp.createTemp('itqan_launcher_test');
+      tmp = await Directory.systemTemp.createTemp('quran_launcher_test');
       release = await Directory('${tmp.path}/release').create();
       cache = Directory('${tmp.path}/cache');
       await File('${release.path}/$name').writeAsBytes(payload);
       await File('${release.path}/SHA256SUMS')
-          .writeAsString('${sha256.convert(payload)}  $name\n${sha256.convert([1])}  itqan-1.2.3-macos-arm64\n');
+          .writeAsString('${sha256.convert(payload)}  $name\n${sha256.convert([1])}  quran-1.2.3-macos-arm64\n');
     });
 
     tearDown(() => tmp.delete(recursive: true));
@@ -68,8 +68,8 @@ void main() {
           version: '1.2.3', suffix: suffix, cache: cache, baseUrl: release.uri.toString(), log: messages.add);
 
       expect(await binary.readAsBytes(), payload);
-      expect(binary.path, endsWith('1.2.3${Platform.pathSeparator}itqan'));
-      expect(messages, ['Downloading itqan 1.2.3 (linux-x86_64)...']);
+      expect(binary.path, endsWith('1.2.3${Platform.pathSeparator}quran'));
+      expect(messages, ['Downloading quran-pm 1.2.3 (linux-x86_64)...']);
       if (!Platform.isWindows) expect((await binary.stat()).modeString(), 'rwxr-xr-x');
 
       await release.delete(recursive: true);
@@ -126,10 +126,10 @@ void main() {
   });
 
   test('run passes arguments, output and the exit code through', () async {
-    final tmp = await Directory.systemTemp.createTemp('itqan_run_test');
+    final tmp = await Directory.systemTemp.createTemp('quran_run_test');
     addTearDown(() => tmp.delete(recursive: true));
     final suffix = platformSuffix()!;
-    // A stand-in for the itqan binary that exits with the code it is given.
+    // A stand-in for the quran binary that exits with the code it is given.
     final script = Platform.isWindows ? '@echo off\r\nexit /b %1\r\n' : '#!/bin/sh\nexit "\$1"\n';
     final bytes = script.codeUnits;
     final name = binaryName(cliVersion, suffix);
