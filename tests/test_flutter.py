@@ -8,8 +8,8 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.exceptions import FlutterPubspecError
-from itqan_cli.flutter import (
+from quran_pm.exceptions import FlutterPubspecError
+from quran_pm.flutter import (
     BLOCK_END,
     BLOCK_START,
     asset_folders,
@@ -18,7 +18,7 @@ from itqan_cli.flutter import (
     render,
     update_pubspec,
 )
-from itqan_cli.main import cli
+from quran_pm.main import cli
 
 # The tail of the pubspec `flutter create` writes, comments included.
 TEMPLATE = """name: my_app

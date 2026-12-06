@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shlex
 
-from itqan_cli.exceptions import ItqanCliError
+from quran_pm.exceptions import ItqanCliError
 
 DEFAULT_SCHEDULE = "0 6 * * 1"  # every Monday at 06:00 UTC
 WORKFLOW_FILE = "update-itqan-assets.yml"

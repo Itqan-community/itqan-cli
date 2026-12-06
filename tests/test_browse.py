@@ -8,12 +8,12 @@ import pytest
 import responses
 from responses import matchers
 
-from itqan_cli import browse, main
-from itqan_cli.client import CatalogLanguage, CatalogPackage, RegistryClient
-from itqan_cli.exceptions import ManifestError, RegistryApiError
-from itqan_cli.init_template import render_fallback, render_from_catalog
-from itqan_cli.main import cli
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm import browse, main
+from quran_pm.client import CatalogLanguage, CatalogPackage, RegistryClient
+from quran_pm.exceptions import ManifestError, RegistryApiError
+from quran_pm.init_template import render_fallback, render_from_catalog
+from quran_pm.main import cli
+from quran_pm.manifest import parse_manifest_content
 
 REGISTRY = "https://cms.itqan.dev"
 

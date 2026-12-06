@@ -6,9 +6,9 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.exceptions import UnknownFieldError
-from itqan_cli.main import cli
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm.exceptions import UnknownFieldError
+from quran_pm.main import cli
+from quran_pm.manifest import parse_manifest_content
 
 REGISTRY = "https://cms.itqan.dev"
 

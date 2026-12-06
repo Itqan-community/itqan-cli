@@ -11,12 +11,12 @@ import re
 import shutil
 from typing import TYPE_CHECKING, Any
 
-from itqan_cli.client import CatalogLanguage, CatalogPackage
-from itqan_cli.columns_comment import render_block
-from itqan_cli.exceptions import ManifestError
-from itqan_cli.init_template import entry_lines
-from itqan_cli.manifest import ASSETS_KEY_LINE, AssetManifest, parse_manifest_content
-from itqan_cli.semver import matches_constraint, parse_constraint, parse_semver
+from quran_pm.client import CatalogLanguage, CatalogPackage
+from quran_pm.columns_comment import render_block
+from quran_pm.exceptions import ManifestError
+from quran_pm.init_template import entry_lines
+from quran_pm.manifest import ASSETS_KEY_LINE, AssetManifest, parse_manifest_content
+from quran_pm.semver import matches_constraint, parse_constraint, parse_semver
 
 if TYPE_CHECKING:
     from questionary import Question

@@ -9,9 +9,9 @@ import pytest
 import responses
 from responses import matchers
 
-from itqan_cli import browse, credentials
-from itqan_cli.client import CatalogLanguage, CatalogPackage
-from itqan_cli.main import cli
+from quran_pm import browse, credentials
+from quran_pm.client import CatalogLanguage, CatalogPackage
+from quran_pm.main import cli
 
 REGISTRY = "https://registry.example"
 KEY = "prefix.secret"

@@ -6,7 +6,7 @@ from click.testing import CliRunner
 import pytest
 import yaml
 
-from itqan_cli.main import cli
+from quran_pm.main import cli
 
 WORKFLOW = Path(".github/workflows/update-itqan-assets.yml")
 MANIFEST = "schema_version: 1\nassets: {}\n"

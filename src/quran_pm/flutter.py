@@ -23,7 +23,7 @@ import re
 
 import yaml
 
-from itqan_cli.exceptions import FlutterPubspecError
+from quran_pm.exceptions import FlutterPubspecError
 
 PUBSPEC = "pubspec.yaml"
 BLOCK_START = "# itqan:start (managed by `itqan install`, do not edit)"

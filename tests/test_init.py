@@ -9,9 +9,9 @@ import requests
 import responses
 from responses import matchers
 
-from itqan_cli import browse, main
-from itqan_cli.main import cli
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm import browse, main
+from quran_pm.main import cli
+from quran_pm.manifest import parse_manifest_content
 
 REGISTRY = "https://cms.itqan.dev"
 

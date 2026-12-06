@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import re
 
-from itqan_cli.client import CatalogLanguage, CatalogPackage
-from itqan_cli.exceptions import ItqanCliError, ManifestError
-from itqan_cli.manifest import AssetManifest, parse_manifest_content
-from itqan_cli.semver import parse_constraint
+from quran_pm.client import CatalogLanguage, CatalogPackage
+from quran_pm.exceptions import ItqanCliError, ManifestError
+from quran_pm.manifest import AssetManifest, parse_manifest_content
+from quran_pm.semver import parse_constraint
 
 
 def parse_spec(spec: str) -> tuple[str, str | None]:

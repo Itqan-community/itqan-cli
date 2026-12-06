@@ -2,8 +2,8 @@
 
 import pytest
 
-from itqan_cli import progress
-from itqan_cli.progress import DownloadProgress, format_bytes
+from quran_pm import progress
+from quran_pm.progress import DownloadProgress, format_bytes
 
 
 class _Clock:

@@ -6,7 +6,7 @@ from click.testing import CliRunner
 import pytest
 import responses
 
-from itqan_cli.main import cli
+from quran_pm.main import cli
 
 
 @pytest.fixture
@@ -455,9 +455,9 @@ def test_install_command_where_lockfile_fresh_should_still_refresh_columns_block
 def test_install_command_where_refresh_fails_should_warn_and_still_succeed(runner: CliRunner, tmp_path: Path):
     from unittest.mock import patch
 
-    from itqan_cli import main as main_module
-    from itqan_cli.columns_comment import refresh_blocks
-    from itqan_cli.exceptions import ManifestError
+    from quran_pm import main as main_module
+    from quran_pm.columns_comment import refresh_blocks
+    from quran_pm.exceptions import ManifestError
 
     registry_url = "https://api.itqan.dev/api"
     (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST)

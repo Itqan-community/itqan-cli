@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from itqan_cli.lockfile import (
+from quran_pm.lockfile import (
     AssetLockfile,
     LockfileEntry,
     LockfileState,

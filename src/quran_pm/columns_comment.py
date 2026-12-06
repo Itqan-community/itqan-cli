@@ -13,8 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-from itqan_cli.exceptions import ManifestError
-from itqan_cli.manifest import ASSETS_KEY_LINE, parse_manifest_content
+from quran_pm.exceptions import ManifestError
+from quran_pm.manifest import ASSETS_KEY_LINE, parse_manifest_content
 
 MARKER = "# itqan:columns"
 

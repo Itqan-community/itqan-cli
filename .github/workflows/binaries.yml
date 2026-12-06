@@ -41,7 +41,7 @@ jobs:
           uv run --python 3.13 --group binary pyinstaller --onefile --name "$name" \
             --copy-metadata itqan-cli \
             --distpath bin --workpath build/work --specpath build \
-            src/itqan_cli/__main__.py
+            src/quran_pm/__main__.py
           echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "BINARY=$PWD/bin/$name$ext" >> "$GITHUB_ENV"
 

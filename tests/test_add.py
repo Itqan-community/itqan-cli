@@ -7,10 +7,10 @@ import pytest
 import responses
 from responses import matchers
 
-from itqan_cli.add import parse_spec, set_entry_version
-from itqan_cli.exceptions import ItqanCliError, ManifestError
-from itqan_cli.main import cli
-from itqan_cli.manifest import parse_manifest_content
+from quran_pm.add import parse_spec, set_entry_version
+from quran_pm.exceptions import ItqanCliError, ManifestError
+from quran_pm.main import cli
+from quran_pm.manifest import parse_manifest_content
 
 REGISTRY = "https://api.itqan.dev/api"
 
