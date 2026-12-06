@@ -14,12 +14,12 @@
 
 **quran-pm, the Quran package manager** (formerly itqan-cli, see [Renamed from itqan-cli](#renamed-from-itqan-cli))
 
-`quran` adds [Itqan](https://cms.itqan.dev) Quranic data, such as mushafs, tafsirs,
+`quran` adds Quranic data from [Fanar](https://cms.itqan.dev), Itqan's Quranic data registry, such as mushafs, tafsirs,
 translations and fonts, to your app's project, the way npm or pub adds code libraries.
 
-1. You list the assets you want, and which versions you accept, in `itqan-assets.yaml`.
+1. You list the assets you want, and which versions you accept, in `quran-assets.yaml`.
 2. `quran install` downloads them into a folder in your project.
-3. It records the exact versions it installed in `itqan-assets.lock`, so your teammates and your
+3. It records the exact versions it installed in `quran-assets.lock`, so your teammates and your
    CI get exactly the same files.
 
 It works for any kind of project (web, React Native, Flutter, Python or anything else) on macOS,
@@ -127,26 +127,26 @@ a folder on your `PATH`.
 Run these in your project's folder:
 
 ```bash
-quran init        # 1. create itqan-assets.yaml, with commented-out example assets
+quran init        # 1. create quran-assets.yaml, with commented-out example assets
 quran browse      # 2. search the catalog and add the assets you want (init offers to run it for you)
-quran install     # 3. download them and write itqan-assets.lock
+quran install     # 3. download them and write quran-assets.lock
 ```
 
 You now have:
 
 ```
 your-project/
-├── itqan-assets.yaml     # what you asked for: edit this, and commit it
-├── itqan-assets.lock     # what was installed: don't edit it, but commit it
+├── quran-assets.yaml     # what you asked for: edit this, and commit it
+├── quran-assets.lock     # what was installed: don't edit it, but commit it
 └── assets/
     ├── english-translation/
     │   └── tr-ab-en_hilali.csv
     ├── tafsir-jalalayn/
     │   └── ...
-    └── .itqan/           # the CLI's own bookkeeping, not part of any asset
+    └── .quran-pm/           # the CLI's own bookkeeping, not part of any asset
 ```
 
-Commit `itqan-assets.yaml` and `itqan-assets.lock`. You can commit the `assets/` folder too, or
+Commit `quran-assets.yaml` and `quran-assets.lock`. You can commit the `assets/` folder too, or
 add it to `.gitignore` and run `quran install` after cloning (and in CI), which downloads exactly
 the versions in the lockfile.
 
@@ -178,7 +178,7 @@ framework already serves or bundles.
 Install into the `public/` folder, which these tools serve as-is:
 
 ```yaml
-# itqan-assets.yaml
+# quran-assets.yaml
 assets_dir: "public/quran"
 ```
 
@@ -191,7 +191,7 @@ const csv = await fetch("/quran/english-translation/tr-ab-en_hilali.csv").then((
 ### Flutter
 
 Flutter only bundles the folders listed in `pubspec.yaml`, and listing a folder doesn't include
-its subfolders. `quran` can keep that list for you. Put `itqan-assets.yaml` next to
+its subfolders. `quran` can keep that list for you. Put `quran-assets.yaml` next to
 `pubspec.yaml`, and install once with `--flutter`:
 
 ```bash
@@ -205,10 +205,10 @@ manages:
 flutter:
   assets:
     - images/            # your own entries are left alone
-    # itqan:start (managed by `quran install`, do not edit)
+    # quran-pm:start (managed by `quran install`, do not edit)
     - assets/english-translation/
     - assets/tafsir-jalalayn/
-    # itqan:end
+    # quran-pm:end
 ```
 
 Commit `pubspec.yaml` with the block. From then on, every `quran install` (yours, a teammate's,
@@ -232,7 +232,7 @@ the way your platform handles any other data file.
 
 ## The manifest
 
-`itqan-assets.yaml` lists the assets you want. `quran init` writes one for you, with comments
+`quran-assets.yaml` lists the assets you want. `quran init` writes one for you, with comments
 explaining each part and a few real assets from the catalog as commented-out examples, one of
 them with a `language:`. A fuller example:
 
@@ -277,15 +277,15 @@ holds:
 
 ```yaml
 assets:
-  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer
-  # itqan:columns   question: Question / السؤال
-  # itqan:columns   answer: Answer / الجواب
+  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer
+  # quran-pm:columns   question: Question / السؤال
+  # quran-pm:columns   answer: Answer / الجواب
   ayah-qa:
     version: "^1.2.0"
 ```
 
 `quran install` keeps the note in line with the version it installs, for example when a newer
-version adds a column. It only ever changes lines starting with `# itqan:columns`, and keeps your
+version adds a column. It only ever changes lines starting with `# quran-pm:columns`, and keeps your
 own comments and the file's line endings. Assets with a single text column get no note, and
 `quran add name@range --no-install` leaves it to `quran install` when the range doesn't accept the
 newest version (the note would describe a version the entry won't install).
@@ -296,7 +296,7 @@ The full format, including every rule and error, is specified in
 ## Updating assets
 
 - **Add an asset:** `quran add <asset>`, or `quran browse` to search for one.
-- **Add or remove an asset, or change a `version:` range:** edit `itqan-assets.yaml` and run
+- **Add or remove an asset, or change a `version:` range:** edit `quran-assets.yaml` and run
   `quran install`. It sees that the lockfile no longer matches the manifest, picks the newest
   versions the manifest allows, and rewrites the lockfile.
 - **Get newer versions within the ranges you already have:** `quran install --force`.
@@ -307,7 +307,7 @@ The full format, including every rule and error, is specified in
   when it's outside the range). `--json` prints the same list as JSON. It downloads nothing.
 
 `quran install` also ends with a line saying how many assets have newer versions, if any. Set
-`ITQAN_NO_UPDATE_NOTICE=1` to turn it off.
+`QURAN_PM_NO_UPDATE_NOTICE=1` to turn it off.
 
 `quran install` writes the lockfile only after every download succeeded, so a failed install
 never leaves a lockfile that doesn't match your files.
@@ -337,12 +337,12 @@ Some publishers approve each developer before their assets can be downloaded.
    `quran browse`, and `quran install` can download it.
 
 If `quran install` hits an asset you can't download yet, it says which one, where to request
-access and the `quran request-access` command to run. In CI, pass the key in the `ITQAN_API_KEY` environment variable instead of
+access and the `quran request-access` command to run. In CI, pass the key in the `QURAN_PM_API_KEY` environment variable instead of
 `quran login`.
 
 ## CI
 
-Run `quran install` in CI to download the exact versions in `itqan-assets.lock`. On a pull
+Run `quran install` in CI to download the exact versions in `quran-assets.lock`. On a pull
 request that updates an asset, this also checks that the new version installs.
 
 ### GitHub Actions
@@ -358,7 +358,7 @@ steps:
       version: latest       # or a fixed version, such as 0.2.0
   - run: quran install
     env:
-      ITQAN_API_KEY: ${{ secrets.ITQAN_API_KEY }}   # only needed for assets that need access approval
+      QURAN_PM_API_KEY: ${{ secrets.QURAN_PM_API_KEY }}   # only needed for assets that need access approval
 ```
 
 Pass `install: true` to have the action run `quran install` itself. The
@@ -366,10 +366,10 @@ Pass `install: true` to have the action run `quran install` itself. The
 
 ### Get a pull request when assets have new versions
 
-Dependabot and similar tools don't read `itqan-assets.yaml`. To get the same kind of pull request,
+Dependabot and similar tools don't read `quran-assets.yaml`. To get the same kind of pull request,
 add a workflow that runs `quran install --force` on a schedule. It picks the newest versions your
 manifest allows, and when that changes the lockfile, it opens a pull request (or updates the open
-one). Run `quran autoupdate` to write it to `.github/workflows/update-itqan-assets.yml`:
+one). Run `quran autoupdate` to write it to `.github/workflows/update-quran-assets.yml`:
 
 ```bash
 quran autoupdate                          # every Monday at 06:00 UTC
@@ -381,8 +381,8 @@ and `--lockfile`, and adds `--flutter` in a [Flutter](#flutter) project. `--outp
 somewhere else and `--force` overwrites an existing one. The workflow it writes looks like this:
 
 ```yaml
-# .github/workflows/update-itqan-assets.yml
-name: Update Itqan assets
+# .github/workflows/update-quran-assets.yml
+name: Update Quran assets
 
 on:
   schedule:
@@ -401,16 +401,17 @@ jobs:
       - uses: itqan-community/setup-quran-pm@v1
       - run: quran install --force
         env:
-          ITQAN_API_KEY: ${{ secrets.ITQAN_API_KEY }}   # only needed for assets that need access approval
+          # Only needed for assets that need access approval. ITQAN_API_KEY is the secret's old name.
+          QURAN_PM_API_KEY: ${{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}
       - uses: peter-evans/create-pull-request@v8
         with:
-          branch: itqan/update-assets
-          commit-message: "chore: update Itqan assets"
-          title: "Update Itqan assets"
-          body: "`quran install --force` found newer versions allowed by `itqan-assets.yaml`."
+          branch: quran-pm/update-assets
+          commit-message: "chore: update Quran assets"
+          title: "Update Quran assets"
+          body: "`quran install --force` found newer versions allowed by `quran-assets.yaml`."
 ```
 
-The pull request includes `itqan-assets.lock`, and the asset files too if you commit them. Add
+The pull request includes `quran-assets.lock`, and the asset files too if you commit them. Add
 `--flutter` to the install if you use [Flutter](#flutter), so `pubspec.yaml` stays in step.
 
 Two GitHub settings to know about:
@@ -428,16 +429,16 @@ It only moves within the ranges in your manifest. To go to a new major version, 
 
 Install `quran` with whichever method from [Install](#install) suits your build image. For
 example, `npm ci` for a project with `quran-pm` in its `devDependencies`, or
-`pipx install quran-pm`. Then run `quran install`, with `ITQAN_API_KEY` set if you need it.
+`pipx install quran-pm`. Then run `quran install`, with `QURAN_PM_API_KEY` set if you need it.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `quran init` | Create `itqan-assets.yaml` with a few assets from the catalog as commented-out examples (placeholder examples when offline), then offers to run `quran browse` when run in a terminal. `--assets-dir` sets where assets go; `--force` overwrites an existing manifest. |
-| `quran browse [SEARCH]` | Search the catalog, pick assets, add them to `itqan-assets.yaml` (created if missing), and optionally install them. `--category` limits it to one kind of asset; `--no-interactive` prints a table (the default when not in a terminal); `--json` prints JSON. |
-| `quran add ASSET[@RANGE]...` | Add assets to `itqan-assets.yaml` (created if missing) and install them. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--no-install` only edits the manifest. |
-| `quran install` | Download the assets and write `itqan-assets.lock`. Uses the lockfile's exact versions while it matches the manifest. `--force` picks the newest allowed versions and downloads again. `--flutter` keeps `pubspec.yaml` up to date (see [Flutter](#flutter)). `--assets-dir` overrides the manifest's folder for one run. In a terminal it shows each download's progress; `--no-progress` turns that off. |
+| `quran init` | Create `quran-assets.yaml` with a few assets from the catalog as commented-out examples (placeholder examples when offline), then offers to run `quran browse` when run in a terminal. `--assets-dir` sets where assets go; `--force` overwrites an existing manifest. |
+| `quran browse [SEARCH]` | Search the catalog, pick assets, add them to `quran-assets.yaml` (created if missing), and optionally install them. `--category` limits it to one kind of asset; `--no-interactive` prints a table (the default when not in a terminal); `--json` prints JSON. |
+| `quran add ASSET[@RANGE]...` | Add assets to `quran-assets.yaml` (created if missing) and install them. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--no-install` only edits the manifest. |
+| `quran install` | Download the assets and write `quran-assets.lock`. Uses the lockfile's exact versions while it matches the manifest. `--force` picks the newest allowed versions and downloads again. `--flutter` keeps `pubspec.yaml` up to date (see [Flutter](#flutter)). `--assets-dir` overrides the manifest's folder for one run. In a terminal it shows each download's progress; `--no-progress` turns that off. |
 | `quran sync` | Same as `quran install`. |
 | `quran autoupdate` | Write a GitHub Actions workflow that opens a pull request when `quran install --force` finds newer allowed versions (see [Get a pull request when assets have new versions](#get-a-pull-request-when-assets-have-new-versions)). `--schedule` sets when it runs; `--force` overwrites an existing workflow. |
 | `quran outdated` | List the locked assets that have newer versions: the newest your range allows and the newest overall. `--json` prints JSON. |
@@ -447,25 +448,28 @@ example, `npm ci` for a project with `quran-pm` in its `devDependencies`, or
 | `quran --version` | Print the CLI version. |
 
 Add `--help` to any command for all its options. `install` and `browse` read the manifest from
-`itqan-assets.yaml` in the current folder; `--manifest` (or `-m`) points them elsewhere.
+`quran-assets.yaml` in the current folder; `--manifest` (or `-m`) points them elsewhere.
 
 ## Configuration
 
 | Option | Environment variable | Default |
 |---|---|---|
-| `--api-key` | `ITQAN_API_KEY` | The key saved by `quran login`, if any. |
-| `--registry-url` | `ITQAN_REGISTRY_URL` | `https://api.cms.itqan.dev`, the public registry. |
-| | `ITQAN_NO_UPDATE_NOTICE` | Set to `1` to stop `quran install` saying that newer versions exist. |
-| | `DO_NOT_TRACK`, `ITQAN_NO_TELEMETRY` | Set to `1` to send no install ID or command name with requests (see below). |
-| | `ITQAN_CONFIG_DIR` | Where `quran login` saves keys and the install ID: `~/.config/itqan` (`%APPDATA%\itqan` on Windows). |
-| | `ITQAN_CACHE_DIR` | Dart package only. Where the downloaded program is kept: `~/Library/Caches/quran-pm` (macOS), `~/.cache/quran-pm` (Linux), `%LOCALAPPDATA%\quran-pm` (Windows). |
-| | `ITQAN_CLI_DOWNLOAD_URL` | Dart package only. A folder (`https://` or `file://`) with a release's programs and `SHA256SUMS`, such as a mirror, used instead of the GitHub Release. |
+| `--api-key` | `QURAN_PM_API_KEY` | The key saved by `quran login`, if any. |
+| `--registry-url` | `QURAN_PM_REGISTRY_URL` | `https://api.cms.itqan.dev`, the public registry. |
+| | `QURAN_PM_NO_UPDATE_NOTICE` | Set to `1` to stop `quran install` saying that newer versions exist. |
+| | `DO_NOT_TRACK`, `QURAN_PM_NO_TELEMETRY` | Set to `1` to send no install ID or command name with requests (see below). |
+| | `QURAN_PM_CONFIG_DIR` | Where `quran login` saves keys and the install ID: `~/.config/quran-pm` (`%APPDATA%\quran-pm` on Windows). |
+| | `QURAN_PM_CACHE_DIR` | Dart package only. Where the downloaded program is kept: `~/Library/Caches/quran-pm` (macOS), `~/.cache/quran-pm` (Linux), `%LOCALAPPDATA%\quran-pm` (Windows). |
+| | `QURAN_PM_DOWNLOAD_URL` | Dart package only. A folder (`https://` or `file://`) with a release's programs and `SHA256SUMS`, such as a mirror, used instead of the GitHub Release. |
 
-A key passed with `--api-key` or `ITQAN_API_KEY` is used instead of the saved one. The saved key
+A key passed with `--api-key` or `QURAN_PM_API_KEY` is used instead of the saved one. The saved key
 file is readable only by you.
 
-**Usage counts.** Every request sends the CLI version (`User-Agent`), a random install ID kept in the config folder's `install-id` file, and the running command's name, so Itqan can count installs; nothing else about you or your project is sent.
-Set `DO_NOT_TRACK=1` or `ITQAN_NO_TELEMETRY=1` to send only the version: no install ID or command, and no `install-id` file is created.
+Every variable is also read under its itqan-cli name (`ITQAN_API_KEY`, `ITQAN_REGISTRY_URL`, and
+so on) when the `QURAN_PM_` one isn't set, so existing CI secrets and shell settings keep working.
+
+**Usage counts.** Every request sends the CLI version (`User-Agent`), a random install ID kept in the config folder's `install-id` file, and the running command's name, so the registry can count installs; nothing else about you or your project is sent.
+Set `DO_NOT_TRACK=1` or `QURAN_PM_NO_TELEMETRY=1` to send only the version: no install ID or command, and no `install-id` file is created.
 
 ## Troubleshooting
 
@@ -487,18 +491,18 @@ listed under [Install](#install). Install with Python instead: `pipx install qur
 
 **`quran install` says an asset needs access, or returns 401 or 403.** See
 [Assets that need access approval](#assets-that-need-access-approval). In CI, check that
-`ITQAN_API_KEY` is set.
+`QURAN_PM_API_KEY` is set.
 
 **"Warning: ... was withdrawn by its publisher".** Your lockfile pins a version the publisher
 has since withdrawn by going back to an earlier version, usually because of a mistake in it; the
 warning shows the reason they gave. It still installs, so your build
 keeps working, but new installs no longer get it. Run `quran install --force` to move to the
-newest supported version in your range, or change the version in `itqan-assets.yaml` if you
+newest supported version in your range, or change the version in `quran-assets.yaml` if you
 pinned it there.
 
-**"Version removed from the registry" (410).** Itqan removed that version, for example because
+**"Version removed from the registry" (410).** The publisher removed that version, for example because
 its licence was revoked, and it can't be downloaded any more. Run `quran install --force` to
-resolve another version, or change the version in `itqan-assets.yaml`.
+resolve another version, or change the version in `quran-assets.yaml`.
 
 **Flutter: "Unable to load asset".** Make sure the manifest sits next to `pubspec.yaml`, run
 `quran install --flutter`, and then restart the app fully. Hot reload doesn't pick up new assets.
@@ -506,23 +510,46 @@ resolve another version, or change the version in `itqan-assets.yaml`.
 ## Renamed from itqan-cli
 
 This tool used to be called itqan-cli, with the command `itqan`. Since 0.10.0 it is quran-pm, with
-the command `quran`. Nothing in your project changes: `itqan-assets.yaml`, `itqan-assets.lock`, the
-`ITQAN_*` variables, saved API keys and the generated workflow keep their names and keep working.
+the command `quran`, and everything it creates has a quran-pm name. Everything with the old name
+keeps working, so you can switch whenever you like:
 
-To switch, install the new package and use `quran` where you used `itqan`:
-
-| Installed with | Old | New |
+| Old name | New name | What happens with the old one |
 |---|---|---|
-| npm | `npm install --save-dev itqan-cli` | `npm uninstall itqan-cli && npm install --save-dev quran-pm` |
-| Dart | `dart pub global activate itqan_cli` | `dart pub global deactivate itqan_cli && dart pub global activate quran_pm` |
-| Homebrew | `brew install itqan-community/tap/itqan` | `brew upgrade` moves you to `quran-pm` by itself |
-| Python | `pipx install itqan-cli` | `pipx uninstall itqan-cli && pipx install quran-pm` |
-| GitHub Actions | `uses: itqan-community/setup-itqan@v1` | `uses: itqan-community/setup-quran-pm@v1`, and `run: quran install` |
+| `itqan` command, `itqan-cli` package | `quran` command, `quran-pm` package | Still works through the last itqan-cli release (see below), with a one-line note |
+| `itqan-assets.yaml`, `itqan-assets.lock` | `quran-assets.yaml`, `quran-assets.lock` | Used when the new file isn't there, with a note on how to rename it |
+| `# itqan:columns`, `# itqan:start` / `# itqan:end` | `# quran-pm:columns`, `# quran-pm:start` / `# quran-pm:end` | Recognised. Kept while the manifest is `itqan-assets.yaml`, so teammates still on itqan-cli aren't broken; written with the new name once it is `quran-assets.yaml` |
+| `ITQAN_API_KEY`, `ITQAN_REGISTRY_URL` and the other `ITQAN_*` variables | `QURAN_PM_*` | Read when the new variable isn't set |
+| Config folder `~/.config/itqan` | `~/.config/quran-pm` | Saved keys and the install ID are read from it and copied to the new folder |
+| `<assets>/.itqan/` version markers | `<assets>/.quran-pm/` | Moved on the next install, without downloading again |
+| `.github/workflows/update-itqan-assets.yml`, branch `itqan/update-assets` | `update-quran-assets.yml`, branch `quran-pm/update-assets` | Keeps running. `quran autoupdate --force` replaces it with the new one |
+| `ITQAN_API_KEY` repository secret | `QURAN_PM_API_KEY` | The new workflow uses `QURAN_PM_API_KEY`, else `ITQAN_API_KEY` |
+| `uses: itqan-community/setup-itqan@v1` | `uses: itqan-community/setup-quran-pm@v1` | Redirects to the new action |
 
-Until you switch, the old names keep working. The last itqan-cli release on PyPI, npm and pub.dev
-installs quran-pm and keeps an `itqan` command, and Homebrew's `quran-pm` also links `itqan`.
-Run as `itqan`, the CLI prints a one-line note about the new name to stderr and then does what you
-asked. Old links to the GitHub repository and `setup-itqan` redirect to the new ones.
+To switch a project:
+
+```bash
+git mv itqan-assets.yaml quran-assets.yaml
+git mv itqan-assets.lock quran-assets.lock
+quran install                 # rewrites the comment markers with the new name
+quran autoupdate --force      # only if you use the update workflow
+```
+
+Then rename the `ITQAN_API_KEY` secret or variable to `QURAN_PM_API_KEY` where you set it, and
+update the paths if your `.gitignore` or scripts name the old files.
+
+To switch your installation:
+
+| Installed with | Switch with |
+|---|---|
+| npm | `npm uninstall itqan-cli && npm install --save-dev quran-pm` |
+| Dart | `dart pub global deactivate itqan_cli && dart pub global activate quran_pm` |
+| Homebrew | `brew update && brew upgrade` moves you to `quran-pm` by itself |
+| Python | `pipx uninstall itqan-cli && pipx install quran-pm` |
+| GitHub Actions | `uses: itqan-community/setup-quran-pm@v1`, then `run: quran install` |
+
+Until you switch, the old command keeps working: the last itqan-cli release on PyPI, npm and
+pub.dev installs quran-pm and keeps an `itqan` command, and Homebrew's `quran-pm` also links
+`itqan`. Old links to the GitHub repository and `setup-itqan` redirect to the new ones.
 
 ## Development
 

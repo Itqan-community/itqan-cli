@@ -1,12 +1,12 @@
 # quran_pm
 
-Install and pin [Itqan](https://cms.itqan.dev) Quranic assets (mushafs, tafsirs, translations,
+Install and pin Quranic assets from [Fanar](https://cms.itqan.dev) (mushafs, tafsirs, translations,
 fonts) in your Dart or Flutter project, the way a package manager does for code.
 
 ```bash
 dart pub global activate quran_pm
-quran init        # create itqan-assets.yaml
-quran install     # download the assets it declares and write itqan-assets.lock
+quran init        # create quran-assets.yaml
+quran install     # download the assets it declares and write quran-assets.lock
 ```
 
 In a Flutter app, run `quran install --flutter` to also list the installed asset folders in
@@ -20,8 +20,8 @@ release's `SHA256SUMS`, and keeps it in your cache folder. Python isn't needed.
 
 | Variable | Use |
 |---|---|
-| `ITQAN_CACHE_DIR` | Where to keep downloaded binaries, instead of `~/Library/Caches/quran-pm` (macOS), `$XDG_CACHE_HOME/quran-pm` or `~/.cache/quran-pm` (Linux), `%LOCALAPPDATA%\quran-pm` (Windows). |
-| `ITQAN_CLI_DOWNLOAD_URL` | A folder (`https://` or `file://`) holding the release's binaries and `SHA256SUMS`, such as a mirror, instead of the GitHub Release. |
+| `QURAN_PM_CACHE_DIR` | Where to keep downloaded binaries, instead of `~/Library/Caches/quran-pm` (macOS), `$XDG_CACHE_HOME/quran-pm` or `~/.cache/quran-pm` (Linux), `%LOCALAPPDATA%\quran-pm` (Windows). |
+| `QURAN_PM_DOWNLOAD_URL` | A folder (`https://` or `file://`) holding the release's binaries and `SHA256SUMS`, such as a mirror, instead of the GitHub Release. |
 
 See the [quran-pm README](https://github.com/Itqan-community/quran-pm#readme) for the commands
 and the manifest format.
