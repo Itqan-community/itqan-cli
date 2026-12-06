@@ -38,8 +38,8 @@ def test_serialize_lockfile_where_multi_asset_input_should_produce_deterministic
 def test_evaluate_lockfile_state_where_lifecycle_transitions_should_return_correct_state_at_each_step(
     tmp_path: Path,
 ):
-    manifest_file = tmp_path / "itqan-assets.yaml"
-    lockfile_file = tmp_path / "itqan-assets.lock"
+    manifest_file = tmp_path / "quran-assets.yaml"
+    lockfile_file = tmp_path / "quran-assets.lock"
 
     # 1. ABSENT
     state, _, _ = evaluate_lockfile_state(manifest_file, lockfile_file)

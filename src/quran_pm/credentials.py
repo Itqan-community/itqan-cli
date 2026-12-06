@@ -1,9 +1,11 @@
 """API keys saved by `quran login`, one per registry URL.
 
 Keys live in ``<config dir>/credentials`` (JSON), readable only by the owner.
-The config dir is ``$ITQAN_CONFIG_DIR``, else ``%APPDATA%\\itqan`` on Windows,
-else ``$XDG_CONFIG_HOME/itqan`` or ``~/.config/itqan``. Keys are stored per
-registry so a production key is never sent to a staging or local registry.
+The config dir is ``$QURAN_PM_CONFIG_DIR`` (or the old ``$ITQAN_CONFIG_DIR``), else
+``%APPDATA%\\quran-pm`` on Windows, else ``$XDG_CONFIG_HOME/quran-pm`` or ``~/.config/quran-pm``.
+Files saved there by itqan-cli, in the old ``itqan`` folder, are still read until the new folder
+has its own. Keys are stored per registry so a production key is never sent to a staging or local
+registry.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from pathlib import Path
 import sys
 import tempfile
 
+from quran_pm import names
 from quran_pm.exceptions import QuranPmError
 
 
@@ -21,13 +24,33 @@ class CredentialsError(QuranPmError):
     """The credentials file can't be read or written."""
 
 
-def config_dir() -> Path:
-    if override := os.environ.get("ITQAN_CONFIG_DIR"):
-        return Path(override)
+def _config_base() -> Path:
     if sys.platform == "win32" and os.environ.get("APPDATA"):
-        return Path(os.environ["APPDATA"]) / "itqan"
-    base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
-    return Path(base) / "itqan"
+        return Path(os.environ["APPDATA"])
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+
+
+def config_dir() -> Path:
+    """Where the CLI writes its config files."""
+    if override := names.env("CONFIG_DIR"):
+        return Path(override)
+    return _config_base() / names.CONFIG_FOLDER
+
+
+def old_config_dir() -> Path | None:
+    """itqan-cli's config folder, None when a config dir is set by a variable."""
+    if names.env("CONFIG_DIR"):
+        return None
+    return _config_base() / names.OLD_CONFIG_FOLDER
+
+
+def readable_config_file(name: str) -> Path:
+    """``<config dir>/<name>``, or the same file in the old folder when only that one exists."""
+    path = config_dir() / name
+    old = old_config_dir()
+    if not path.exists() and old is not None and (old / name).exists():
+        return old / name
+    return path
 
 
 def credentials_path() -> Path:
@@ -39,7 +62,9 @@ def _registry_key(registry_url: str) -> str:
 
 
 def _read() -> dict:
-    path = credentials_path()
+    """The saved keys; from the old config folder while the new one has none, so the first
+    save copies them over."""
+    path = readable_config_file("credentials")
     if not path.exists():
         return {}
     try:

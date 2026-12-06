@@ -1,4 +1,4 @@
-"""The `# itqan:columns` block above a manifest entry for a multi-column asset."""
+"""The `# quran-pm:columns` block above a manifest entry for a multi-column asset."""
 
 import pytest
 
@@ -12,9 +12,9 @@ QA = PackageStructure(
     columns=(PackageColumn("question", "Question", "السؤال"), PackageColumn("answer", "Answer", "الجواب")),
 )
 QA_LINES = [
-    "  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer",
-    "  # itqan:columns   question: Question / السؤال",
-    "  # itqan:columns   answer: Answer / الجواب",
+    "  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer",
+    "  # quran-pm:columns   question: Question / السؤال",
+    "  # quran-pm:columns   answer: Answer / الجواب",
 ]
 MANIFEST = 'schema_version: 1\n\nassets:\n  qa:\n    version: "^1.0.0"\n'
 
@@ -37,8 +37,8 @@ def test_render_block_where_column_has_no_or_one_label_should_skip_or_show_it():
     )
 
     assert render_block(structure, "  ") == [
-        "  # itqan:columns CSV, one row per word: word_id, surah, ayah, word, gloss, note",
-        "  # itqan:columns   gloss: المعنى",
+        "  # quran-pm:columns CSV, one row per word: word_id, surah, ayah, word, gloss, note",
+        "  # quran-pm:columns   gloss: المعنى",
     ]
 
 
@@ -53,7 +53,7 @@ def test_replace_block_where_old_block_and_user_comment_should_replace_only_the_
     content = (
         "schema_version: 1\n\nassets:\n"
         "  # pinned for the quiz screen\n"
-        "  # itqan:columns CSV, one row per ayah: surah, ayah, question\n"
+        "  # quran-pm:columns CSV, one row per ayah: surah, ayah, question\n"
         '  qa:\n    version: "^1.0.0"\n'
     )
 
@@ -93,14 +93,14 @@ def test_replace_block_where_entry_missing_should_leave_content_unchanged():
 def test_replace_block_where_other_entry_has_a_block_should_not_touch_it():
     content = (
         "schema_version: 1\n\nassets:\n"
-        "  # itqan:columns CSV, one row per ayah: surah, ayah, a, b\n"
+        "  # quran-pm:columns CSV, one row per ayah: surah, ayah, a, b\n"
         '  other:\n    version: "^1.0.0"\n'
         '  qa:\n    version: "^1.0.0"\n'
     )
 
     updated = replace_block(content, "qa", QA_LINES)
 
-    assert "  # itqan:columns CSV, one row per ayah: surah, ayah, a, b\n  other:" in updated
+    assert "  # quran-pm:columns CSV, one row per ayah: surah, ayah, a, b\n  other:" in updated
     assert updated.endswith("\n".join(QA_LINES) + '\n  qa:\n    version: "^1.0.0"\n')
 
 
@@ -119,8 +119,8 @@ def test_render_block_where_label_has_newlines_should_collapse_it_to_one_line():
     lines = render_block(structure, "  ")
 
     assert lines[1:] == [
-        '  # itqan:columns   question: Q evil: version: "1.0.0"',
-        "  # itqan:columns   answer: A B",
+        '  # quran-pm:columns   question: Q evil: version: "1.0.0"',
+        "  # quran-pm:columns   answer: A B",
     ]
     assert all("\n" not in line and "\r" not in line for line in lines)
 
@@ -128,10 +128,10 @@ def test_render_block_where_label_has_newlines_should_collapse_it_to_one_line():
 def test_replace_block_where_key_line_has_trailing_comment_should_insert_above_it():
     content = 'schema_version: 1\nassets:\n  qa: # our Q&A data\n    version: "^1.0.0"\n'
 
-    result = replace_block(content, "qa", ["  # itqan:columns CSV, one row per ayah: surah, ayah, q, a"])
+    result = replace_block(content, "qa", ["  # quran-pm:columns CSV, one row per ayah: surah, ayah, q, a"])
 
     assert result == (
         "schema_version: 1\nassets:\n"
-        "  # itqan:columns CSV, one row per ayah: surah, ayah, q, a\n"
+        "  # quran-pm:columns CSV, one row per ayah: surah, ayah, q, a\n"
         '  qa: # our Q&A data\n    version: "^1.0.0"\n'
     )

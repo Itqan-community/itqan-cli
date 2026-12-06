@@ -18,8 +18,8 @@ def runner():
 def test_install_command_where_valid_manifest_and_api_responds_should_write_lockfile_and_materialize_assets(
     runner: CliRunner, tmp_path: Path
 ):
-    manifest_path = tmp_path / "itqan-assets.yaml"
-    lockfile_path = tmp_path / "itqan-assets.lock"
+    manifest_path = tmp_path / "quran-assets.yaml"
+    lockfile_path = tmp_path / "quran-assets.lock"
     assets_dir = tmp_path / "assets"
     registry_url = "https://api.itqan.dev/api"
 
@@ -115,7 +115,7 @@ assets:
 def test_install_command_where_manifest_file_absent_should_exit_with_code_1_and_clear_error(
     runner: CliRunner, tmp_path: Path
 ):
-    non_existent = tmp_path / "itqan-assets.yaml"
+    non_existent = tmp_path / "quran-assets.yaml"
     result = runner.invoke(cli, ["install", "--manifest", str(non_existent)])
     assert result.exit_code == 1
     assert "No manifest found" in result.output
@@ -125,7 +125,7 @@ def test_install_command_where_manifest_file_absent_should_exit_with_code_1_and_
 def test_install_command_where_registry_returns_401_should_exit_with_code_1_and_auth_error_message(
     runner: CliRunner, tmp_path: Path
 ):
-    manifest_path = tmp_path / "itqan-assets.yaml"
+    manifest_path = tmp_path / "quran-assets.yaml"
     manifest_path.write_bytes(b"""schema_version: 1
 assets:
   quran-uthmani-hafs:
@@ -158,7 +158,7 @@ assets:
 def test_install_command_where_api_key_rejected_should_tell_how_to_fix_it_without_more_calls(
     runner: CliRunner, tmp_path: Path
 ):
-    manifest_path = tmp_path / "itqan-assets.yaml"
+    manifest_path = tmp_path / "quran-assets.yaml"
     manifest_path.write_bytes(b"""schema_version: 1
 assets:
   quran-uthmani-hafs:
@@ -190,8 +190,8 @@ assets:
 
 @responses.activate
 def test_install_command_where_locked_version_withdrawn_should_install_it_and_warn(runner: CliRunner, tmp_path: Path):
-    manifest_path = tmp_path / "itqan-assets.yaml"
-    lockfile_path = tmp_path / "itqan-assets.lock"
+    manifest_path = tmp_path / "quran-assets.yaml"
+    lockfile_path = tmp_path / "quran-assets.lock"
     assets_dir = tmp_path / "assets"
     registry_url = "https://api.itqan.dev/api"
     manifest_path.write_bytes(b"""schema_version: 1
@@ -244,7 +244,7 @@ assets:
 @responses.activate
 def test_install_command_where_manifest_has_no_assets_should_suggest_browse(runner: CliRunner, tmp_path: Path):
     # Arrange
-    manifest_path = tmp_path / "itqan-assets.yaml"
+    manifest_path = tmp_path / "quran-assets.yaml"
     manifest_path.write_text('schema_version: 1\n\nassets:\n  # "mushaf-madinah":\n  #   version: "^1.0.0"\n')
     registry_url = "https://api.itqan.dev/api"
     responses.add(responses.POST, f"{registry_url}/packages/resolve/manifest/", json={"results": []}, status=200)
@@ -257,7 +257,7 @@ def test_install_command_where_manifest_has_no_assets_should_suggest_browse(runn
             "-m",
             str(manifest_path),
             "-l",
-            str(tmp_path / "itqan-assets.lock"),
+            str(tmp_path / "quran-assets.lock"),
             "--registry-url",
             registry_url,
         ],
@@ -271,7 +271,7 @@ def test_install_command_where_manifest_has_no_assets_should_suggest_browse(runn
 QA_MANIFEST = b"""schema_version: 1
 
 assets:
-  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer
+  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer
   qa:
     version: "^1.0.0"
 """
@@ -306,9 +306,9 @@ def _install(runner: CliRunner, tmp_path: Path, registry_url: str):
         [
             "install",
             "--manifest",
-            str(tmp_path / "itqan-assets.yaml"),
+            str(tmp_path / "quran-assets.yaml"),
             "--lockfile",
-            str(tmp_path / "itqan-assets.lock"),
+            str(tmp_path / "quran-assets.lock"),
             "--assets-dir",
             str(tmp_path / "assets"),
             "--registry-url",
@@ -322,19 +322,19 @@ def test_install_command_where_resolved_version_gained_a_column_should_refresh_c
     runner: CliRunner, tmp_path: Path
 ):
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_bytes(QA_MANIFEST)
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE)
 
     result = _install(runner, tmp_path, registry_url)
 
     assert result.exit_code == 0, result.output
-    assert (tmp_path / "itqan-assets.yaml").read_text(encoding="utf-8") == (
+    assert (tmp_path / "quran-assets.yaml").read_text(encoding="utf-8") == (
         "schema_version: 1\n\nassets:\n"
-        "  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
-        "  # itqan:columns   question: Question\n"
+        "  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
+        "  # quran-pm:columns   question: Question\n"
         '  qa:\n    version: "^1.0.0"\n'
     )
-    assert "Updated column notes in itqan-assets.yaml" in result.output
+    assert "Updated column notes in quran-assets.yaml" in result.output
 
 
 @responses.activate
@@ -342,26 +342,26 @@ def test_install_command_where_registry_reports_no_structure_should_leave_manife
     runner: CliRunner, tmp_path: Path
 ):
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_bytes(QA_MANIFEST)
     _mock_qa_resolve(registry_url, structure=None)
 
     result = _install(runner, tmp_path, registry_url)
 
     assert result.exit_code == 0, result.output
-    assert (tmp_path / "itqan-assets.yaml").read_bytes() == QA_MANIFEST
+    assert (tmp_path / "quran-assets.yaml").read_bytes() == QA_MANIFEST
     assert "column notes" not in result.output
 
 
 @responses.activate
 def test_install_command_where_download_fails_should_not_rewrite_manifest(runner: CliRunner, tmp_path: Path):
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_bytes(QA_MANIFEST)
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE, download_status=500)
 
     result = _install(runner, tmp_path, registry_url)
 
     assert result.exit_code != 0
-    assert (tmp_path / "itqan-assets.yaml").read_bytes() == QA_MANIFEST
+    assert (tmp_path / "quran-assets.yaml").read_bytes() == QA_MANIFEST
 
 
 @responses.activate
@@ -369,11 +369,11 @@ def test_install_command_where_block_already_current_should_not_rewrite_manifest
     registry_url = "https://api.itqan.dev/api"
     current = (
         b"schema_version: 1\n\nassets:\n"
-        b"  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
-        b"  # itqan:columns   question: Question\n"
+        b"  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
+        b"  # quran-pm:columns   question: Question\n"
         b'  qa:\n    version: "^1.0.0"\n'
     )
-    manifest = tmp_path / "itqan-assets.yaml"
+    manifest = tmp_path / "quran-assets.yaml"
     manifest.write_bytes(current)
     before = manifest.stat().st_mtime_ns
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE)
@@ -388,14 +388,14 @@ def test_install_command_where_block_already_current_should_not_rewrite_manifest
 @responses.activate
 def test_install_command_where_manifest_uses_crlf_should_keep_crlf_when_refreshing(runner: CliRunner, tmp_path: Path):
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST.replace(b"\n", b"\r\n"))
+    (tmp_path / "quran-assets.yaml").write_bytes(QA_MANIFEST.replace(b"\n", b"\r\n"))
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE)
 
     result = _install(runner, tmp_path, registry_url)
 
     assert result.exit_code == 0, result.output
-    raw = (tmp_path / "itqan-assets.yaml").read_bytes()
-    assert b"itqan:columns CSV, one row per ayah: surah, ayah, question, answer, extra\r\n" in raw
+    raw = (tmp_path / "quran-assets.yaml").read_bytes()
+    assert b"quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer, extra\r\n" in raw
     assert raw.count(b"\n") == raw.count(b"\r\n")
 
 
@@ -404,7 +404,7 @@ def test_install_command_where_entry_name_differs_from_slug_should_refresh_that_
     runner: CliRunner, tmp_path: Path
 ):
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(
+    (tmp_path / "quran-assets.yaml").write_bytes(
         b'schema_version: 1\n\nassets:\n  qa-en:\n    version: "^1.0.0"\n    asset: qa\n    language: en\n'
     )
     result = {
@@ -423,12 +423,12 @@ def test_install_command_where_entry_name_differs_from_slug_should_refresh_that_
 
     assert outcome.exit_code == 0, outcome.output
     assert (
-        (tmp_path / "itqan-assets.yaml")
+        (tmp_path / "quran-assets.yaml")
         .read_text(encoding="utf-8")
         .startswith(
             "schema_version: 1\n\nassets:\n"
-            "  # itqan:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
-            "  # itqan:columns   question: Question\n"
+            "  # quran-pm:columns CSV, one row per ayah: surah, ayah, question, answer, extra\n"
+            "  # quran-pm:columns   question: Question\n"
             "  qa-en:\n"
         )
     )
@@ -437,7 +437,7 @@ def test_install_command_where_entry_name_differs_from_slug_should_refresh_that_
 @responses.activate
 def test_install_command_where_lockfile_fresh_should_still_refresh_columns_block(runner: CliRunner, tmp_path: Path):
     registry_url = "https://api.itqan.dev/api"
-    manifest = tmp_path / "itqan-assets.yaml"
+    manifest = tmp_path / "quran-assets.yaml"
     manifest.write_bytes(QA_MANIFEST)
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE)
     assert _install(runner, tmp_path, registry_url).exit_code == 0
@@ -460,7 +460,7 @@ def test_install_command_where_refresh_fails_should_warn_and_still_succeed(runne
     from quran_pm.exceptions import ManifestError
 
     registry_url = "https://api.itqan.dev/api"
-    (tmp_path / "itqan-assets.yaml").write_bytes(QA_MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_bytes(QA_MANIFEST)
     _mock_qa_resolve(registry_url, structure=QA_STRUCTURE)
 
     with patch.object(main_module, refresh_blocks.__name__, side_effect=ManifestError("bad")):
@@ -468,4 +468,4 @@ def test_install_command_where_refresh_fails_should_warn_and_still_succeed(runne
 
     assert result.exit_code == 0, result.output
     assert "Could not update column notes" in result.output
-    assert (tmp_path / "itqan-assets.yaml").read_bytes() == QA_MANIFEST
+    assert (tmp_path / "quran-assets.yaml").read_bytes() == QA_MANIFEST

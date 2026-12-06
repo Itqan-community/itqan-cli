@@ -111,8 +111,8 @@ def test_serialize_lockfile_where_entry_has_asset_and_language_should_round_trip
 
 def test_evaluate_lockfile_state_where_manifest_language_changed_should_be_stale(tmp_path: Path):
     # Arrange
-    manifest_path = tmp_path / "itqan-assets.yaml"
-    lockfile_path = tmp_path / "itqan-assets.lock"
+    manifest_path = tmp_path / "quran-assets.yaml"
+    lockfile_path = tmp_path / "quran-assets.lock"
     manifest_path.write_bytes(TWO_LANGUAGE_MANIFEST.replace(b"language: az", b"language: tr"))
     lockfile_path.write_bytes(
         serialize_lockfile(
@@ -142,7 +142,7 @@ def test_install_command_where_manifest_lists_two_languages_should_install_each_
 ):
     # Arrange
     registry_url = "https://cms.itqan.dev"
-    (tmp_path / "itqan-assets.yaml").write_bytes(TWO_LANGUAGE_MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_bytes(TWO_LANGUAGE_MANIFEST)
     responses.add(
         responses.POST,
         f"{registry_url}/packages/resolve/manifest/",
@@ -179,9 +179,9 @@ def test_install_command_where_manifest_lists_two_languages_should_install_each_
         [
             "install",
             "-m",
-            str(tmp_path / "itqan-assets.yaml"),
+            str(tmp_path / "quran-assets.yaml"),
             "-l",
-            str(tmp_path / "itqan-assets.lock"),
+            str(tmp_path / "quran-assets.lock"),
             "-d",
             str(tmp_path / "assets"),
             "--registry-url",
@@ -201,7 +201,7 @@ def test_install_command_where_manifest_lists_two_languages_should_install_each_
             "tafsir-az": {"version": "^1.0.0", "asset": "tafsir", "language": "az"},
         }
     }
-    lock = parse_lockfile_content((tmp_path / "itqan-assets.lock").read_bytes())
+    lock = parse_lockfile_content((tmp_path / "quran-assets.lock").read_bytes())
     assert lock.assets["tafsir-az"].asset == "tafsir"
     assert lock.assets["tafsir-az"].language == "az"
     assert lock.assets["tafsir-az"].version == "1.0.0"

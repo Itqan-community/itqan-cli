@@ -158,7 +158,7 @@ def test_browse_command_where_key_saved_should_send_it(tmp_path: Path):
 def test_browse_command_where_env_key_set_should_override_saved_key(tmp_path: Path, monkeypatch):
     # Arrange
     credentials.save_api_key(REGISTRY, KEY)
-    monkeypatch.setenv("ITQAN_API_KEY", "env-key")
+    monkeypatch.setenv("QURAN_PM_API_KEY", "env-key")
     _mock_catalog([OPEN])
 
     # Act

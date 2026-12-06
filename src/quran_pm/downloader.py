@@ -11,13 +11,16 @@ import urllib.parse
 
 import requests
 
+from quran_pm import names
 from quran_pm.client import ResolvedAssetPayload
 from quran_pm.exceptions import DownloadError
 from quran_pm.usage import usage_headers
 
-# Version markers live in <assets_dir>/.itqan/<entry name>, outside the asset folders, so
+# Version markers live in <assets_dir>/.quran-pm/<entry name>, outside the asset folders, so
 # bundlers that ship a whole folder (Flutter) don't ship them. The folder name is reserved.
-_MARKER_DIR = ".itqan"
+_MARKER_DIR = names.MARKER_DIR
+# Where itqan-cli kept them. Still read, then moved to _MARKER_DIR; also reserved.
+_OLD_MARKER_DIR = names.OLD_MARKER_DIR
 # Where versions before 0.2 kept the marker: inside the asset folder. Still read, then moved.
 # A download URL must never produce a basename matching it, or it would clobber the marker.
 _RESERVED_FILENAME = ".itqan_version"
@@ -49,8 +52,8 @@ def _validate_slug(slug: str) -> None:
     # Path(slug).name must equal slug — catches edge cases like 'a/b' on Windows
     if Path(slug).name != slug:
         raise DownloadError(f"Asset slug '{slug}' is not a safe single path component.")
-    if slug == _MARKER_DIR:
-        raise DownloadError(f"'{_MARKER_DIR}' is reserved for the CLI's version markers; rename the entry.")
+    if slug in (_MARKER_DIR, _OLD_MARKER_DIR):
+        raise DownloadError(f"'{slug}' is reserved for the CLI's version markers; rename the entry.")
 
 
 def _validate_download_url(url: str, slug: str) -> None:
@@ -147,6 +150,7 @@ class AssetDownloader:
         marker_dir = self.assets_dir / _MARKER_DIR
         marker_dir.mkdir(exist_ok=True)
         version_marker = marker_dir / asset.entry_name
+        old_marker = self.assets_dir / _OLD_MARKER_DIR / asset.entry_name
         legacy_marker = slug_dir / _RESERVED_FILENAME
 
         # Idempotency check: if target file and matching version marker exist
@@ -159,8 +163,11 @@ class AssetDownloader:
                     downloaded=False,
                     size_bytes=target_file.stat().st_size,
                 )
-            if _read_marker(legacy_marker) == asset.resolved_version:
-                os.replace(legacy_marker, version_marker)
+            for earlier in (old_marker, legacy_marker):
+                if _read_marker(earlier) != asset.resolved_version:
+                    continue
+                os.replace(earlier, version_marker)
+                _remove_if_empty(old_marker.parent)
                 return DownloadResult(
                     slug=asset.entry_name,
                     version=asset.resolved_version,
@@ -230,6 +237,8 @@ class AssetDownloader:
             os.replace(marker_tmp, version_marker)
             os.replace(temp_file, target_file)
             legacy_marker.unlink(missing_ok=True)
+            old_marker.unlink(missing_ok=True)
+            _remove_if_empty(old_marker.parent)
 
             return DownloadResult(
                 slug=asset.entry_name,
@@ -266,3 +275,11 @@ def _content_length(resp: requests.Response) -> int | None:
 
 def _read_marker(marker: Path) -> str | None:
     return marker.read_text(encoding="utf-8").strip() if marker.is_file() else None
+
+
+def _remove_if_empty(folder: Path) -> None:
+    """Remove ``folder`` (itqan-cli's old marker folder) once nothing is left in it."""
+    try:
+        folder.rmdir()
+    except OSError:  # missing, or still holds markers
+        pass

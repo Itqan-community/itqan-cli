@@ -143,8 +143,8 @@ def test_render_where_file_has_no_trailing_newline_should_still_produce_valid_li
         ("flutter: {uses-material-design: true}\n", "block mapping"),
         ("- a\n", "not a YAML mapping"),
         ("flutter:\n  assets:\n    - [\n", "Could not parse"),
-        ("flutter:\n  assets:\n    # itqan:start\n", "exactly one"),
-        ("flutter:\n  assets:\n    # itqan:end\n    # itqan:start\n", "exactly one"),
+        ("flutter:\n  assets:\n    # quran-pm:start\n", "exactly one"),
+        ("flutter:\n  assets:\n    # quran-pm:end\n    # quran-pm:start\n", "exactly one"),
     ],
 )
 def test_render_where_pubspec_cant_take_the_block_should_raise(text: str, message: str):
@@ -188,7 +188,7 @@ def test_asset_folders_should_list_every_folder_with_files_including_nested_ones
         "assets/mushaf/index.json",
         "assets/mushaf/empty/.keep",
         "assets/tafsir/tafsir.csv",
-        "assets/.itqan/tafsir",
+        "assets/.quran-pm/tafsir",
         "assets/tafsir/.hidden/x",
     ]:
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
@@ -260,9 +260,9 @@ def _install(project: Path, *args: str):
         [
             "install",
             "--manifest",
-            str(project / "itqan-assets.yaml"),
+            str(project / "quran-assets.yaml"),
             "--lockfile",
-            str(project / "itqan-assets.lock"),
+            str(project / "quran-assets.lock"),
             "--registry-url",
             REGISTRY,
             *args,
@@ -272,7 +272,7 @@ def _install(project: Path, *args: str):
 
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
-    (tmp_path / "itqan-assets.yaml").write_text(MANIFEST, encoding="utf-8")
+    (tmp_path / "quran-assets.yaml").write_text(MANIFEST, encoding="utf-8")
     (tmp_path / "pubspec.yaml").write_text(TEMPLATE, encoding="utf-8")
     return tmp_path
 
@@ -300,7 +300,7 @@ def test_install_flutter_should_list_every_installed_folder_then_keep_it_in_sync
     assert pubspec.read_text(encoding="utf-8") == expected
 
     # An entry dropped from the manifest drops out of the pubspec.
-    (project / "itqan-assets.yaml").write_text(MANIFEST.split("  tafsir-jalalayn-en:")[0], encoding="utf-8")
+    (project / "quran-assets.yaml").write_text(MANIFEST.split("  tafsir-jalalayn-en:")[0], encoding="utf-8")
     result = _install(project)
     assert result.exit_code == 0, result.output
     assert pubspec.read_text(encoding="utf-8") == TEMPLATE.replace(
@@ -340,7 +340,7 @@ def test_install_flutter_without_pubspec_should_fail_before_downloading(project:
     assert result.exit_code == 1
     assert "No pubspec.yaml next to the manifest" in result.output
     assert len(responses.calls) == 0
-    assert not (project / "itqan-assets.lock").exists()
+    assert not (project / "quran-assets.lock").exists()
 
 
 @responses.activate

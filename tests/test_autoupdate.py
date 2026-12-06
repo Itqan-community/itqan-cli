@@ -8,7 +8,7 @@ import yaml
 
 from quran_pm.main import cli
 
-WORKFLOW = Path(".github/workflows/update-itqan-assets.yml")
+WORKFLOW = Path(".github/workflows/update-quran-assets.yml")
 MANIFEST = "schema_version: 1\nassets: {}\n"
 
 
@@ -16,7 +16,7 @@ MANIFEST = "schema_version: 1\nassets: {}\n"
 def repo(tmp_path, monkeypatch):
     """A git repository root holding a manifest, as the current folder."""
     (tmp_path / ".git").mkdir()
-    (tmp_path / "itqan-assets.yaml").write_text(MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_text(MANIFEST)
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -55,8 +55,8 @@ def test_writes_the_workflow_at_the_repository_root(repo):
     install = _install_step(repo)
     assert install["run"] == "quran install --force"
     assert "working-directory" not in install
-    assert install["env"] == {"ITQAN_API_KEY": "${{ secrets.ITQAN_API_KEY }}"}
-    assert steps[-1]["with"]["branch"] == "itqan/update-assets"
+    assert install["env"] == {"QURAN_PM_API_KEY": "${{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}"}
+    assert steps[-1]["with"]["branch"] == "quran-pm/update-assets"
 
 
 def test_refuses_to_overwrite_without_force(repo):
@@ -73,7 +73,7 @@ def test_refuses_to_overwrite_without_force(repo):
 
 
 def test_fails_without_a_manifest(repo):
-    (repo / "itqan-assets.yaml").unlink()
+    (repo / "quran-assets.yaml").unlink()
 
     result = _run()
 
@@ -85,7 +85,7 @@ def test_fails_without_a_manifest(repo):
 def test_runs_from_the_current_subfolder(repo, monkeypatch):
     app = repo / "apps" / "my app"
     app.mkdir(parents=True)
-    (app / "itqan-assets.yaml").write_text(MANIFEST)
+    (app / "quran-assets.yaml").write_text(MANIFEST)
     monkeypatch.chdir(app)
 
     result = _run()
@@ -107,7 +107,7 @@ def test_passes_non_default_manifest_and_lockfile(repo):
 
 
 def test_rejects_a_manifest_outside_the_repository(repo, tmp_path_factory):
-    outside = tmp_path_factory.mktemp("elsewhere") / "itqan-assets.yaml"
+    outside = tmp_path_factory.mktemp("elsewhere") / "quran-assets.yaml"
     outside.write_text(MANIFEST)
 
     result = _run("-m", str(outside))
@@ -159,7 +159,7 @@ def test_custom_output_path(repo):
 def test_finds_the_repository_from_a_worktree_git_file(tmp_path, monkeypatch):
     (tmp_path / ".git").write_text("gitdir: /somewhere/else\n")
     (tmp_path / "pkg").mkdir()
-    (tmp_path / "pkg" / "itqan-assets.yaml").write_text(MANIFEST)
+    (tmp_path / "pkg" / "quran-assets.yaml").write_text(MANIFEST)
     monkeypatch.chdir(tmp_path / "pkg")
 
     assert _run().exit_code == 0
@@ -167,7 +167,7 @@ def test_finds_the_repository_from_a_worktree_git_file(tmp_path, monkeypatch):
 
 
 def test_outside_a_repository_uses_the_current_folder(tmp_path, monkeypatch):
-    (tmp_path / "itqan-assets.yaml").write_text(MANIFEST)
+    (tmp_path / "quran-assets.yaml").write_text(MANIFEST)
     monkeypatch.chdir(tmp_path)
 
     result = _run()

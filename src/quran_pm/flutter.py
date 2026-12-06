@@ -6,9 +6,9 @@ folder holding installed files gets its own entry. The entries live in a marked 
     flutter:
       assets:
         - images/                 # the developer's own entries are never touched
-        # itqan:start (managed by `quran install`, do not edit)
+        # quran-pm:start (managed by `quran install`, do not edit)
         - assets/tafsir-jalalayn/
-        # itqan:end
+        # quran-pm:end
 
 The file is edited as text at positions taken from the YAML parser, so everything outside the
 block keeps its comments and formatting byte for byte.
@@ -23,13 +23,15 @@ import re
 
 import yaml
 
+from quran_pm import names
 from quran_pm.exceptions import FlutterPubspecError
 
 PUBSPEC = "pubspec.yaml"
-BLOCK_START = "# itqan:start (managed by `quran install`, do not edit)"
-BLOCK_END = "# itqan:end"
-_START_RE = re.compile(r"^(\s*)# itqan:start\b")
-_END_RE = re.compile(r"^\s*# itqan:end\b")
+BLOCK_START = "# quran-pm:start (managed by `quran install`, do not edit)"
+BLOCK_END = "# quran-pm:end"
+# Blocks written by itqan-cli (`# itqan:start`) are found too, and rewritten with the new markers.
+_START_RE = re.compile(r"^(\s*)# (?:quran-pm|itqan):start\b")
+_END_RE = re.compile(r"^\s*# (?:quran-pm|itqan):end\b")
 _PLAIN_PATH_RE = re.compile(r"^[\w./-]+$")
 
 
@@ -74,11 +76,12 @@ def check_pubspec(pubspec: Path) -> None:
     render(_read(pubspec).replace("\r\n", "\n"), [])
 
 
-def update_pubspec(pubspec: Path, folders: list[str]) -> bool:
-    """Make the managed block list exactly ``folders``. Returns whether the file changed."""
+def update_pubspec(pubspec: Path, folders: list[str], prefix: str = names.COMMENT_PREFIX) -> bool:
+    """Make the managed block list exactly ``folders``, marked with ``prefix`` (see
+    ``names.comment_prefix``). Returns whether the file changed."""
     raw = _read(pubspec)
     newline = "\r\n" if "\r\n" in raw else "\n"
-    updated = render(raw.replace("\r\n", "\n"), folders)
+    updated = render(raw.replace("\r\n", "\n"), folders, prefix)
     if newline != "\n":
         updated = updated.replace("\n", newline)
     if updated == raw:
@@ -91,12 +94,12 @@ def _read(pubspec: Path) -> str:
     if not pubspec.is_file():
         raise FlutterPubspecError(
             f"No {PUBSPEC} next to the manifest, at {pubspec}. "
-            f"--flutter needs itqan-assets.yaml in the Flutter project's folder, beside {PUBSPEC}."
+            f"--flutter needs the manifest in the Flutter project's folder, beside {PUBSPEC}."
         )
     return pubspec.read_bytes().decode("utf-8")
 
 
-def render(text: str, folders: list[str]) -> str:
+def render(text: str, folders: list[str], prefix: str = names.COMMENT_PREFIX) -> str:
     """``text`` (a pubspec with "\\n" line endings) with the managed block listing ``folders``."""
     lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
@@ -107,19 +110,21 @@ def render(text: str, folders: list[str]) -> str:
     if starts or ends:
         if len(starts) != 1 or len(ends) != 1 or ends[0] < starts[0]:
             raise FlutterPubspecError(
-                f"{PUBSPEC} needs exactly one `# itqan:start` line followed by one `# itqan:end` line."
+                f"{PUBSPEC} needs exactly one `# quran-pm:start` line followed by one `# quran-pm:end` line."
             )
         indent = _START_RE.match(lines[starts[0]]).group(1)  # type: ignore[union-attr]
-        new = lines[: starts[0]] + _block(indent, folders) + lines[ends[0] + 1 :]
+        new = lines[: starts[0]] + _block(indent, folders, prefix) + lines[ends[0] + 1 :]
     else:
-        at, indent, prefix = _insertion_point(text)
-        new = lines[:at] + prefix + _block(indent, folders) + lines[at:]
+        at, indent, before = _insertion_point(text)
+        new = lines[:at] + before + _block(indent, folders, prefix) + lines[at:]
     return "".join(new)
 
 
-def _block(indent: str, folders: list[str]) -> list[str]:
+def _block(indent: str, folders: list[str], prefix: str = names.COMMENT_PREFIX) -> list[str]:
     items = [f"{indent}- {_quote(folder)}\n" for folder in folders]
-    return [f"{indent}{BLOCK_START}\n", *items, f"{indent}{BLOCK_END}\n"]
+    start = BLOCK_START.replace(names.COMMENT_PREFIX, prefix, 1)
+    end = BLOCK_END.replace(names.COMMENT_PREFIX, prefix, 1)
+    return [f"{indent}{start}\n", *items, f"{indent}{end}\n"]
 
 
 def _quote(path: str) -> str:

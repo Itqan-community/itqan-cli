@@ -142,7 +142,7 @@ def test_browse_command_where_json_should_include_access(tmp_path: Path):
 @responses.activate
 def test_install_command_where_access_denied_should_name_asset_and_request_page(tmp_path: Path):
     # Arrange
-    manifest = tmp_path / "itqan-assets.yaml"
+    manifest = tmp_path / "quran-assets.yaml"
     manifest.write_text('schema_version: 1\nassets:\n  tafsir-x:\n    version: "^2.0.0"\n')
     credentials.save_api_key(REGISTRY, KEY)
     responses.add(
@@ -154,7 +154,7 @@ def test_install_command_where_access_denied_should_name_asset_and_request_page(
     _mock_catalog([_gated("tafsir-x", "pending")])
 
     # Act
-    result = _run("install", "-m", str(manifest), "-l", str(tmp_path / "itqan-assets.lock"), "--registry-url", REGISTRY)
+    result = _run("install", "-m", str(manifest), "-l", str(tmp_path / "quran-assets.lock"), "--registry-url", REGISTRY)
 
     # Assert
     assert result.exit_code == 1
@@ -173,11 +173,11 @@ def test_init_command_where_key_given_should_skip_assets_without_access(tmp_path
     )
 
     # Act
-    result = _run("init", "-m", str(tmp_path / "itqan-assets.yaml"), "--registry-url", REGISTRY)
+    result = _run("init", "-m", str(tmp_path / "quran-assets.yaml"), "--registry-url", REGISTRY)
 
     # Assert
     assert result.exit_code == 0, result.output
-    text = (tmp_path / "itqan-assets.yaml").read_text()
+    text = (tmp_path / "quran-assets.yaml").read_text()
     assert '"tafsir-granted"' in text
     assert "tafsir-none" not in text
 
@@ -331,7 +331,7 @@ def test_access_footer_where_request_already_pending_should_not_hint_the_command
 @responses.activate
 def test_install_command_where_access_not_requested_should_hint_request_access(tmp_path: Path):
     # Arrange
-    manifest = tmp_path / "itqan-assets.yaml"
+    manifest = tmp_path / "quran-assets.yaml"
     manifest.write_text('schema_version: 1\nassets:\n  tafsir-x:\n    version: "^2.0.0"\n')
     credentials.save_api_key(REGISTRY, KEY)
     responses.add(
@@ -343,7 +343,7 @@ def test_install_command_where_access_not_requested_should_hint_request_access(t
     _mock_catalog([_gated("tafsir-x", "none")])
 
     # Act
-    result = _run("install", "-m", str(manifest), "-l", str(tmp_path / "itqan-assets.lock"), "--registry-url", REGISTRY)
+    result = _run("install", "-m", str(manifest), "-l", str(tmp_path / "quran-assets.lock"), "--registry-url", REGISTRY)
 
     # Assert
     assert result.exit_code == 1

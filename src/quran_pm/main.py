@@ -12,7 +12,7 @@ import tempfile
 
 import click
 
-from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, progress, updates
+from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, names, progress, updates
 from quran_pm.client import (
     DEFAULT_REGISTRY_URL,
     INVALID_API_KEY,
@@ -158,7 +158,7 @@ def _run_install(
         # Write to a sibling temp file then rename — prevents a partial write
         # from leaving a corrupt lockfile if the process is interrupted.
         tmp_fd, tmp_path_str = __import__("tempfile").mkstemp(
-            prefix=".itqan_assets_lock_",
+            prefix=".quran_assets_lock_",
             suffix=".tmp",
             dir=l_path.parent,
         )
@@ -175,14 +175,14 @@ def _run_install(
                 pass
             raise
 
-    # The manifest's `# itqan:columns` notes follow what was actually installed. Only
+    # The manifest's `# quran-pm:columns` notes follow what was actually installed. Only
     # those lines change: the file keeps its line endings, and a failure here only warns
     # (the assets and the lockfile are already in place).
     _refresh_column_notes(m_path, resolved_payloads)
 
     if flutter:
         folders = flutter_pubspec.asset_folders(pubspec.parent, [a_dir / res.slug for res in download_summary])
-        if flutter_pubspec.update_pubspec(pubspec, folders):
+        if flutter_pubspec.update_pubspec(pubspec, folders, names.comment_prefix(m_path)):
             click.echo(f"Updated {pubspec}: {len(folders)} asset folder(s) under flutter: assets:")
         else:
             click.echo(f"{pubspec} already lists the asset folders.")
@@ -200,13 +200,13 @@ def _refresh_column_notes(m_path: Path, payloads: list[ResolvedAssetPayload]) ->
     newline = "\r\n" if b"\r\n" in raw else "\n"
     text = raw.decode("utf-8").replace("\r\n", "\n")
     try:
-        refreshed = refresh_blocks(text, payloads)
+        refreshed = refresh_blocks(text, payloads, names.comment_prefix(m_path) + "columns")
     except ManifestError as exc:
         click.echo(f"Warning: Could not update column notes in {m_path.name}: {exc.message}", err=True)
         return
     if refreshed == text:
         return
-    tmp_fd, tmp_name = tempfile.mkstemp(prefix=".itqan_assets_manifest_", suffix=".tmp", dir=m_path.parent)
+    tmp_fd, tmp_name = tempfile.mkstemp(prefix=".quran_assets_manifest_", suffix=".tmp", dir=m_path.parent)
     try:
         with open(tmp_fd, "wb") as f:
             f.write(refreshed.replace("\n", newline).encode("utf-8"))
@@ -224,9 +224,9 @@ def _locked_requests(manifest: AssetManifest, lockfile: AssetLockfile) -> dict[s
 
 def _notify_updates(resolved_payloads: list[ResolvedAssetPayload], manifest: AssetManifest) -> None:
     """Say, in a line or two, that newer versions exist. Withdrawn versions are
-    left out: their warning already says to update. ITQAN_NO_UPDATE_NOTICE=1
+    left out: their warning already says to update. QURAN_PM_NO_UPDATE_NOTICE=1
     turns it off."""
-    if os.environ.get("ITQAN_NO_UPDATE_NOTICE", "").strip() not in ("", "0"):
+    if (names.env("NO_UPDATE_NOTICE") or "").strip() not in ("", "0"):
         return
     current = [item for item in resolved_payloads if not item.withdrawn]
     for line in updates.summary_lines(updates.find_updates(current, manifest.raw_constraints)):
@@ -238,17 +238,17 @@ def _notify_updates(resolved_payloads: list[ResolvedAssetPayload], manifest: Ass
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
-    help="Path to itqan-assets.yaml manifest.",
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
+    help="Path to the manifest.",
 )
 @click.option(
     "--lockfile",
     "-l",
     "lockfile_path",
-    default="itqan-assets.lock",
-    show_default=True,
-    help="Path to itqan-assets.lock lockfile.",
+    default=names.default_lockfile,
+    show_default=names.LOCKFILE,
+    help="Path to the lockfile.",
 )
 @click.option(
     "--assets-dir",
@@ -260,14 +260,14 @@ def _notify_updates(resolved_payloads: list[ResolvedAssetPayload], manifest: Ass
 )
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
 @click.option(
     "--api-key",
-    envvar="ITQAN_API_KEY",
+    envvar=names.env_names("API_KEY"),
     default=None,
     help="API key for authentication & metrics attribution.",
 )
@@ -300,7 +300,7 @@ def install_command(
     flutter: bool | None = None,
     no_progress: bool = False,
 ) -> None:
-    """Install assets declared in itqan-assets.yaml."""
+    """Install the assets declared in the manifest (quran-assets.yaml)."""
     api_key = _api_key(api_key, registry_url)
     try:
         exit_code = _run_install(
@@ -347,7 +347,7 @@ def _interactive_terminal() -> bool:
 
 
 def _api_key(api_key: str | None, registry_url: str) -> str | None:
-    """--api-key / ITQAN_API_KEY when given, else the key `quran login` saved for this registry."""
+    """--api-key / QURAN_PM_API_KEY when given, else the key `quran login` saved for this registry."""
     if api_key:
         return api_key
     try:
@@ -381,29 +381,29 @@ cli.add_command(sync_command, name="sync")
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
-    help="Path to itqan-assets.yaml manifest.",
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
+    help="Path to the manifest.",
 )
 @click.option(
     "--lockfile",
     "-l",
     "lockfile_path",
-    default="itqan-assets.lock",
-    show_default=True,
-    help="Path to itqan-assets.lock lockfile.",
+    default=names.default_lockfile,
+    show_default=names.LOCKFILE,
+    help="Path to the lockfile.",
 )
 @click.option("--json", "as_json", is_flag=True, default=False, help="Print the list as JSON.")
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
 @click.option(
     "--api-key",
-    envvar="ITQAN_API_KEY",
+    envvar=names.env_names("API_KEY"),
     default=None,
     help="API key for authentication & metrics attribution.",
 )
@@ -463,13 +463,13 @@ def outdated_command(
         click.echo("All assets are up to date.")
 
 
-@cli.command("init", short_help="Create itqan-assets.yaml with example assets.")
+@cli.command("init", short_help="Create quran-assets.yaml with example assets.")
 @click.option(
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
     help="Path of the manifest to create.",
 )
 @click.option(
@@ -482,20 +482,20 @@ def outdated_command(
 )
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
 @click.option(
     "--api-key",
-    envvar="ITQAN_API_KEY",
+    envvar=names.env_names("API_KEY"),
     default=None,
     help="API key; without one, only open-access assets are suggested.",
 )
 @click.option("--force", "-f", is_flag=True, default=False, help="Overwrite an existing manifest.")
 def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key: str | None, force: bool) -> None:
-    """Create itqan-assets.yaml with commented-out example assets.
+    """Create quran-assets.yaml with commented-out example assets.
 
     The examples are real assets from the registry, or placeholders when it
     can't be reached. Uncomment the ones you want, or add assets with
@@ -539,7 +539,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
                 category=None,
                 tag=None,
                 manifest_path=str(m_path),
-                lockfile_path="itqan-assets.lock",
+                lockfile_path=names.default_lockfile(),
                 interactive=True,
                 as_json=False,
                 registry_url=registry_url,
@@ -561,16 +561,16 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
     help="Manifest to add the picked assets to; created if missing.",
 )
 @click.option(
     "--lockfile",
     "-l",
     "lockfile_path",
-    default="itqan-assets.lock",
-    show_default=True,
+    default=names.default_lockfile,
+    show_default=names.LOCKFILE,
     help="Lockfile used if you choose to install right away.",
 )
 @click.option(
@@ -583,14 +583,14 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
 )
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
 @click.option(
     "--api-key",
-    envvar="ITQAN_API_KEY",
+    envvar=names.env_names("API_KEY"),
     default=None,
     help="API key; without one, assets that need access approval can't be picked.",
 )
@@ -605,7 +605,7 @@ def browse_command(
     registry_url: str,
     api_key: str | None,
 ) -> None:
-    """Browse installable assets and add them to itqan-assets.yaml.
+    """Browse installable assets and add them to the manifest.
 
     QUERY searches names, slugs, descriptions, publishers and tags on the registry;
     without it, every asset is listed and you can filter by typing in the picker.
@@ -696,7 +696,7 @@ def _add_to_manifest(
     if not entries:
         return []
     content = m_path.read_text(encoding="utf-8") if manifest is not None else render_header(DEFAULT_ASSETS_DIR)
-    updated = browse.add_entries(content, entries)
+    updated = browse.add_entries(content, entries, names.comment_prefix(m_path) + "columns")
     m_path.parent.mkdir(parents=True, exist_ok=True)
     m_path.write_text(updated, encoding="utf-8")
     return [entry.name for entry in entries]
@@ -717,28 +717,28 @@ def _add_to_manifest(
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
     help="Manifest to add the assets to; created if missing.",
 )
 @click.option(
     "--lockfile",
     "-l",
     "lockfile_path",
-    default="itqan-assets.lock",
-    show_default=True,
-    help="Path to itqan-assets.lock lockfile.",
+    default=names.default_lockfile,
+    show_default=names.LOCKFILE,
+    help="Path to the lockfile.",
 )
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
 @click.option(
     "--api-key",
-    envvar="ITQAN_API_KEY",
+    envvar=names.env_names("API_KEY"),
     default=None,
     help="API key; needed for assets that need access approval.",
 )
@@ -751,7 +751,7 @@ def add_command(
     registry_url: str,
     api_key: str | None,
 ) -> None:
-    """Add assets to itqan-assets.yaml, then install them.
+    """Add assets to the manifest, then install them.
 
     ASSET is the asset's name in the catalog, as `quran browse` shows it. Add
     @RANGE to choose which versions it accepts, as in `tafsir-jalalayn@~2.1`;
@@ -788,8 +788,8 @@ def add_command(
             else:
                 click.echo(f"{existing} is already in {m_path.name}.")
         if blocked:
-            names = ", ".join(package.slug for package in blocked)
-            click.echo(f"Error: You don't have access to {names}.", err=True)
+            slugs = ", ".join(package.slug for package in blocked)
+            click.echo(f"Error: You don't have access to {slugs}.", err=True)
             for line in browse.access_footer(blocked, has_api_key=bool(api_key)):
                 click.echo(line, err=True)
             sys.exit(1)
@@ -802,7 +802,7 @@ def add_command(
             for entry in entries
         ]
         if entries:
-            content = browse.add_entries(content, entries)
+            content = browse.add_entries(content, entries, names.comment_prefix(m_path) + "columns")
         if entries or changed:
             m_path.parent.mkdir(parents=True, exist_ok=True)
             m_path.write_text(content, encoding="utf-8")
@@ -844,17 +844,17 @@ def _find_package(client: RegistryClient, slug: str) -> CatalogPackage:
     "--manifest",
     "-m",
     "manifest_path",
-    default="itqan-assets.yaml",
-    show_default=True,
-    help="Path to itqan-assets.yaml manifest.",
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
+    help="Path to the manifest.",
 )
 @click.option(
     "--lockfile",
     "-l",
     "lockfile_path",
-    default="itqan-assets.lock",
-    show_default=True,
-    help="Path to itqan-assets.lock lockfile.",
+    default=names.default_lockfile,
+    show_default=names.LOCKFILE,
+    help="Path to the lockfile.",
 )
 @click.option(
     "--schedule",
@@ -903,26 +903,32 @@ def autoupdate_command(
             root = cwd
         workdir = autoupdate.relative_to_root(cwd, root, "current folder")
         install_args = ["--force"]
-        for flag, value, default in (
-            ("-m", manifest_path, "itqan-assets.yaml"),
-            ("-l", lockfile_path, "itqan-assets.lock"),
+        for flag, value, defaults in (
+            ("-m", manifest_path, (names.MANIFEST, names.OLD_MANIFEST)),
+            ("-l", lockfile_path, (names.LOCKFILE, names.OLD_LOCKFILE)),
         ):
             autoupdate.relative_to_root(cwd / value, root, "file")  # the runner only has the repository
             relative = Path(os.path.relpath((cwd / value).resolve(), cwd)).as_posix()
-            if relative != default:
+            if relative not in defaults:  # `quran install` finds either name by itself
                 install_args += [flag, relative]
         if flutter is None:
             flutter = flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC)
         if flutter:
             install_args.append("--flutter")
         out = Path(output_path) if output_path else root / ".github" / "workflows" / autoupdate.WORKFLOW_FILE
-        if out.exists() and not force:
-            raise QuranPmError(f"{out} already exists. Use --force to overwrite it.")
+        # A workflow written under the old name is replaced by the new one, not run alongside it.
+        old = None if output_path else root / ".github" / "workflows" / autoupdate.OLD_WORKFLOW_FILE
+        existing = out if out.exists() else old if old is not None and old.exists() else None
+        if existing is not None and not force:
+            raise QuranPmError(f"{existing} already exists. Use --force to overwrite it.")
         content = autoupdate.render_workflow(
             install_args=install_args, working_directory=str(workdir), schedule=schedule
         )
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(content, encoding="utf-8")
+        if old is not None and old.exists():
+            old.unlink()
+            click.echo(f"Removed {old.relative_to(root)}, the workflow's old name.")
     except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
@@ -935,7 +941,7 @@ def autoupdate_command(
     click.echo("Next:")
     click.echo("  1. Commit it and push it to your default branch; schedules only run from there.")
     click.echo("  2. Turn on Settings > Actions > General > Allow GitHub Actions to create and approve pull requests.")
-    click.echo("  3. If any asset needs access approval, add your key as the ITQAN_API_KEY repository secret.")
+    click.echo("  3. If any asset needs access approval, add your key as the QURAN_PM_API_KEY repository secret.")
     click.echo(
         "Pull requests opened with the default GITHUB_TOKEN don't start your other workflows; give the "
         "create-pull-request step a `token:` from a GitHub App or a personal access token if you want CI on them."
@@ -949,7 +955,7 @@ API_KEYS_PAGE = "https://cms.itqan.dev/account/api-keys"
 @cli.command("login", short_help="Save your API key for assets that need approval.")
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="Registry the key is for.",
@@ -959,7 +965,7 @@ def login_command(registry_url: str, api_key: str | None) -> None:
     """Save your API key so commands can install assets you have approved access to.
 
     The key is checked against the registry first, then saved for that registry
-    in your user config folder, readable only by you. --api-key or ITQAN_API_KEY
+    in your user config folder, readable only by you. --api-key or QURAN_PM_API_KEY
     on another command still take precedence over the saved key.
     """
     if not api_key:
@@ -1005,12 +1011,14 @@ def login_command(registry_url: str, api_key: str | None) -> None:
 @click.option("--purpose", "-p", default=None, help="Why you need it; the publisher sees this. Optional.")
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="URL of the Itqan Package Registry API.",
 )
-@click.option("--api-key", envvar="ITQAN_API_KEY", default=None, help="API key; the one from `quran login` by default.")
+@click.option(
+    "--api-key", envvar=names.env_names("API_KEY"), default=None, help="API key; the one from `quran login` by default."
+)
 def request_access_command(
     slug: str, intended_use: str | None, purpose: str | None, registry_url: str, api_key: str | None
 ) -> None:
@@ -1070,7 +1078,7 @@ def request_access_command(
 @cli.command("logout", short_help="Remove the saved API key.")
 @click.option(
     "--registry-url",
-    envvar="ITQAN_REGISTRY_URL",
+    envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
     help="Registry whose saved key to remove.",

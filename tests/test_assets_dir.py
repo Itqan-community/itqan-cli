@@ -50,9 +50,9 @@ def _install(project: Path, *extra: str):
         [
             "install",
             "-m",
-            str(project / "itqan-assets.yaml"),
+            str(project / "quran-assets.yaml"),
             "-l",
-            str(project / "itqan-assets.lock"),
+            str(project / "quran-assets.lock"),
             "--registry-url",
             REGISTRY,
             *extra,
@@ -104,7 +104,7 @@ assets:
 @responses.activate
 def test_install_command_where_manifest_sets_assets_dir_should_install_there(tmp_path: Path):
     # Arrange
-    (tmp_path / "itqan-assets.yaml").write_bytes(_manifest('assets_dir: "public/quran"'))
+    (tmp_path / "quran-assets.yaml").write_bytes(_manifest('assets_dir: "public/quran"'))
     _mock_registry()
 
     # Act
@@ -118,7 +118,7 @@ def test_install_command_where_manifest_sets_assets_dir_should_install_there(tmp
 @responses.activate
 def test_install_command_where_assets_dir_omitted_should_install_next_to_manifest(tmp_path: Path):
     # Arrange
-    (tmp_path / "itqan-assets.yaml").write_bytes(_manifest())
+    (tmp_path / "quran-assets.yaml").write_bytes(_manifest())
     _mock_registry()
 
     # Act
@@ -132,7 +132,7 @@ def test_install_command_where_assets_dir_omitted_should_install_next_to_manifes
 @responses.activate
 def test_install_command_where_flag_and_manifest_both_set_should_prefer_flag(tmp_path: Path):
     # Arrange
-    (tmp_path / "itqan-assets.yaml").write_bytes(_manifest('assets_dir: "public/quran"'))
+    (tmp_path / "quran-assets.yaml").write_bytes(_manifest('assets_dir: "public/quran"'))
     _mock_registry()
 
     # Act

@@ -1,4 +1,4 @@
-"""`quran init`: write a starter itqan-assets.yaml from the live catalog."""
+"""`quran init`: write a starter quran-assets.yaml from the live catalog."""
 
 from pathlib import Path
 import re
@@ -61,7 +61,7 @@ def _uncomment(text: str) -> str:
 
 def _init(project: Path, *extra: str):
     return CliRunner().invoke(
-        cli, ["init", "-m", str(project / "itqan-assets.yaml"), "--registry-url", REGISTRY, *extra]
+        cli, ["init", "-m", str(project / "quran-assets.yaml"), "--registry-url", REGISTRY, *extra]
     )
 
 
@@ -77,7 +77,7 @@ def test_init_command_where_catalog_has_assets_should_write_commented_entries_wi
 
     # Assert
     assert result.exit_code == 0, result.output
-    text = (tmp_path / "itqan-assets.yaml").read_text()
+    text = (tmp_path / "quran-assets.yaml").read_text()
     assert "# Tafsir al-Jalalayn — languages: ar (source, 2.4.0), en (1.3.0)" in text
     assert "# Mushaf Madinah — languages: ar (source, 1.0.0)" in text
     assert parse_manifest_content(text.encode()).assets == {}  # nothing installs until the user chooses
@@ -103,7 +103,7 @@ def test_init_command_where_only_a_translation_is_available_should_set_its_langu
 
     # Assert
     assert result.exit_code == 0, result.output
-    manifest = parse_manifest_content(_uncomment((tmp_path / "itqan-assets.yaml").read_text()).encode())
+    manifest = parse_manifest_content(_uncomment((tmp_path / "quran-assets.yaml").read_text()).encode())
     entry = manifest.assets["true"]
     assert entry.language == "fr"
     assert entry.version == "0.2.0-beta.1"  # a prerelease is pinned exactly; ^ would never match it
@@ -119,14 +119,14 @@ def test_init_command_where_assets_dir_given_should_write_it(tmp_path: Path):
 
     # Assert
     assert result.exit_code == 0, result.output
-    manifest = parse_manifest_content((tmp_path / "itqan-assets.yaml").read_bytes())
+    manifest = parse_manifest_content((tmp_path / "quran-assets.yaml").read_bytes())
     assert manifest.assets_dir == "public/quran"
 
 
 @responses.activate
 def test_init_command_where_api_key_given_should_not_limit_to_open_access(tmp_path: Path, monkeypatch):
     # Arrange
-    monkeypatch.setenv("ITQAN_API_KEY", "key")
+    monkeypatch.setenv("QURAN_PM_API_KEY", "key")
     _mock_catalog([SINGLE], query={"page_size": "50"})
 
     # Act
@@ -148,7 +148,7 @@ def test_init_command_where_registry_unreachable_should_write_commented_template
     # Assert
     assert result.exit_code == 0, result.output
     assert "Could not reach the registry" in result.output
-    text = (tmp_path / "itqan-assets.yaml").read_text()
+    text = (tmp_path / "quran-assets.yaml").read_text()
     assert '#   language: "en"' in text
     manifest = parse_manifest_content(text.encode())
     assert manifest.assets == {}
@@ -166,12 +166,12 @@ def test_init_command_where_catalog_is_empty_should_write_commented_template(tmp
     # Assert
     assert result.exit_code == 0, result.output
     assert "no installable assets" in result.output
-    assert parse_manifest_content((tmp_path / "itqan-assets.yaml").read_bytes()).assets == {}
+    assert parse_manifest_content((tmp_path / "quran-assets.yaml").read_bytes()).assets == {}
 
 
 def test_init_command_where_manifest_exists_should_refuse_and_keep_it(tmp_path: Path):
     # Arrange
-    manifest_path = tmp_path / "itqan-assets.yaml"
+    manifest_path = tmp_path / "quran-assets.yaml"
     manifest_path.write_text("original")
 
     # Act
@@ -186,7 +186,7 @@ def test_init_command_where_manifest_exists_should_refuse_and_keep_it(tmp_path: 
 @responses.activate
 def test_init_command_where_manifest_exists_and_force_should_overwrite(tmp_path: Path):
     # Arrange
-    manifest_path = tmp_path / "itqan-assets.yaml"
+    manifest_path = tmp_path / "quran-assets.yaml"
     manifest_path.write_text("original")
     _mock_catalog([SINGLE])
 
@@ -208,7 +208,7 @@ def test_init_command_where_source_language_code_is_blank_should_describe_it_as_
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "# Mushaf Madinah — languages: source (1.3.0)" in (tmp_path / "itqan-assets.yaml").read_text()
+    assert "# Mushaf Madinah — languages: source (1.3.0)" in (tmp_path / "quran-assets.yaml").read_text()
 
 
 @responses.activate
@@ -248,7 +248,7 @@ def test_init_command_where_no_asset_has_a_second_language_should_still_show_a_l
 
     # Assert
     assert result.exit_code == 0, result.output
-    text = (tmp_path / "itqan-assets.yaml").read_text()
+    text = (tmp_path / "quran-assets.yaml").read_text()
     entry = parse_manifest_content(_uncomment(text).encode()).assets["mushaf-madinah"]
     assert (entry.language, entry.version) == ("ar", "^1.0.0")
 
@@ -286,7 +286,7 @@ def test_init_command_where_in_a_terminal_and_user_says_yes_should_run_browse(tm
     assert result.exit_code == 0, result.output
     assert asked == ["Run `quran browse` now to pick assets to add?"]
     assert shown == [["mushaf-madinah"]]
-    assert (tmp_path / "itqan-assets.yaml").is_file()
+    assert (tmp_path / "quran-assets.yaml").is_file()
     assert "Next, run `quran browse`" not in result.output
 
 
