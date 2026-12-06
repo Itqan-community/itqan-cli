@@ -1,4 +1,4 @@
-/// Runs the standalone quran binary for this machine, downloading and verifying it on first use.
+/// Runs the standalone quran-pm binary for this machine, downloading and verifying it on first use.
 library;
 
 export 'src/launcher.dart' show LauncherException, run;

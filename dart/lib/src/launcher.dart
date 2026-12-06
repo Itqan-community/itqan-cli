@@ -31,9 +31,9 @@ String? platformSuffix([Abi? abi]) => switch (abi ?? Abi.current()) {
       _ => null,
     };
 
-/// The release asset name, such as `quran-0.2.0-macos-arm64`.
+/// The release asset name, such as `quran-pm-0.2.0-macos-arm64`.
 String binaryName(String version, String suffix) =>
-    'quran-$version-$suffix${suffix.startsWith('windows') ? '.exe' : ''}';
+    'quran-pm-$version-$suffix${suffix.startsWith('windows') ? '.exe' : ''}';
 
 /// The folder downloaded binaries are kept in, one subfolder per version.
 Directory cacheDir(Map<String, String> env, {String? os}) {
@@ -63,7 +63,7 @@ Future<File> ensureBinary({
 }) async {
   final name = binaryName(version, suffix);
   final target = File('${cache.path}${Platform.pathSeparator}$version${Platform.pathSeparator}'
-      '${suffix.startsWith('windows') ? 'quran.exe' : 'quran'}');
+      '${suffix.startsWith('windows') ? 'quran-pm.exe' : 'quran-pm'}');
   if (await target.exists()) return target;
 
   final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
@@ -131,7 +131,7 @@ Future<List<int>> _fetch(String url, String what) async {
   }
 }
 
-/// Runs the quran binary for this machine with [args], downloading it on first use, and returns
+/// Runs the quran-pm binary for this machine with [args], downloading it on first use, and returns
 /// its exit code.
 Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   final env = environment ?? Platform.environment;
@@ -139,7 +139,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   try {
     final suffix = platformSuffix();
     if (suffix == null) {
-      throw LauncherException('There is no quran binary for ${Abi.current()}. '
+      throw LauncherException('There is no quran-pm binary for ${Abi.current()}. '
           'Install it with Python instead: pipx install quran-pm');
     }
     final override = env['QURAN_PM_DOWNLOAD_URL'] ?? env['ITQAN_CLI_DOWNLOAD_URL'];
@@ -151,7 +151,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
       log: stderr.writeln,
     );
   } on LauncherException catch (e) {
-    stderr.writeln('quran: ${e.message}');
+    stderr.writeln('quran-pm: ${e.message}');
     await stderr.flush();
     return 1;
   }
@@ -160,7 +160,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   try {
     process = await Process.start(binary.path, args, mode: ProcessStartMode.inheritStdio);
   } on ProcessException catch (e) {
-    stderr.writeln('quran: could not run ${binary.path}: ${e.message}');
+    stderr.writeln('quran-pm: could not run ${binary.path}: ${e.message}');
     await stderr.flush();
     return 1;
   }

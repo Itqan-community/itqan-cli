@@ -4,7 +4,7 @@
 
 Writes one package per platform, holding that platform's binary (`@itqan-community/cli-<os>-<cpu>`,
 limited by `os`/`cpu` so npm installs only the matching one), and the main `quran-pm` package with
-the `quran` shim from npm/ and the platform packages as optional dependencies. Prints the package
+the `quran-pm` shim from npm/ (also linked as `quran`) and the platform packages as optional dependencies. Prints the package
 folders in publishing order: platform packages first, `quran-pm` last. release.yml runs this.
 """
 
@@ -60,12 +60,12 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
 
     for (os, cpu), (suffix, label) in PLATFORMS.items():
         ext = ".exe" if os == "win32" else ""
-        source = binaries / f"quran-{version}-{suffix}{ext}"
+        source = binaries / f"quran-pm-{version}-{suffix}{ext}"
         if not source.is_file():
             raise FileNotFoundError(f"{source} is missing")
         folder = out / f"cli-{os}-{cpu}"
         (folder / "bin").mkdir(parents=True)
-        binary = folder / "bin" / f"quran{ext}"
+        binary = folder / "bin" / f"quran-pm{ext}"
         shutil.copyfile(source, binary)
         binary.chmod(0o755)
         package = {
@@ -83,7 +83,7 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
         _write_json(folder / "package.json", package)
         shutil.copyfile(ROOT / "LICENSE", folder / "LICENSE")
         (folder / "README.md").write_text(
-            f"# {package['name']}\n\nThe standalone `quran` binary for {label}. Install "
+            f"# {package['name']}\n\nThe standalone `quran-pm` binary for {label}. Install "
             "[`quran-pm`](https://www.npmjs.com/package/quran-pm) instead, which picks the right one.\n"
         )
         folders.append(folder)
@@ -91,7 +91,7 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
     main = out / "quran-pm"
     shutil.copytree(SHIM_DIR, main)
     shutil.copyfile(ROOT / "LICENSE", main / "LICENSE")
-    (main / "bin" / "quran.js").chmod(0o755)
+    (main / "bin" / "quran-pm.js").chmod(0o755)
     _write_json(
         main / "package.json",
         {
@@ -99,7 +99,7 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
             "description": "quran-pm, the Quran package manager: install and pin Quranic assets from Itqan's Fanar registry in your project.",
             **common,
             "keywords": ["quran-pm", "itqan", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "cli"],
-            "bin": {"quran": "bin/quran.js", "quran-pm": "bin/quran.js"},
+            "bin": {"quran-pm": "bin/quran-pm.js", "quran": "bin/quran-pm.js"},
             "files": ["bin"],
             "engines": {"node": ">=18"},
             "optionalDependencies": {platform_package_name(os, cpu): semver for os, cpu in PLATFORMS},

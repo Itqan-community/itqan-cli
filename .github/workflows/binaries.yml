@@ -1,6 +1,6 @@
 name: Binaries
 
-# Standalone `quran` executables (PyInstaller, one file, Python bundled) for people without
+# Standalone `quran-pm` executables (PyInstaller, one file, Python bundled) for people without
 # Python. Called by release.yml, which attaches them to the GitHub Release, and by ci.yml.
 on:
   workflow_call:
@@ -35,8 +35,8 @@ jobs:
           version="$(uv run --no-project --python 3.13 python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           ext=""
           if [ "$RUNNER_OS" = Windows ]; then ext=".exe"; fi
-          name="quran-$version-${{ matrix.os }}-${{ matrix.arch }}"
-          # --copy-metadata: `quran --version` and the User-Agent read the version from the
+          name="quran-pm-$version-${{ matrix.os }}-${{ matrix.arch }}"
+          # --copy-metadata: `quran-pm --version` and the User-Agent read the version from the
           # package metadata, which PyInstaller leaves out by default.
           uv run --python 3.13 --group binary pyinstaller --onefile --name "$name" \
             --copy-metadata quran-pm \
@@ -49,7 +49,7 @@ jobs:
         # Runs in an empty folder against the public registry, the way a user would.
         run: |
           set -x
-          test "$("$BINARY" --version)" = "quran, version $VERSION"
+          test "$("$BINARY" --version)" = "quran-pm, version $VERSION"
           "$BINARY" --help
           cd "$RUNNER_TEMP" && mkdir smoke && cd smoke
           export QURAN_PM_CONFIG_DIR="$RUNNER_TEMP/quran-pm-config"

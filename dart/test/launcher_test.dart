@@ -23,8 +23,8 @@ void main() {
   });
 
   test('binaryName adds .exe on Windows only', () {
-    expect(binaryName('0.2.0', 'linux-x86_64'), 'quran-0.2.0-linux-x86_64');
-    expect(binaryName('0.2.0rc1', 'windows-x86_64'), 'quran-0.2.0rc1-windows-x86_64.exe');
+    expect(binaryName('0.2.0', 'linux-x86_64'), 'quran-pm-0.2.0-linux-x86_64');
+    expect(binaryName('0.2.0rc1', 'windows-x86_64'), 'quran-pm-0.2.0rc1-windows-x86_64.exe');
   });
 
   group('cacheDir', () {
@@ -47,7 +47,7 @@ void main() {
     late Directory release;
     late Directory cache;
     const suffix = 'linux-x86_64';
-    const name = 'quran-1.2.3-linux-x86_64';
+    const name = 'quran-pm-1.2.3-linux-x86_64';
     final payload = 'binary bytes'.codeUnits;
 
     setUp(() async {
@@ -56,7 +56,7 @@ void main() {
       cache = Directory('${tmp.path}/cache');
       await File('${release.path}/$name').writeAsBytes(payload);
       await File('${release.path}/SHA256SUMS')
-          .writeAsString('${sha256.convert(payload)}  $name\n${sha256.convert([1])}  quran-1.2.3-macos-arm64\n');
+          .writeAsString('${sha256.convert(payload)}  $name\n${sha256.convert([1])}  quran-pm-1.2.3-macos-arm64\n');
     });
 
     tearDown(() => tmp.delete(recursive: true));
@@ -70,7 +70,7 @@ void main() {
           version: '1.2.3', suffix: suffix, cache: cache, baseUrl: release.uri.toString(), log: messages.add);
 
       expect(await binary.readAsBytes(), payload);
-      expect(binary.path, endsWith('1.2.3${Platform.pathSeparator}quran'));
+      expect(binary.path, endsWith('1.2.3${Platform.pathSeparator}quran-pm'));
       expect(messages, ['Downloading quran-pm 1.2.3 (linux-x86_64)...']);
       if (!Platform.isWindows) expect((await binary.stat()).modeString(), 'rwxr-xr-x');
 
@@ -131,7 +131,7 @@ void main() {
     final tmp = await Directory.systemTemp.createTemp('quran_run_test');
     addTearDown(() => tmp.delete(recursive: true));
     final suffix = platformSuffix()!;
-    // A stand-in for the quran binary that exits with the code it is given.
+    // A stand-in for the quran-pm binary that exits with the code it is given.
     final script = Platform.isWindows ? '@echo off\r\nexit /b %1\r\n' : '#!/bin/sh\nexit "\$1"\n';
     final bytes = script.codeUnits;
     final name = binaryName(cliVersion, suffix);
