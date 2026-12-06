@@ -3,7 +3,7 @@
 Releases are published by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a
 version tag is pushed. It runs the tests, builds the package and the standalone binaries
 ([`binaries.yml`](.github/workflows/binaries.yml)), publishes the package to
-[PyPI](https://pypi.org/project/itqan-cli/) and creates the GitHub Release with the package, the
+[PyPI](https://pypi.org/project/quran-pm/) and creates the GitHub Release with the package, the
 binaries and a `SHA256SUMS` file, then publishes the npm packages
 ([`npm.yml`](.github/workflows/npm.yml)) and the pub.dev package
 ([`dart.yml`](.github/workflows/dart.yml)) and updates the Homebrew tap. Nothing is published unless
@@ -41,33 +41,33 @@ If the tag doesn't match `pyproject.toml`, the workflow stops before publishing 
 the tag (`git push --delete origin v0.2.0 && git tag -d v0.2.0`), fix, and tag again.
 
 Versions with `a`, `b` or `rc` (e.g. `0.2.0rc1`) are marked as pre-releases. `pipx install
-itqan-cli` skips them unless asked for explicitly: `pipx install itqan-cli==0.2.0rc1`.
+quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0rc1`.
 
 ## One-time setup
 
 - **PyPI:** under the project (or, before the first release, under *Your account →
   Publishing → Add a pending publisher*), add a GitHub trusted publisher:
-  - Project name: `itqan-cli`
+  - Project name: `quran-pm`
   - Owner: `Itqan-community`
-  - Repository: `itqan-cli`
+  - Repository: `quran-pm`
   - Workflow: `release.yml`
   - Environment: `pypi`
 - **GitHub:** create an environment named `pypi` under *Settings → Environments*. Adding required
   reviewers makes every release wait for a maintainer's approval.
 - **Homebrew:** after a final (not pre-) release, the `homebrew` job regenerates
-  `Formula/itqan.rb` in [`Itqan-community/homebrew-tap`](https://github.com/Itqan-community/homebrew-tap)
+  `Formula/quran-pm.rb` in [`Itqan-community/homebrew-tap`](https://github.com/Itqan-community/homebrew-tap)
   with [`scripts/homebrew_formula.py`](scripts/homebrew_formula.py) and pushes it. It pushes with
   an SSH deploy key, so no personal token is stored:
 
   ```bash
-  ssh-keygen -t ed25519 -N "" -C "itqan-cli release" -f tap_key
-  gh repo deploy-key add tap_key.pub --repo Itqan-community/homebrew-tap --allow-write --title "itqan-cli release"
-  gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo Itqan-community/itqan-cli < tap_key
+  ssh-keygen -t ed25519 -N "" -C "quran-pm release" -f tap_key
+  gh repo deploy-key add tap_key.pub --repo Itqan-community/homebrew-tap --allow-write --title "quran-pm release"
+  gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo Itqan-community/quran-pm < tap_key
   rm tap_key tap_key.pub
   ```
 
   If the job fails, the release is still out on PyPI and GitHub; fix the cause and re-run the job.
-- **npm:** the `publish-npm` job publishes `itqan-cli` and the platform packages
+- **npm:** the `publish-npm` job publishes `quran-pm` and the platform packages
   `@itqan-community/cli-{darwin-arm64,darwin-x64,linux-arm64,linux-x64,win32-x64}` with
   [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no token is stored. npm only
   lets you set that up for a package that already exists, so publish the first version by hand:
@@ -77,17 +77,17 @@ itqan-cli` skips them unless asked for explicitly: `pipx install itqan-cli==0.2.
 
      ```bash
      v=0.1.1   # the latest release
-     gh release download "v$v" --pattern "itqan-$v-*" --dir /tmp/itqan-bin
+     gh release download "v$v" --pattern "quran-$v-*" --dir /tmp/itqan-bin
      python3 scripts/npm_packages.py "$v" /tmp/itqan-bin /tmp/itqan-npm
      npm login
-     for p in /tmp/itqan-npm/cli-* /tmp/itqan-npm/itqan-cli; do npm publish "$p" --access public; done
+     for p in /tmp/itqan-npm/cli-* /tmp/itqan-npm/quran-pm; do npm publish "$p" --access public; done
      ```
 
   3. Trust this repository's release workflow for each package (npm 11.10+):
 
      ```bash
-     for p in itqan-cli @itqan-community/cli-{darwin-arm64,darwin-x64,linux-arm64,linux-x64,win32-x64}; do
-       npm trust github "$p" --repo Itqan-community/itqan-cli --file release.yml --env npm --yes
+     for p in quran-pm @itqan-community/cli-{darwin-arm64,darwin-x64,linux-arm64,linux-x64,win32-x64}; do
+       npm trust github "$p" --repo Itqan-community/quran-pm --file release.yml --env npm --yes
        sleep 2
      done
      ```
@@ -96,7 +96,7 @@ itqan-cli` skips them unless asked for explicitly: `pipx install itqan-cli==0.2.
 
   If the job fails, the release is still out on PyPI and GitHub; fix the cause and re-run the job.
   It skips packages already published at that version.
-- **pub.dev:** the `publish-pub` job publishes `itqan_cli` with
+- **pub.dev:** the `publish-pub` job publishes `quran_pm` with
   [automated publishing](https://dart.dev/tools/pub/automated-publishing), so no token is stored.
   Pre-releases are skipped: pub.dev needs the tag to read `v<pub version>`, and `v0.2.0rc1` isn't
   `v0.2.0-rc.1`. As with npm, the first version has to be published by hand:
@@ -112,9 +112,45 @@ itqan-cli` skips them unless asked for explicitly: `pipx install itqan-cli==0.2.
 
      If you created the publisher, move the package to it under *Admin* on its pub.dev page.
   3. Under *Admin → Automated publishing* on the package's pub.dev page, enable publishing from
-     GitHub Actions with repository `Itqan-community/itqan-cli` and tag pattern `v{{version}}`.
+     GitHub Actions with repository `Itqan-community/quran-pm` and tag pattern `v{{version}}`.
      Tick *Require GitHub Actions environment* and enter `pub.dev`.
   4. Create an environment named `pub.dev` under *Settings → Environments*.
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
+
+## Renaming from itqan-cli (one time)
+
+0.10.0 is the first release as quran-pm. Before tagging it, in this order:
+
+1. **Backend:** deploy the backend change that counts `quran-pm/<version>` user agents as CLI
+   traffic, as it does `itqan-cli/`.
+2. **GitHub:** rename the repository `Itqan-community/itqan-cli` to `quran-pm` (Settings →
+   General). GitHub redirects the old URLs, including old release downloads.
+3. **Trusted publishers:** add the new names under the steps above: PyPI pending publisher for
+   `quran-pm` (repository `quran-pm`), npm `npm trust github quran-pm ...` (the `@itqan-community/cli-*`
+   platform packages keep their names, so update their trust entries to repository `quran-pm`),
+   and pub.dev automated publishing for `quran_pm`. New packages can't be trusted before they
+   exist: publish the first npm and pub.dev versions by hand as described above.
+4. **Setup action:** rename `setup-itqan` to `setup-quran-pm` and release a version that
+   downloads `quran-<version>-<platform>` binaries for 0.10.0 and later (and `itqan-*` before
+   that), puts both `quran` and `itqan` on the `PATH`, and moves the `v1` tag. `quran autoupdate`
+   writes workflows that use `setup-quran-pm@v1`.
+5. **Tag** `v0.10.0` as usual.
+
+After quran-pm 0.10.0 is on every registry:
+
+6. **Old packages:** publish the last releases in [`legacy/`](legacy/) by hand. Each installs
+   quran-pm and keeps an `itqan` command that prints a rename notice.
+
+   ```bash
+   (cd legacy/pypi && uv build && uv publish)      # PyPI itqan-cli 0.10.0
+   (cd legacy/npm && npm publish)                  # npm itqan-cli 0.10.0
+   (cd legacy/dart && dart pub publish)            # pub.dev itqan_cli 0.10.0
+   npm deprecate itqan-cli "Renamed to quran-pm: npm install quran-pm"
+   ```
+
+   On pub.dev, mark `itqan_cli` as discontinued, replaced by `quran_pm` (package Admin page).
+7. **Homebrew:** in `Itqan-community/homebrew-tap`, delete `Formula/itqan.rb` and add
+   `formula_renames.json` with `{"itqan": "quran-pm"}`, so `brew upgrade` moves people to
+   `quran-pm` (which also links `itqan`).
