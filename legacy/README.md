@@ -2,7 +2,7 @@
 
 itqan-cli was renamed to quran-pm in 0.10.0. These folders hold the last release of each old
 package. Each one installs quran-pm and keeps the old `itqan` command, which prints a one-line
-rename notice and then runs `quran`. So `pipx upgrade itqan-cli`, `npm update itqan-cli` and
+rename notice and then runs `quran-pm`. So `pipx upgrade itqan-cli`, `npm update itqan-cli` and
 `dart pub global activate itqan_cli` keep people's scripts working while pointing them at the new
 name.
 

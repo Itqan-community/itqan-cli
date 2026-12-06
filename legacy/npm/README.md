@@ -1,7 +1,7 @@
 # itqan-cli is now quran-pm
 
 This package was renamed to [quran-pm](https://www.npmjs.com/package/quran-pm), and its command from
-`itqan` to `quran`. This last release installs quran-pm and keeps `itqan` working, with a note
+`itqan` to `quran-pm` (alias `quran`). This last release installs quran-pm and keeps `itqan` working, with a note
 about the new name. Switch with:
 
 ```bash

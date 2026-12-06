@@ -5,15 +5,15 @@ fonts) in your Dart or Flutter project, the way a package manager does for code.
 
 ```bash
 dart pub global activate quran_pm
-quran init        # create quran-assets.yaml
-quran install     # download the assets it declares and write quran-assets.lock
+quran-pm init        # create quran-assets.yaml
+quran-pm install     # download the assets it declares and write quran-assets.lock
 ```
 
-In a Flutter app, run `quran install --flutter` to also list the installed asset folders in
+In a Flutter app, run `quran-pm install --flutter` to also list the installed asset folders in
 `pubspec.yaml`, so Flutter bundles them.
 
 The package version is the version of the CLI it runs: `dart pub global activate quran_pm 0.2.0`
-runs quran 0.2.0. On first use it downloads the standalone `quran` binary for your machine
+runs quran-pm 0.2.0. On first use it downloads the standalone `quran-pm` binary for your machine
 (macOS arm64/x64, Linux arm64/x64 with glibc, Windows x64) from the
 [GitHub Release](https://github.com/Itqan-community/quran-pm/releases), checks it against the
 release's `SHA256SUMS`, and keeps it in your cache folder. Python isn't needed.
