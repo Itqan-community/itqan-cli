@@ -1,4 +1,4 @@
-"""`quran init`: write a starter quran-assets.yaml from the live catalog."""
+"""`quran-pm init`: write a starter quran-assets.yaml from the live catalog."""
 
 from pathlib import Path
 import re
@@ -89,8 +89,8 @@ def test_init_command_where_catalog_has_assets_should_write_commented_entries_wi
     english = manifest.assets["tafsir-jalalayn-en"]
     assert (english.asset, english.language, english.version) == ("tafsir-jalalayn", "en", "^1.3.0")
     assert "Created" in result.output
-    assert "quran browse" in result.output
-    assert "quran install" in result.output
+    assert "quran-pm browse" in result.output
+    assert "quran-pm install" in result.output
 
 
 @responses.activate
@@ -222,7 +222,7 @@ def test_init_command_where_next_to_a_flutter_pubspec_should_suggest_install_flu
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert "quran install --flutter" in result.output
+    assert "quran-pm install --flutter" in result.output
 
 
 @responses.activate
@@ -284,10 +284,10 @@ def test_init_command_where_in_a_terminal_and_user_says_yes_should_run_browse(tm
 
     # Assert
     assert result.exit_code == 0, result.output
-    assert asked == ["Run `quran browse` now to pick assets to add?"]
+    assert asked == ["Run `quran-pm browse` now to pick assets to add?"]
     assert shown == [["mushaf-madinah"]]
     assert (tmp_path / "quran-assets.yaml").is_file()
-    assert "Next, run `quran browse`" not in result.output
+    assert "Next, run `quran-pm browse`" not in result.output
 
 
 @responses.activate
@@ -306,7 +306,7 @@ def test_init_command_where_in_a_terminal_and_user_declines_should_print_next_st
     # Assert
     assert result.exit_code == 0, result.output
     assert len(asked) == 1
-    assert "Next, run `quran browse`" in result.output
+    assert "Next, run `quran-pm browse`" in result.output
     assert len(responses.calls) == 1  # browse never listed the catalog
 
 
@@ -323,7 +323,7 @@ def test_init_command_where_not_in_a_terminal_should_not_ask_to_browse(tmp_path:
     # Assert
     assert result.exit_code == 0, result.output
     assert asked == []
-    assert "Next, run `quran browse`" in result.output
+    assert "Next, run `quran-pm browse`" in result.output
 
 
 def test_cli_help_where_listing_commands_should_not_truncate_their_descriptions():
@@ -334,4 +334,4 @@ def test_cli_help_where_listing_commands_should_not_truncate_their_descriptions(
     assert result.exit_code == 0, result.output
     commands = result.output.split("Commands:")[1]
     assert "..." not in commands
-    assert "Same as `quran install`." in result.output
+    assert "Same as `quran-pm install`." in result.output

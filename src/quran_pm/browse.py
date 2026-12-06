@@ -1,4 +1,4 @@
-"""`quran browse`: list the registry's catalog and add picked assets to the manifest.
+"""`quran-pm browse`: list the registry's catalog and add picked assets to the manifest.
 
 The pieces that decide what to show and what to write are plain functions;
 only `pick_packages` and `pick_languages` talk to the terminal.
@@ -52,7 +52,7 @@ class NewEntry:
 
     def _describes_accepted_version(self) -> bool:
         """Whether the catalog's structure (its latest version's) fits this entry: with a
-        range that rejects the latest version, `quran install` writes the notes instead,
+        range that rejects the latest version, `quran-pm install` writes the notes instead,
         for the version it resolves."""
         if self.language.structure is None:
             return False
@@ -87,7 +87,7 @@ def plan_entries(
 ) -> tuple[list[NewEntry], list[str]]:
     """Entries to add for the picked (package, language) pairs, and a warning
     for each pick that is skipped. The source language is named after the slug,
-    another language `<slug>-<language>`, the same names `quran init` uses."""
+    another language `<slug>-<language>`, the same names `quran-pm init` uses."""
     targets = manifest_targets(manifest)
     taken = set(manifest.assets) if manifest is not None else set()
     entries: list[NewEntry] = []
@@ -205,11 +205,11 @@ def access_footer(packages: list[CatalogPackage], has_api_key: bool) -> list[str
     requestable = [p.slug for p in blocked if p.access in ("none", "rejected")]
     if requestable:
         lines.append(
-            f"Or request it from here: `quran request-access {requestable[0]}`"
-            + (" (after `quran login`)" if not has_api_key else "")
+            f"Or request it from here: `quran-pm request-access {requestable[0]}`"
+            + (" (after `quran-pm login`)" if not has_api_key else "")
         )
     if not has_api_key:
-        lines.append("Already approved? Run `quran login` to use your API key.")
+        lines.append("Already approved? Run `quran-pm login` to use your API key.")
     return lines
 
 
@@ -296,7 +296,7 @@ def choice_description(package: CatalogPackage, has_api_key: bool) -> str:
     if not can_install(package, has_api_key) and package.access_request_url:
         parts.append(f"request at {package.access_request_url}")
         if not has_api_key:
-            parts.append("approved? run `quran login`")
+            parts.append("approved? run `quran-pm login`")
     return " · ".join(parts)
 
 

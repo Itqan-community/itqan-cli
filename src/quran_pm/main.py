@@ -1,4 +1,4 @@
-"""quran-pm entrypoint implementing the `quran` commands."""
+"""quran-pm entrypoint implementing the `quran-pm` command (alias `quran`)."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ DEFAULT_ASSETS_DIR = "assets"
 
 
 @click.group()
-@click.version_option(package_name="quran-pm", prog_name="quran")
+@click.version_option(package_name="quran-pm", prog_name="quran-pm")
 def cli() -> None:
     """quran-pm: the Quran package manager.
 
@@ -189,7 +189,7 @@ def _run_install(
 
     click.echo(f"Success! {len(download_summary)} asset(s) materialized successfully.")
     if not manifest.assets:
-        click.echo(f"{m_path.name} has no assets yet: run `quran browse` to add some, or uncomment its examples.")
+        click.echo(f"{m_path.name} has no assets yet: run `quran-pm browse` to add some, or uncomment its examples.")
     _notify_updates(resolved_payloads, manifest)
     return 0
 
@@ -334,7 +334,7 @@ def _warn_withdrawn(resolved_payloads: list[ResolvedAssetPayload]) -> None:
         reason = f": {item.withdrawal_reason}" if item.withdrawal_reason else "."
         click.secho(
             f"Warning: {item.entry_name} {item.resolved_version} was withdrawn by its publisher{reason}\n"
-            "  Run `quran install --force` to move to a supported version "
+            "  Run `quran-pm install --force` to move to a supported version "
             "(or change its version in your manifest if it is pinned there).",
             fg="yellow",
             err=True,
@@ -347,7 +347,7 @@ def _interactive_terminal() -> bool:
 
 
 def _api_key(api_key: str | None, registry_url: str) -> str | None:
-    """--api-key / QURAN_PM_API_KEY when given, else the key `quran login` saved for this registry."""
+    """--api-key / QURAN_PM_API_KEY when given, else the key `quran-pm login` saved for this registry."""
     if api_key:
         return api_key
     try:
@@ -370,9 +370,9 @@ def _explain_access(m_path: Path, registry_url: str, api_key: str | None) -> Non
         click.echo(line, err=True)
 
 
-# Alias: `quran sync` runs `install`
+# Alias: `quran-pm sync` runs `install`
 sync_command = copy.copy(install_command)
-sync_command.short_help = "Same as `quran install`."
+sync_command.short_help = "Same as `quran-pm install`."
 cli.add_command(sync_command, name="sync")
 
 
@@ -413,7 +413,7 @@ def outdated_command(
     """List the locked assets that have newer versions.
 
     "In range" is the newest version the manifest's range allows, which
-    `quran install --force` installs. "Latest" is the newest version overall;
+    `quran-pm install --force` installs. "Latest" is the newest version overall;
     when the range doesn't allow it, change the range in the manifest to get it.
     Downloads nothing and changes no files.
     """
@@ -424,8 +424,8 @@ def outdated_command(
             LockfileState.ABSENT: f"No manifest found at {m_path}.",
             LockfileState.INVALID: "Manifest or lockfile is invalid or malformed.",
             LockfileState.ORPHAN: f"Lockfile exists but manifest {m_path} is missing.",
-            LockfileState.MISSING: "No lockfile yet: run `quran install` first.",
-            LockfileState.STALE: "The lockfile doesn't match the manifest: run `quran install` first.",
+            LockfileState.MISSING: "No lockfile yet: run `quran-pm install` first.",
+            LockfileState.STALE: "The lockfile doesn't match the manifest: run `quran-pm install` first.",
         }
         click.echo(f"Error: {reasons[state]}", err=True)
         sys.exit(1)
@@ -478,7 +478,7 @@ def outdated_command(
     "assets_dir",
     default=DEFAULT_ASSETS_DIR,
     show_default=True,
-    help="Folder, relative to the manifest, that `quran install` downloads into.",
+    help="Folder, relative to the manifest, that `quran-pm install` downloads into.",
 )
 @click.option(
     "--registry-url",
@@ -499,7 +499,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
 
     The examples are real assets from the registry, or placeholders when it
     can't be reached. Uncomment the ones you want, or add assets with
-    `quran browse`, which init offers to run when used in a terminal.
+    `quran-pm browse`, which init offers to run when used in a terminal.
     """
     m_path = Path(manifest_path)
     if m_path.exists() and not force:
@@ -533,7 +533,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
     if _interactive_terminal():
         import questionary
 
-        if questionary.confirm("Run `quran browse` now to pick assets to add?", default=True).ask():
+        if questionary.confirm("Run `quran-pm browse` now to pick assets to add?", default=True).ask():
             browse_command.callback(
                 query=None,
                 category=None,
@@ -546,11 +546,13 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
                 api_key=api_key,
             )
             return
-    click.echo("Next, run `quran browse` to find assets and add them to it, or uncomment the examples.")
+    click.echo("Next, run `quran-pm browse` to find assets and add them to it, or uncomment the examples.")
     if flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC):
-        click.echo(f"Then run `quran install --flutter` to download them and list them in {flutter_pubspec.PUBSPEC}.")
+        click.echo(
+            f"Then run `quran-pm install --flutter` to download them and list them in {flutter_pubspec.PUBSPEC}."
+        )
     else:
-        click.echo("Then run `quran install` to download them.")
+        click.echo("Then run `quran-pm install` to download them.")
 
 
 @cli.command("browse", short_help="Search the catalog and add assets to the manifest.")
@@ -670,7 +672,7 @@ def browse_command(
     # In a Flutter project, offer the install that also lists the folders in pubspec.yaml;
     # the question names --flutter, so saying yes is the opt-in.
     flutter = flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC)
-    command = "quran install --flutter" if flutter else "quran install"
+    command = "quran-pm install --flutter" if flutter else "quran-pm install"
     if questionary.confirm(f"Run `{command}` now?", default=True).ask():
         install_command.callback(
             manifest_path=str(m_path),
@@ -753,7 +755,7 @@ def add_command(
 ) -> None:
     """Add assets to the manifest, then install them.
 
-    ASSET is the asset's name in the catalog, as `quran browse` shows it. Add
+    ASSET is the asset's name in the catalog, as `quran-pm browse` shows it. Add
     @RANGE to choose which versions it accepts, as in `tafsir-jalalayn@~2.1`;
     without it, the entry accepts the newest version and later compatible ones
     (`^`). An asset already in the manifest gets the new range. The manifest is
@@ -815,7 +817,7 @@ def add_command(
     if changed:
         click.echo(f"Updated in {m_path}: {', '.join(changed)}")
     if not install:
-        click.echo("Run `quran install` when you're ready to download them.")
+        click.echo("Run `quran-pm install` when you're ready to download them.")
         return
     install_command.callback(
         manifest_path=str(m_path),
@@ -835,7 +837,7 @@ def _find_package(client: RegistryClient, slug: str) -> CatalogPackage:
     """
     package = next((p for p in client.list_all_packages(search=slug) if p.slug == slug), None)
     if package is None:
-        raise QuranPmError(f"No installable asset named {slug!r}. Search for it with `quran browse {slug}`.")
+        raise QuranPmError(f"No installable asset named {slug!r}. Search for it with `quran-pm browse {slug}`.")
     return package
 
 
@@ -886,7 +888,7 @@ def autoupdate_command(
 ) -> None:
     """Add a GitHub Actions workflow that keeps your assets up to date.
 
-    On a schedule, the workflow runs `quran install --force`, which picks the
+    On a schedule, the workflow runs `quran-pm install --force`, which picks the
     newest versions your manifest allows, and opens a pull request (or updates
     the open one) when that changes the lockfile. It runs from the current
     folder with the --manifest and --lockfile given here.
@@ -896,7 +898,7 @@ def autoupdate_command(
     try:
         schedule = autoupdate.validate_schedule(schedule)
         if not m_path.is_file():
-            raise ManifestError(f"No manifest found at {m_path}. Run `quran init` or `quran add` first.")
+            raise ManifestError(f"No manifest found at {m_path}. Run `quran-pm init` or `quran-pm add` first.")
         root = autoupdate.find_repo_root(cwd)
         if root is None:
             click.echo("Warning: not in a git repository; treating the current folder as its root.", err=True)
@@ -909,7 +911,7 @@ def autoupdate_command(
         ):
             autoupdate.relative_to_root(cwd / value, root, "file")  # the runner only has the repository
             relative = Path(os.path.relpath((cwd / value).resolve(), cwd)).as_posix()
-            if relative not in defaults:  # `quran install` finds either name by itself
+            if relative not in defaults:  # `quran-pm install` finds either name by itself
                 install_args += [flag, relative]
         if flutter is None:
             flutter = flutter_pubspec.is_flutter_project(m_path.parent / flutter_pubspec.PUBSPEC)
@@ -1017,20 +1019,23 @@ def login_command(registry_url: str, api_key: str | None) -> None:
     help="URL of the Fanar package registry API.",
 )
 @click.option(
-    "--api-key", envvar=names.env_names("API_KEY"), default=None, help="API key; the one from `quran login` by default."
+    "--api-key",
+    envvar=names.env_names("API_KEY"),
+    default=None,
+    help="API key; the one from `quran-pm login` by default.",
 )
 def request_access_command(
     slug: str, intended_use: str | None, purpose: str | None, registry_url: str, api_key: str | None
 ) -> None:
     """Request access to SLUG, an asset its publisher approves developer by developer.
 
-    Needs an API key (`quran login`). Asking again while a request is pending
+    Needs an API key (`quran-pm login`). Asking again while a request is pending
     does nothing new; it only reports the status. Once the publisher approves,
-    `quran install` can download the asset.
+    `quran-pm install` can download the asset.
     """
     api_key = _api_key(api_key, registry_url)
     if not api_key:
-        click.echo("Error: Requesting access needs an API key. Run `quran login` first.", err=True)
+        click.echo("Error: Requesting access needs an API key. Run `quran-pm login` first.", err=True)
         sys.exit(1)
     if intended_use is None:
         if not _interactive_terminal():
@@ -1045,15 +1050,15 @@ def request_access_command(
         )
     except RegistryApiError as exc:
         if exc.error_name == "access_not_required":
-            click.echo(f"{slug} is open access; no request is needed. Add it with `quran add {slug}`.")
+            click.echo(f"{slug} is open access; no request is needed. Add it with `quran-pm add {slug}`.")
             return
         if exc.error_name == INVALID_API_KEY:
             click.echo(f"Error: {exc.message}", err=True)
         elif exc.status_code == 401:
-            click.echo(f"Error: {registry_url} did not accept the API key. Run `quran login` again.", err=True)
+            click.echo(f"Error: {registry_url} did not accept the API key. Run `quran-pm login` again.", err=True)
         elif exc.status_code == 404:
             click.echo(
-                f"Error: No asset named {slug!r} on {registry_url}. Search for it with `quran browse {slug}`.",
+                f"Error: No asset named {slug!r} on {registry_url}. Search for it with `quran-pm browse {slug}`.",
                 err=True,
             )
         else:
@@ -1064,7 +1069,7 @@ def request_access_command(
         sys.exit(exc.exit_code)
 
     if result.status == "approved":
-        click.echo(f"Access to {slug} is approved. Run `quran add {slug}` to install it.")
+        click.echo(f"Access to {slug} is approved. Run `quran-pm add {slug}` to install it.")
         return
     if result.created:
         click.echo(f"Requested access to {slug}; the publisher will review it.")
@@ -1072,7 +1077,7 @@ def request_access_command(
         click.echo(f"You already asked for access to {slug}; it is still {result.status}.")
     if result.access_request_url:
         click.echo(f"Follow it at {result.access_request_url}")
-    click.echo("Check the status with `quran browse`; once it shows `granted`, run `quran install`.")
+    click.echo("Check the status with `quran-pm browse`; once it shows `granted`, run `quran-pm install`.")
 
 
 @cli.command("logout", short_help="Remove the saved API key.")
@@ -1084,7 +1089,7 @@ def request_access_command(
     help="Registry whose saved key to remove.",
 )
 def logout_command(registry_url: str) -> None:
-    """Remove the API key `quran login` saved for the registry."""
+    """Remove the API key `quran-pm login` saved for the registry."""
     try:
         removed = credentials.delete_api_key(registry_url)
     except QuranPmError as exc:
@@ -1097,7 +1102,7 @@ def logout_command(registry_url: str) -> None:
 # symlink, or the last itqan-cli release), the CLI works as usual after a one-line notice.
 OLD_COMMAND_NAMES = ("itqan", "itqan-cli")
 RENAME_NOTICE = (
-    "Note: itqan-cli is now quran-pm, and the `itqan` command is now `quran`. "
+    "Note: itqan-cli is now quran-pm, and the `itqan` command is now `quran-pm`. "
     "`itqan` still works for now. See https://github.com/Itqan-community/quran-pm#renamed-from-itqan-cli"
 )
 

@@ -70,4 +70,4 @@ class DownloadError(QuranPmError):
 
 
 class FlutterPubspecError(QuranPmError):
-    """pubspec.yaml is missing or can't be updated for `quran install --flutter`."""
+    """pubspec.yaml is missing or can't be updated for `quran-pm install --flutter`."""

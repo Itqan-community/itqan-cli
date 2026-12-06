@@ -1,4 +1,4 @@
-"""Progress line drawn while `quran install` downloads an asset.
+"""Progress line drawn while `quran-pm install` downloads an asset.
 
 Only drawn in a terminal: piped, redirected or CI output stays plain lines, with no `\\r` frames.
 """

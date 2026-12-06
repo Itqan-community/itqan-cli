@@ -350,7 +350,7 @@ def test_flutter_render_where_old_block_and_new_prefix_should_rewrite_with_new_m
     # Assert
     assert "# itqan:" not in updated
     assert (
-        "    # quran-pm:start (managed by `quran install`, do not edit)\n    - assets/a/\n    # quran-pm:end\n"
+        "    # quran-pm:start (managed by `quran-pm install`, do not edit)\n    - assets/a/\n    # quran-pm:end\n"
         in updated
     )
 
@@ -360,7 +360,9 @@ def test_flutter_render_where_old_prefix_should_keep_old_markers():
     updated = flutter.render(PUBSPEC, ["assets/a/"], names.OLD_COMMENT_PREFIX)
 
     # Assert
-    assert "    # itqan:start (managed by `quran install`, do not edit)\n    - assets/a/\n    # itqan:end\n" in updated
+    assert (
+        "    # itqan:start (managed by `quran-pm install`, do not edit)\n    - assets/a/\n    # itqan:end\n" in updated
+    )
 
 
 # Generated workflow
@@ -412,4 +414,4 @@ def test_autoupdate_where_project_has_old_manifest_should_not_pass_it_explicitly
     # Assert
     assert result.exit_code == 0, result.output
     text = (tmp_path / ".github" / "workflows" / "update-quran-assets.yml").read_text()
-    assert 'run: "quran install --force"\n' in text
+    assert 'run: "quran-pm install --force"\n' in text

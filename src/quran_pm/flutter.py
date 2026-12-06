@@ -6,7 +6,7 @@ folder holding installed files gets its own entry. The entries live in a marked 
     flutter:
       assets:
         - images/                 # the developer's own entries are never touched
-        # quran-pm:start (managed by `quran install`, do not edit)
+        # quran-pm:start (managed by `quran-pm install`, do not edit)
         - assets/tafsir-jalalayn/
         # quran-pm:end
 
@@ -27,7 +27,7 @@ from quran_pm import names
 from quran_pm.exceptions import FlutterPubspecError
 
 PUBSPEC = "pubspec.yaml"
-BLOCK_START = "# quran-pm:start (managed by `quran install`, do not edit)"
+BLOCK_START = "# quran-pm:start (managed by `quran-pm install`, do not edit)"
 BLOCK_END = "# quran-pm:end"
 # Blocks written by itqan-cli (`# itqan:start`) are found too, and rewritten with the new markers.
 _START_RE = re.compile(r"^(\s*)# (?:quran-pm|itqan):start\b")

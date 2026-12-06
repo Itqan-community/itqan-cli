@@ -218,7 +218,7 @@ def test_is_flutter_project_should_need_a_top_level_flutter_section(tmp_path: Pa
     assert is_flutter_project(pubspec)
 
 
-# --- `quran install --flutter` end to end ---------------------------------------------------
+# --- `quran-pm install --flutter` end to end ---------------------------------------------------
 
 REGISTRY = "https://registry.test"
 MANIFEST = """schema_version: 1

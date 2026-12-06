@@ -1,6 +1,6 @@
-"""`quran autoupdate`: write a GitHub Actions workflow that opens a pull request for asset updates.
+"""`quran-pm autoupdate`: write a GitHub Actions workflow that opens a pull request for asset updates.
 
-The workflow runs `quran install --force` on a schedule, from the same folder and with the same
+The workflow runs `quran-pm install --force` on a schedule, from the same folder and with the same
 manifest and lockfile options the user would use locally, and hands any lockfile change to
 peter-evans/create-pull-request, which opens the pull request or updates the open one.
 """
@@ -15,7 +15,7 @@ from quran_pm.exceptions import QuranPmError
 
 DEFAULT_SCHEDULE = "0 6 * * 1"  # every Monday at 06:00 UTC
 WORKFLOW_FILE = "update-quran-assets.yml"
-# Written by itqan-cli; `quran autoupdate --force` replaces it with WORKFLOW_FILE.
+# Written by itqan-cli; `quran-pm autoupdate --force` replaces it with WORKFLOW_FILE.
 OLD_WORKFLOW_FILE = "update-itqan-assets.yml"
 PR_BRANCH = "quran-pm/update-assets"
 
@@ -57,14 +57,14 @@ def _quote(value: str) -> str:
 def render_workflow(*, install_args: list[str], working_directory: str, schedule: str) -> str:
     """The workflow file's text.
 
-    ``install_args`` follow `quran install`, ``working_directory`` is the folder (relative to the
+    ``install_args`` follow `quran-pm install`, ``working_directory`` is the folder (relative to the
     repository root) the command runs in, "." for the root.
     """
-    command = shlex.join(["quran", "install", *install_args])
+    command = shlex.join(["quran-pm", "install", *install_args])
     workdir = "" if working_directory == "." else f"        working-directory: {_quote(working_directory)}\n"
     body = f"`{command}` found newer versions allowed by the manifest."
     return f"""\
-# Written by `quran autoupdate`. Runs `quran install --force` on a schedule and opens a pull
+# Written by `quran-pm autoupdate`. Runs `quran-pm install --force` on a schedule and opens a pull
 # request (or updates the open one) when that picks newer versions allowed by the manifest.
 name: Update Quran assets
 

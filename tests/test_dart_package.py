@@ -23,7 +23,7 @@ def test_build_should_set_the_package_and_cli_versions(tmp_path: Path, version: 
     assert f"const cliVersion = '{version}';" in (out / "lib/src/version.dart").read_text()
     assert (out / "CHANGELOG.md").read_text().startswith(f"## {semver}\n")
     assert (out / "LICENSE").is_file()
-    assert (out / "bin/quran.dart").is_file()
+    assert (out / "bin/quran_pm.dart").is_file()
     assert not (out / ".dart_tool").exists()
     assert not (out / "pubspec.lock").exists()
 

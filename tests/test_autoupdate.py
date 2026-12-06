@@ -1,4 +1,4 @@
-"""`quran autoupdate`: write the scheduled GitHub Actions workflow that opens asset-update PRs."""
+"""`quran-pm autoupdate`: write the scheduled GitHub Actions workflow that opens asset-update PRs."""
 
 from pathlib import Path
 
@@ -53,7 +53,7 @@ def test_writes_the_workflow_at_the_repository_root(repo):
         "peter-evans/create-pull-request",
     ]
     install = _install_step(repo)
-    assert install["run"] == "quran install --force"
+    assert install["run"] == "quran-pm install --force"
     assert "working-directory" not in install
     assert install["env"] == {"QURAN_PM_API_KEY": "${{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}"}
     assert steps[-1]["with"]["branch"] == "quran-pm/update-assets"
@@ -93,7 +93,7 @@ def test_runs_from_the_current_subfolder(repo, monkeypatch):
     assert result.exit_code == 0, result.output
     install = _install_step(repo)
     assert install["working-directory"] == "apps/my app"
-    assert install["run"] == "quran install --force"
+    assert install["run"] == "quran-pm install --force"
 
 
 def test_passes_non_default_manifest_and_lockfile(repo):
@@ -103,7 +103,7 @@ def test_passes_non_default_manifest_and_lockfile(repo):
     result = _run("-m", "config/assets.yaml", "-l", str(repo / "config" / "assets lock"))
 
     assert result.exit_code == 0, result.output
-    assert _install_step(repo)["run"] == "quran install --force -m config/assets.yaml -l 'config/assets lock'"
+    assert _install_step(repo)["run"] == "quran-pm install --force -m config/assets.yaml -l 'config/assets lock'"
 
 
 def test_rejects_a_manifest_outside_the_repository(repo, tmp_path_factory):
@@ -120,15 +120,15 @@ def test_adds_flutter_in_a_flutter_project(repo):
     (repo / "pubspec.yaml").write_text("name: app\nflutter:\n  uses-material-design: true\n")
 
     assert _run().exit_code == 0
-    assert _install_step(repo)["run"] == "quran install --force --flutter"
+    assert _install_step(repo)["run"] == "quran-pm install --force --flutter"
 
     assert _run("--force", "--no-flutter").exit_code == 0
-    assert _install_step(repo)["run"] == "quran install --force"
+    assert _install_step(repo)["run"] == "quran-pm install --force"
 
 
 def test_flutter_flag_without_a_pubspec(repo):
     assert _run("--flutter").exit_code == 0
-    assert _install_step(repo)["run"] == "quran install --force --flutter"
+    assert _install_step(repo)["run"] == "quran-pm install --force --flutter"
 
 
 def test_custom_schedule(repo):
