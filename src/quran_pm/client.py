@@ -172,7 +172,7 @@ def _raise_if_invalid_key(response: requests.Response) -> None:
 
 
 class RegistryClient:
-    """HTTP Client for Itqan Package Registry API."""
+    """HTTP client for the Fanar package registry API."""
 
     def __init__(
         self,
