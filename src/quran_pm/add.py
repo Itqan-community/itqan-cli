@@ -1,4 +1,4 @@
-"""`quran add`: add assets to the manifest by name, like `uv add` or `npm install <pkg>`.
+"""`quran-pm add`: add assets to the manifest by name, like `uv add` or `npm install <pkg>`.
 
 The pieces are plain functions; `main.add_command` does the I/O.
 """

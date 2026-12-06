@@ -38,7 +38,7 @@ def test_run_where_started_as_itqan_should_print_notice_then_run(monkeypatch, ca
     assert exc.value.code == 0
     out = capsys.readouterr()
     assert out.err.strip() == main.RENAME_NOTICE
-    assert out.out.startswith("quran, version ")
+    assert out.out.startswith("quran-pm, version ")
 
 
 @pytest.mark.parametrize("argv0", ["/opt/homebrew/bin/quran", "quran-pm", "/site-packages/quran_pm/__main__.py"])

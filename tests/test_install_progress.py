@@ -1,4 +1,4 @@
-"""`quran install` draws download progress only in a terminal."""
+"""`quran-pm install` draws download progress only in a terminal."""
 
 from pathlib import Path
 

@@ -5,7 +5,7 @@
   ``<config dir>/install-id``, so the registry can count installs of the CLI
   without knowing who runs it. Left out when it can't be stored.
 - ``X-Quran-Pm-Command: <command>``: the command that made the request, as
-  ``quran --help`` lists it (``sync`` is sent as ``install``). The registry
+  ``quran-pm --help`` lists it (``sync`` is sent as ``install``). The registry
   doesn't count asset installs for ``outdated``, the one command that only
   checks versions.
 
@@ -83,7 +83,7 @@ def install_id() -> str | None:
 
 
 def current_command() -> str | None:
-    """The `quran` subcommand running now, or None outside one."""
+    """The `quran-pm` subcommand running now, or None outside one."""
     ctx = click.get_current_context(silent=True)
     if ctx is None or ctx.parent is None:
         return None

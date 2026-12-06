@@ -32,9 +32,9 @@ dependencies = [
 ]
 
 [project.scripts]
-quran = "quran_pm.main:cli"
-# Same CLI under the package name, so `pipx install quran-pm` then `quran-pm ...` works too.
 quran-pm = "quran_pm.main:cli"
+# A shorter alias for the same CLI.
+quran = "quran_pm.main:cli"
 
 [project.urls]
 Homepage = "https://github.com/Itqan-community/quran-pm"

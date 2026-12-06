@@ -3,7 +3,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def isolated_config_dir(tmp_path_factory, monkeypatch):
-    """Keep `quran login` credentials and QURAN_PM_* settings from the developer's
+    """Keep `quran-pm login` credentials and QURAN_PM_* settings from the developer's
     machine out of every test."""
     monkeypatch.setenv("QURAN_PM_CONFIG_DIR", str(tmp_path_factory.mktemp("quran-pm-config")))
     # Every setting under its new and its old (itqan-cli) name.

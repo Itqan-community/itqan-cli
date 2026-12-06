@@ -1,4 +1,4 @@
-"""`quran add`: add assets to the manifest by name, then install them."""
+"""`quran-pm add`: add assets to the manifest by name, then install them."""
 
 from pathlib import Path
 
@@ -183,7 +183,7 @@ def test_add_command_where_asset_unknown_should_fail_and_suggest_browse(tmp_path
     # Assert
     assert result.exit_code == 1
     assert "No installable asset named 'jalalayn'" in result.output
-    assert "quran browse jalalayn" in result.output
+    assert "quran-pm browse jalalayn" in result.output
     assert not (tmp_path / "quran-assets.yaml").exists()
 
 

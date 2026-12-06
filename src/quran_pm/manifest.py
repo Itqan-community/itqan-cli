@@ -146,7 +146,7 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
 
     assets_raw = data["assets"]
     if assets_raw is None:
-        # `assets:` with only comments under it (e.g. a fresh `quran init` file)
+        # `assets:` with only comments under it (e.g. a fresh `quran-pm init` file)
         assets_raw = {}
     if not isinstance(assets_raw, dict):
         raise YamlProfileViolationError(f"'assets' must be a mapping, got {type(assets_raw).__name__}.")

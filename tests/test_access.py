@@ -104,7 +104,7 @@ def test_choice_description_where_access_needed_should_link_request_page_and_log
 
     # Assert
     assert "request at https://cms.example/gallery/asset/tafsir-x" in description
-    assert "quran login" in description
+    assert "quran-pm login" in description
 
 
 @responses.activate
@@ -120,7 +120,7 @@ def test_browse_command_where_not_interactive_should_list_request_pages(tmp_path
     assert "Request access on each asset's page:" in result.output
     assert "tafsir-pending  https://cms.example/gallery/asset/tafsir-pending  (access pending)" in result.output
     assert "gallery/asset/tafsir-granted" not in result.output
-    assert "Run `quran login`" in result.output
+    assert "Run `quran-pm login`" in result.output
 
 
 @responses.activate
@@ -160,7 +160,7 @@ def test_install_command_where_access_denied_should_name_asset_and_request_page(
     assert result.exit_code == 1
     assert "Request access on each asset's page:" in result.output
     assert "tafsir-x  https://cms.example/gallery/asset/tafsir-x  (access pending)" in result.output
-    assert "quran login" not in result.output  # a key is already in use
+    assert "quran-pm login" not in result.output  # a key is already in use
 
 
 @responses.activate
@@ -241,7 +241,7 @@ def test_request_access_command_where_auto_approved_should_point_to_add():
     # Assert
     assert result.exit_code == 0, result.output
     assert "approved" in result.output
-    assert "quran add tafsir-x" in result.output
+    assert "quran-pm add tafsir-x" in result.output
 
 
 def test_request_access_command_where_no_key_should_ask_to_log_in():
@@ -250,7 +250,7 @@ def test_request_access_command_where_no_key_should_ask_to_log_in():
 
     # Assert
     assert result.exit_code == 1
-    assert "quran login" in result.output
+    assert "quran-pm login" in result.output
 
 
 @responses.activate
@@ -284,7 +284,7 @@ def test_request_access_command_where_asset_open_should_say_no_request_needed():
     # Assert
     assert result.exit_code == 0, result.output
     assert "open access" in result.output
-    assert "quran add mushaf-madinah" in result.output
+    assert "quran-pm add mushaf-madinah" in result.output
 
 
 @responses.activate
@@ -307,7 +307,7 @@ def test_request_access_command_where_registry_refuses_should_explain(status, ex
 
 @pytest.mark.parametrize(
     ("access", "has_key", "hint"),
-    [("none", True, "`quran request-access tafsir-x`"), ("rejected", False, "(after `quran login`)")],
+    [("none", True, "`quran-pm request-access tafsir-x`"), ("rejected", False, "(after `quran-pm login`)")],
 )
 def test_access_footer_where_request_possible_should_hint_the_command(access, has_key, hint):
     # Arrange
@@ -347,7 +347,7 @@ def test_install_command_where_access_not_requested_should_hint_request_access(t
 
     # Assert
     assert result.exit_code == 1
-    assert "quran request-access tafsir-x" in result.output
+    assert "quran-pm request-access tafsir-x" in result.output
 
 
 @responses.activate
@@ -362,4 +362,4 @@ def test_request_access_command_where_key_rejected_should_show_the_standard_mess
     # Assert
     assert result.exit_code == 1
     assert "rejected your API key" in result.output
-    assert "quran logout" in result.output
+    assert "quran-pm logout" in result.output

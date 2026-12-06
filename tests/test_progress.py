@@ -1,4 +1,4 @@
-"""The progress line `quran install` draws while downloading."""
+"""The progress line `quran-pm install` draws while downloading."""
 
 import pytest
 

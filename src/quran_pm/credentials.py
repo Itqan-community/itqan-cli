@@ -1,4 +1,4 @@
-"""API keys saved by `quran login`, one per registry URL.
+"""API keys saved by `quran-pm login`, one per registry URL.
 
 Keys live in ``<config dir>/credentials`` (JSON), readable only by the owner.
 The config dir is ``$QURAN_PM_CONFIG_DIR`` (or the old ``$ITQAN_CONFIG_DIR``), else
@@ -72,7 +72,7 @@ def _read() -> dict:
     except (OSError, ValueError) as exc:
         raise CredentialsError(f"Could not read {path}: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("registries", {}), dict):
-        raise CredentialsError(f"{path} is not a valid credentials file; delete it and run `quran login` again.")
+        raise CredentialsError(f"{path} is not a valid credentials file; delete it and run `quran-pm login` again.")
     return data
 
 
