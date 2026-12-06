@@ -42,7 +42,7 @@ DEFAULT_ASSETS_DIR = "assets"
 def cli() -> None:
     """quran-pm: the Quran package manager.
 
-    Install and pin Itqan Quranic assets in your project.
+    Install and pin Quranic assets from Fanar, Itqan's Quranic data registry, in your project.
     """
 
 
@@ -263,7 +263,7 @@ def _notify_updates(resolved_payloads: list[ResolvedAssetPayload], manifest: Ass
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key",
@@ -399,7 +399,7 @@ cli.add_command(sync_command, name="sync")
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key",
@@ -485,7 +485,7 @@ def outdated_command(
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key",
@@ -586,7 +586,7 @@ def init_command(manifest_path: str, assets_dir: str, registry_url: str, api_key
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key",
@@ -734,7 +734,7 @@ def _add_to_manifest(
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key",
@@ -1014,7 +1014,7 @@ def login_command(registry_url: str, api_key: str | None) -> None:
     envvar=names.env_names("REGISTRY_URL"),
     default=DEFAULT_REGISTRY_URL,
     show_default=True,
-    help="URL of the Itqan Package Registry API.",
+    help="URL of the Fanar package registry API.",
 )
 @click.option(
     "--api-key", envvar=names.env_names("API_KEY"), default=None, help="API key; the one from `quran login` by default."
