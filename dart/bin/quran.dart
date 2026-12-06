@@ -1,5 +1,5 @@
 import 'dart:io';
 
-import 'package:itqan_cli/itqan_cli.dart';
+import 'package:quran_pm/quran_pm.dart';
 
 Future<void> main(List<String> args) async => exit(await run(args));

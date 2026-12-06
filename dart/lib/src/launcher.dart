@@ -9,7 +9,7 @@ import 'package:crypto/crypto.dart';
 import 'version.dart';
 
 /// Where each release's binaries and `SHA256SUMS` are, by version.
-String releaseUrl(String version) => 'https://github.com/Itqan-community/itqan-cli/releases/download/v$version';
+String releaseUrl(String version) => 'https://github.com/Itqan-community/quran-pm/releases/download/v$version';
 
 /// A failure to show the user instead of a stack trace.
 class LauncherException implements Exception {
@@ -31,9 +31,9 @@ String? platformSuffix([Abi? abi]) => switch (abi ?? Abi.current()) {
       _ => null,
     };
 
-/// The release asset name, such as `itqan-0.2.0-macos-arm64`.
+/// The release asset name, such as `quran-0.2.0-macos-arm64`.
 String binaryName(String version, String suffix) =>
-    'itqan-$version-$suffix${suffix.startsWith('windows') ? '.exe' : ''}';
+    'quran-$version-$suffix${suffix.startsWith('windows') ? '.exe' : ''}';
 
 /// The folder downloaded binaries are kept in, one subfolder per version.
 Directory cacheDir(Map<String, String> env, {String? os}) {
@@ -45,9 +45,9 @@ Directory cacheDir(Map<String, String> env, {String? os}) {
   if (override != null && override.isNotEmpty) return Directory(join(override, ['bin']));
   final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
   return Directory(switch (os) {
-    'windows' => join(env['LOCALAPPDATA'] ?? join(home, ['AppData', 'Local']), ['itqan', 'bin']),
-    'macos' => join(home, ['Library', 'Caches', 'itqan', 'bin']),
-    _ => join(env['XDG_CACHE_HOME'] ?? join(home, ['.cache']), ['itqan', 'bin']),
+    'windows' => join(env['LOCALAPPDATA'] ?? join(home, ['AppData', 'Local']), ['quran-pm', 'bin']),
+    'macos' => join(home, ['Library', 'Caches', 'quran-pm', 'bin']),
+    _ => join(env['XDG_CACHE_HOME'] ?? join(home, ['.cache']), ['quran-pm', 'bin']),
   });
 }
 
@@ -62,14 +62,14 @@ Future<File> ensureBinary({
 }) async {
   final name = binaryName(version, suffix);
   final target = File('${cache.path}${Platform.pathSeparator}$version${Platform.pathSeparator}'
-      '${suffix.startsWith('windows') ? 'itqan.exe' : 'itqan'}');
+      '${suffix.startsWith('windows') ? 'quran.exe' : 'quran'}');
   if (await target.exists()) return target;
 
   final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
-  log?.call('Downloading itqan $version ($suffix)...');
-  final sums = utf8.decode(await _fetch('$base/SHA256SUMS', 'SHA256SUMS for itqan $version'));
+  log?.call('Downloading quran-pm $version ($suffix)...');
+  final sums = utf8.decode(await _fetch('$base/SHA256SUMS', 'SHA256SUMS for quran-pm $version'));
   final expected = _checksumFor(sums, name);
-  if (expected == null) throw LauncherException('itqan $version has no $name binary.');
+  if (expected == null) throw LauncherException('quran-pm $version has no $name binary.');
 
   final bytes = await _fetch('$base/$name', name);
   final actual = sha256.convert(bytes).toString();
@@ -110,13 +110,13 @@ Future<List<int>> _fetch(String url, String what) async {
     if (!await file.exists()) throw LauncherException('Could not find $what at $url.');
     return file.readAsBytes();
   }
-  final client = HttpClient()..userAgent = 'itqan-cli-dart/$cliVersion';
+  final client = HttpClient()..userAgent = 'quran-pm-dart/$cliVersion';
   try {
     final response = await (await client.getUrl(uri)).close();
     if (response.statusCode != HttpStatus.ok) {
       await response.drain<void>();
       throw LauncherException('Could not download $what from $url: HTTP ${response.statusCode}.'
-          '${response.statusCode == HttpStatus.notFound ? ' Is itqan $cliVersion released?' : ''}');
+          '${response.statusCode == HttpStatus.notFound ? ' Is quran-pm $cliVersion released?' : ''}');
     }
     final bytes = BytesBuilder(copy: false);
     await response.forEach(bytes.add);
@@ -130,7 +130,7 @@ Future<List<int>> _fetch(String url, String what) async {
   }
 }
 
-/// Runs the itqan binary for this machine with [args], downloading it on first use, and returns
+/// Runs the quran binary for this machine with [args], downloading it on first use, and returns
 /// its exit code.
 Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   final env = environment ?? Platform.environment;
@@ -138,8 +138,8 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   try {
     final suffix = platformSuffix();
     if (suffix == null) {
-      throw LauncherException('There is no itqan binary for ${Abi.current()}. '
-          'Install it with Python instead: pipx install itqan-cli');
+      throw LauncherException('There is no quran binary for ${Abi.current()}. '
+          'Install it with Python instead: pipx install quran-pm');
     }
     final override = env['ITQAN_CLI_DOWNLOAD_URL'];
     binary = await ensureBinary(
@@ -150,7 +150,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
       log: stderr.writeln,
     );
   } on LauncherException catch (e) {
-    stderr.writeln('itqan: ${e.message}');
+    stderr.writeln('quran: ${e.message}');
     await stderr.flush();
     return 1;
   }
@@ -159,7 +159,7 @@ Future<int> run(List<String> args, {Map<String, String>? environment}) async {
   try {
     process = await Process.start(binary.path, args, mode: ProcessStartMode.inheritStdio);
   } on ProcessException catch (e) {
-    stderr.writeln('itqan: could not run ${binary.path}: ${e.message}');
+    stderr.writeln('quran: could not run ${binary.path}: ${e.message}');
     await stderr.flush();
     return 1;
   }

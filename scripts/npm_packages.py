@@ -3,9 +3,9 @@
     python scripts/npm_packages.py 0.2.0 bin/ npm-dist/
 
 Writes one package per platform, holding that platform's binary (`@itqan-community/cli-<os>-<cpu>`,
-limited by `os`/`cpu` so npm installs only the matching one), and the main `itqan-cli` package with
-the `itqan` shim from npm/ and the platform packages as optional dependencies. Prints the package
-folders in publishing order: platform packages first, `itqan-cli` last. release.yml runs this.
+limited by `os`/`cpu` so npm installs only the matching one), and the main `quran-pm` package with
+the `quran` shim from npm/ and the platform packages as optional dependencies. Prints the package
+folders in publishing order: platform packages first, `quran-pm` last. release.yml runs this.
 """
 
 import json
@@ -17,7 +17,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SHIM_DIR = ROOT / "npm"
 SCOPE = "@itqan-community"
-REPOSITORY = {"type": "git", "url": "git+https://github.com/Itqan-community/itqan-cli.git"}
+REPOSITORY = {"type": "git", "url": "git+https://github.com/Itqan-community/quran-pm.git"}
 
 # npm (os, cpu) -> the binary's os-arch suffix (binaries.yml) and a readable name.
 PLATFORMS = {
@@ -53,24 +53,24 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
     common = {
         "version": semver,
         "license": "MIT",
-        "homepage": "https://github.com/Itqan-community/itqan-cli",
+        "homepage": "https://github.com/Itqan-community/quran-pm",
         "repository": REPOSITORY,
     }
     folders = []
 
     for (os, cpu), (suffix, label) in PLATFORMS.items():
         ext = ".exe" if os == "win32" else ""
-        source = binaries / f"itqan-{version}-{suffix}{ext}"
+        source = binaries / f"quran-{version}-{suffix}{ext}"
         if not source.is_file():
             raise FileNotFoundError(f"{source} is missing")
         folder = out / f"cli-{os}-{cpu}"
         (folder / "bin").mkdir(parents=True)
-        binary = folder / "bin" / f"itqan{ext}"
+        binary = folder / "bin" / f"quran{ext}"
         shutil.copyfile(source, binary)
         binary.chmod(0o755)
         package = {
             "name": platform_package_name(os, cpu),
-            "description": f"The itqan-cli binary for {label}.",
+            "description": f"The quran-pm binary for {label}.",
             **common,
             "os": [os],
             "cpu": [cpu],
@@ -83,23 +83,23 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
         _write_json(folder / "package.json", package)
         shutil.copyfile(ROOT / "LICENSE", folder / "LICENSE")
         (folder / "README.md").write_text(
-            f"# {package['name']}\n\nThe standalone `itqan` binary for {label}. Install "
-            "[`itqan-cli`](https://www.npmjs.com/package/itqan-cli) instead, which picks the right one.\n"
+            f"# {package['name']}\n\nThe standalone `quran` binary for {label}. Install "
+            "[`quran-pm`](https://www.npmjs.com/package/quran-pm) instead, which picks the right one.\n"
         )
         folders.append(folder)
 
-    main = out / "itqan-cli"
+    main = out / "quran-pm"
     shutil.copytree(SHIM_DIR, main)
     shutil.copyfile(ROOT / "LICENSE", main / "LICENSE")
-    (main / "bin" / "itqan.js").chmod(0o755)
+    (main / "bin" / "quran.js").chmod(0o755)
     _write_json(
         main / "package.json",
         {
-            "name": "itqan-cli",
-            "description": "Itqan Quranic Asset Manager: install and pin Itqan Quranic assets in your project.",
+            "name": "quran-pm",
+            "description": "quran-pm, the Quran package manager: install and pin Quranic assets from Itqan's Fanar registry in your project.",
             **common,
-            "keywords": ["itqan", "quran", "quranic", "tafsir", "mushaf", "assets", "cli"],
-            "bin": {"itqan": "bin/itqan.js", "itqan-cli": "bin/itqan.js"},
+            "keywords": ["quran-pm", "itqan", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "cli"],
+            "bin": {"quran": "bin/quran.js", "quran-pm": "bin/quran.js"},
             "files": ["bin"],
             "engines": {"node": ">=18"},
             "optionalDependencies": {platform_package_name(os, cpu): semver for os, cpu in PLATFORMS},

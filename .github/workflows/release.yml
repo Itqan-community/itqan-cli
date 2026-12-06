@@ -34,7 +34,7 @@ jobs:
         run: uv build
 
       - name: Smoke-test the wheel
-        run: uv tool run --from ./dist/*.whl itqan --version
+        run: uv tool run --from ./dist/*.whl quran --version
 
       - uses: actions/upload-artifact@v7
         with:
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/project/itqan-cli/
+      url: https://pypi.org/project/quran-pm/
     permissions:
       id-token: write  # trusted publishing: PyPI accepts this workflow's identity, no token stored
     steps:
@@ -96,7 +96,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease
 
   homebrew:
-    # Point `brew install itqan-community/tap/itqan` at the new binaries. Pre-releases stay out
+    # Point `brew install itqan-community/tap/quran-pm` at the new binaries. Pre-releases stay out
     # of the tap. Pushes with a deploy key that has write access to the tap; see RELEASING.md.
     needs: github-release
     if: ${{ !contains(github.ref_name, 'a') && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
@@ -114,24 +114,24 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP"
-          python3 scripts/homebrew_formula.py "$version" "$RUNNER_TEMP/SHA256SUMS" > tap/Formula/itqan.rb
+          python3 scripts/homebrew_formula.py "$version" "$RUNNER_TEMP/SHA256SUMS" > tap/Formula/quran-pm.rb
           cd tap
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/itqan.rb
+          git add Formula/quran-pm.rb
           git diff --cached --quiet && exit 0
-          git commit -m "itqan $version"
+          git commit -m "quran-pm $version"
           git push
 
   publish-npm:
-    # Platform packages first, so `itqan-cli`'s optional dependencies exist when it appears.
-    # Pre-releases go under the `next` dist-tag, so `npx itqan-cli` keeps the latest final release.
+    # Platform packages first, so `quran-pm`'s optional dependencies exist when it appears.
+    # Pre-releases go under the `next` dist-tag, so `npx quran-pm` keeps the latest final release.
     # Packages already at this version are skipped, so a failed run can be re-run.
     needs: github-release
     runs-on: ubuntu-24.04
     environment:
       name: npm
-      url: https://www.npmjs.com/package/itqan-cli
+      url: https://www.npmjs.com/package/quran-pm
     permissions:
       id-token: write  # trusted publishing: npm accepts this workflow's identity, no token stored
     steps:
@@ -148,7 +148,7 @@ jobs:
           tag=latest
           if [[ "$GITHUB_REF_NAME" =~ (a|b|rc)[0-9]+$ ]]; then tag=next; fi
           # The leading ./ matters: npm reads `npm-dist/x.tgz` as the GitHub repo npm-dist/x.tgz.
-          for tarball in ./npm-dist/itqan-community-cli-*.tgz ./npm-dist/itqan-cli-*.tgz; do
+          for tarball in ./npm-dist/itqan-community-cli-*.tgz ./npm-dist/quran-pm-*.tgz; do
             spec="$(tar -xzOf "$tarball" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')"
             if npm view "$spec" version >/dev/null 2>&1; then
               echo "$spec is already published"
@@ -166,7 +166,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pub.dev
-      url: https://pub.dev/packages/itqan_cli
+      url: https://pub.dev/packages/quran_pm
     permissions:
       id-token: write  # automated publishing: pub.dev accepts this workflow's identity, no token stored
     steps:
@@ -179,8 +179,8 @@ jobs:
         working-directory: dart-package
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if curl -fsS -o /dev/null "https://pub.dev/api/packages/itqan_cli/versions/$version"; then
-            echo "itqan_cli $version is already published"
+          if curl -fsS -o /dev/null "https://pub.dev/api/packages/quran_pm/versions/$version"; then
+            echo "quran_pm $version is already published"
             exit 0
           fi
           dart pub publish --force

@@ -36,8 +36,8 @@ def build(version: str, out: Path) -> Path:
     _replace_once(out / "lib/src/version.dart", rf"'{re.escape(PLACEHOLDER)}'", f"'{version}'")
     shutil.copy(ROOT / "LICENSE", out / "LICENSE")
     (out / "CHANGELOG.md").write_text(
-        f"## {semver}\n\nRuns itqan {version}. See the "
-        f"[release notes](https://github.com/Itqan-community/itqan-cli/releases/tag/v{version}).\n",
+        f"## {semver}\n\nRuns quran-pm {version}. See the "
+        f"[release notes](https://github.com/Itqan-community/quran-pm/releases/tag/v{version}).\n",
         encoding="utf-8",
     )
     return out

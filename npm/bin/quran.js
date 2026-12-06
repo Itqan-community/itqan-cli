@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-// The `itqan` command of the itqan-cli npm package. npm installs only the platform package that
+// The `quran` command of the quran-pm npm package. npm installs only the platform package that
 // matches this machine (an optional dependency limited by `os`/`cpu`); this runs its standalone
 // binary. Packages are built by scripts/npm_packages.py.
 
@@ -18,16 +18,16 @@ const PACKAGES = {
 const platform = `${process.platform}-${process.arch}`;
 const pkg = PACKAGES[platform];
 if (!pkg) {
-  console.error(`itqan: no prebuilt binary for ${platform}. Install with Python instead: pipx install itqan-cli`);
+  console.error(`quran: no prebuilt binary for ${platform}. Install with Python instead: pipx install quran-pm`);
   process.exit(1);
 }
 
 let binary;
 try {
-  binary = require.resolve(`${pkg}/bin/itqan${process.platform === "win32" ? ".exe" : ""}`);
+  binary = require.resolve(`${pkg}/bin/quran${process.platform === "win32" ? ".exe" : ""}`);
 } catch {
   console.error(
-    `itqan: ${pkg} is not installed. It's an optional dependency of itqan-cli, so reinstall ` +
+    `quran: ${pkg} is not installed. It's an optional dependency of quran-pm, so reinstall ` +
       "without --omit=optional (or --no-optional).",
   );
   process.exit(1);
@@ -35,7 +35,7 @@ try {
 
 const result = spawnSync(binary, process.argv.slice(2), { stdio: "inherit" });
 if (result.error) {
-  console.error(`itqan: could not run ${binary}: ${result.error.message}`);
+  console.error(`quran: could not run ${binary}: ${result.error.message}`);
   process.exit(1);
 }
 if (result.signal) {

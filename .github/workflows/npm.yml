@@ -1,6 +1,6 @@
 name: npm
 
-# The npm packages (scripts/npm_packages.py): `itqan-cli` and one package per platform holding its
+# The npm packages (scripts/npm_packages.py): `quran-pm` and one package per platform holding its
 # binary. Called after binaries.yml by ci.yml and release.yml; release.yml publishes the
 # `npm-packages` artifact.
 on:
@@ -37,7 +37,7 @@ jobs:
           if-no-files-found: error
 
   smoke:
-    # Install the packed packages into an empty project, as a user would, and run `itqan`.
+    # Install the packed packages into an empty project, as a user would, and run `quran`.
     name: smoke ${{ matrix.platform }}
     needs: pack
     runs-on: ${{ matrix.runner }}
@@ -66,16 +66,16 @@ jobs:
           set -x
           mkdir "$RUNNER_TEMP/project"
           # Relative paths, which npm understands on Windows too.
-          cp npm-dist/itqan-cli-*.tgz npm-dist/itqan-community-cli-${{ matrix.platform }}-*.tgz "$RUNNER_TEMP/project"
+          cp npm-dist/quran-pm-*.tgz npm-dist/itqan-community-cli-${{ matrix.platform }}-*.tgz "$RUNNER_TEMP/project"
           cd "$RUNNER_TEMP/project"
           npm init -y
-          npm pkg set scripts.assets="itqan install"
+          npm pkg set scripts.assets="quran install"
           # Only this platform's package is installed from a local file; the other optional
           # dependencies may not be on npm yet, and npm skips them.
           npm install --save-dev ./*.tgz
-          npx --no-install itqan --version
-          npx --no-install itqan-cli --help
+          npx --no-install quran --version
+          npx --no-install quran-pm --help
           export ITQAN_CONFIG_DIR="$RUNNER_TEMP/itqan-config"
-          npx --no-install itqan init
+          npx --no-install quran init
           npm run assets
           test -f itqan-assets.lock
