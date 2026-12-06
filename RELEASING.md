@@ -77,7 +77,7 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
      ```bash
      v=0.1.1   # the latest release
-     gh release download "v$v" --pattern "quran-$v-*" --dir /tmp/itqan-bin
+     gh release download "v$v" --pattern "quran-pm-$v-*" --dir /tmp/itqan-bin
      python3 scripts/npm_packages.py "$v" /tmp/itqan-bin /tmp/itqan-npm
      npm login
      for p in /tmp/itqan-npm/cli-* /tmp/itqan-npm/quran-pm; do npm publish "$p" --access public; done
@@ -136,9 +136,9 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
    and pub.dev automated publishing for `quran_pm`. New packages can't be trusted before they
    exist: publish the first npm and pub.dev versions by hand as described above.
 4. **Setup action:** rename `setup-itqan` to `setup-quran-pm` and release a version that
-   downloads `quran-<version>-<platform>` binaries for 0.10.0 and later (and `itqan-*` before
-   that), puts both `quran` and `itqan` on the `PATH`, takes `QURAN_PM_*` inputs and variables
-   (still reading `ITQAN_*`), runs `quran install`, and moves the `v1` tag. `quran autoupdate`
+   downloads `quran-pm-<version>-<platform>` binaries for 0.10.0 and later (and `itqan-*` before
+   that), puts `quran-pm`, `quran` and `itqan` on the `PATH`, takes `QURAN_PM_*` inputs and variables
+   (still reading `ITQAN_*`), runs `quran-pm install`, and moves the `v1` tag. `quran-pm autoupdate`
    writes workflows that use `setup-quran-pm@v1`.
 5. **Tag** `v0.10.0` as usual.
 
