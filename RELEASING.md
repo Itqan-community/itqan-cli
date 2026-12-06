@@ -118,6 +118,35 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
+- **Website** (https://quran-pm.itqan.dev): the `Website` workflow builds [site/](site/README.md)
+  and deploys it to GitHub Pages from `main`. Releases don't touch it; it redeploys whenever
+  `README.md`, `CHANGELOG.md` or `site/` change on `main`. To set it up:
+  1. Turn on Pages with GitHub Actions as the source (*Settings → Pages → Build and deployment →
+     Source: GitHub Actions*), or:
+
+     ```bash
+     gh api -X POST repos/Itqan-community/quran-pm/pages -f build_type=workflow
+     ```
+
+  2. In Cloudflare, in the `itqan.dev` zone, add a DNS record: type `CNAME`, name `quran-pm`,
+     target `itqan-community.github.io`, proxy status **DNS only** (grey cloud). GitHub can only
+     issue the HTTPS certificate when it sees its own servers behind the name.
+  3. Verify the domain for the organization, so no other GitHub account can serve a site on it:
+     *Organization settings → Pages → Add a domain*, enter `itqan.dev` (covers every subdomain),
+     and add the `TXT` record it shows in Cloudflare. Then click *Verify*.
+  4. Set the custom domain on the repository. With a workflow deployment GitHub ignores the
+     `CNAME` file in the build, so this setting is what counts:
+
+     ```bash
+     gh api -X PUT repos/Itqan-community/quran-pm/pages -f cname=quran-pm.itqan.dev
+     ```
+
+  5. Run the workflow once (*Actions → Website → Run workflow*). When *Settings → Pages* says the
+     DNS check passed and the certificate is ready (minutes to an hour), tick *Enforce HTTPS*, or:
+
+     ```bash
+     gh api -X PUT repos/Itqan-community/quran-pm/pages -F https_enforced=true
+     ```
 
 ## Renaming from itqan-cli (one time)
 
