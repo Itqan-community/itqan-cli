@@ -123,8 +123,11 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
 0.10.0 is the first release as quran-pm. Before tagging it, in this order:
 
-1. **Backend:** deploy the backend change that counts `quran-pm/<version>` user agents as CLI
-   traffic, as it does `itqan-cli/`.
+1. **Backend:** deploy the backend change that accepts the quran-pm names as well as the itqan
+   ones: `quran-pm/<version>` user agents, the `X-Quran-Pm-Install-Id` / `X-Quran-Pm-Command`
+   headers, and `quran-assets.yaml` / `quran-assets.lock` (with `# quran-pm:columns`) in
+   Dependabot. The Cloudflare Logpush job must also log the `x-quran-pm-install-id` request
+   header, or installs from quran-pm go uncounted in the logs.
 2. **GitHub:** rename the repository `Itqan-community/itqan-cli` to `quran-pm` (Settings →
    General). GitHub redirects the old URLs, including old release downloads.
 3. **Trusted publishers:** add the new names under the steps above: PyPI pending publisher for
@@ -134,7 +137,8 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
    exist: publish the first npm and pub.dev versions by hand as described above.
 4. **Setup action:** rename `setup-itqan` to `setup-quran-pm` and release a version that
    downloads `quran-<version>-<platform>` binaries for 0.10.0 and later (and `itqan-*` before
-   that), puts both `quran` and `itqan` on the `PATH`, and moves the `v1` tag. `quran autoupdate`
+   that), puts both `quran` and `itqan` on the `PATH`, takes `QURAN_PM_*` inputs and variables
+   (still reading `ITQAN_*`), runs `quran install`, and moves the `v1` tag. `quran autoupdate`
    writes workflows that use `setup-quran-pm@v1`.
 5. **Tag** `v0.10.0` as usual.
 

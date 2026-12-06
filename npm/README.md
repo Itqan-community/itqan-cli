@@ -1,9 +1,9 @@
 # quran-pm
 
-Install and pin [Itqan](https://github.com/Itqan-community) Quranic assets in your project.
+Install and pin Quranic assets from [Fanar](https://cms.itqan.dev), Itqan's Quranic data registry, in your project.
 
 ```bash
-npx quran-pm init       # create itqan-assets.yaml
+npx quran-pm init       # create quran-assets.yaml
 npx quran-pm install    # download the assets it declares
 ```
 
