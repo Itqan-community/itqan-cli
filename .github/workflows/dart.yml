@@ -33,7 +33,7 @@ jobs:
 
   smoke:
     # Activate the package as a user would and run `quran`, with the binaries this run built
-    # standing in for the GitHub Release (ITQAN_CLI_DOWNLOAD_URL), which doesn't exist yet.
+    # standing in for the GitHub Release (QURAN_PM_DOWNLOAD_URL), which doesn't exist yet.
     name: smoke ${{ matrix.runner }}
     needs: pack
     runs-on: ${{ matrix.runner }}
@@ -67,8 +67,8 @@ jobs:
           url="file://$PWD/"
           if [ "$RUNNER_OS" = Windows ]; then url="file:///$(cygpath -m "$PWD")/"; fi
           cd ..
-          export PUB_CACHE="$RUNNER_TEMP/pub-cache" ITQAN_CACHE_DIR="$RUNNER_TEMP/itqan-cache" ITQAN_CLI_DOWNLOAD_URL="$url"
-          export ITQAN_CONFIG_DIR="$RUNNER_TEMP/itqan-config"
+          export PUB_CACHE="$RUNNER_TEMP/pub-cache" QURAN_PM_CACHE_DIR="$RUNNER_TEMP/quran-pm-cache" QURAN_PM_DOWNLOAD_URL="$url"
+          export QURAN_PM_CONFIG_DIR="$RUNNER_TEMP/quran-pm-config"
           dart pub global activate --source path dart-package
           quran="$PUB_CACHE/bin/quran"
           if [ "$RUNNER_OS" = Windows ]; then quran="$PUB_CACHE/bin/quran.bat"; fi
@@ -84,4 +84,4 @@ jobs:
           mkdir "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
           "$quran" init
           "$quran" install
-          test -f itqan-assets.lock
+          test -f quran-assets.lock

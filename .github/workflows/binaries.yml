@@ -52,10 +52,10 @@ jobs:
           test "$("$BINARY" --version)" = "quran, version $VERSION"
           "$BINARY" --help
           cd "$RUNNER_TEMP" && mkdir smoke && cd smoke
-          export ITQAN_CONFIG_DIR="$RUNNER_TEMP/itqan-config"
+          export QURAN_PM_CONFIG_DIR="$RUNNER_TEMP/quran-pm-config"
           "$BINARY" init
           "$BINARY" install
-          test -f itqan-assets.lock
+          test -f quran-assets.lock
 
       - uses: actions/upload-artifact@v7
         with:
