@@ -175,7 +175,7 @@ jobs:
 </div>
 </section>
 
-<section id="commands" class="section section--flush">
+<section id="commands" class="section section--flush section--last">
 <div class="wrap stack">
 <header class="uui uui-shead uui-shead--start uui-shead--md"><div class="uui-shead__text"><h2 class="uui-shead__title">Every command</h2></div></header>
 <div class="cmd-grid">
@@ -187,30 +187,9 @@ jobs:
 <div><code>quran-pm autoupdate</code><span>Write a workflow that opens a pull request when newer versions come out.</span></div>
 <div><code>quran-pm login</code><span>Save your API key, after checking it.</span></div>
 <div><code>quran-pm request-access</code><span>Ask the publisher for access to an asset that needs approval.</span></div>
-<div><code>quran-pm migrate</code><span>Move a project from the itqan-cli names to the quran-pm names.</span></div>
 <div><code>quran-pm logout</code><span>Remove the saved key.</span></div>
 </div>
 <p class="muted">Add <span class="mono">--help</span> to any command for all its options, or read the <a href="{{root}}docs/commands/">command reference</a>.</p>
-</div>
-</section>
-
-<section class="section section--last">
-<div class="wrap">
-<div class="uui uui-cta cta-forest cta-split">
-<div class="uui-cta__text">
-<h2 class="uui-cta__title">It was <span class="mono">itqan-cli</span>; it is now <span class="mono">quran-pm</span></h2>
-<p class="uui-cta__desc">Since 0.10.0. Every old name keeps working, so you can switch whenever you like.</p>
-<pre>quran-pm migrate --dry-run    # see what would change
-quran-pm migrate              # do it, after asking</pre>
-<div class="uui-cta__actions"><a class="uui uui-btn uui-btn--md uui-btn--secondary" href="{{root}}docs/renamed-from-itqan-cli/"><span>Every old and new name</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a></div>
-</div>
-<div class="renames">
-<div><span>itqan-cli · itqan</span><span>quran-pm · quran</span></div>
-<div><span>itqan-assets.yaml</span><span>quran-assets.yaml</span></div>
-<div><span>ITQAN_API_KEY</span><span>QURAN_PM_API_KEY</span></div>
-<div><span>setup-itqan@v1</span><span>setup-quran-pm@v1</span></div>
-</div>
-</div>
 </div>
 </section>
 </main>
