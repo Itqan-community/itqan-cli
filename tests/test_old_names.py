@@ -414,4 +414,4 @@ def test_autoupdate_where_project_has_old_manifest_should_not_pass_it_explicitly
     # Assert
     assert result.exit_code == 0, result.output
     text = (tmp_path / ".github" / "workflows" / "update-quran-assets.yml").read_text()
-    assert 'run: "quran-pm install --force"\n' in text
+    assert "run: \"quran-pm install --force --changelog-file '${{ runner.temp }}/quran-pm-pr-body.md'\"\n" in text

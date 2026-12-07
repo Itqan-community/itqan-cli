@@ -399,7 +399,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: itqan-community/setup-quran-pm@v1
-      - run: quran-pm install --force
+      - run: quran-pm install --force --changelog-file '${{ runner.temp }}/quran-pm-pr-body.md'
         env:
           # Only needed for assets that need access approval. ITQAN_API_KEY is the secret's old name.
           QURAN_PM_API_KEY: ${{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}
@@ -408,8 +408,14 @@ jobs:
           branch: quran-pm/update-assets
           commit-message: "chore: update Quran assets"
           title: "Update Quran assets"
-          body: "`quran-pm install --force` found newer versions allowed by `quran-assets.yaml`."
+          body-path: ${{ runner.temp }}/quran-pm-pr-body.md
 ```
+
+Like a Dependabot pull request, its description lists each updated asset (from and to version, with
+a link to its page in the Fanar gallery) and the release notes of every version in between, newest
+first, in English and Arabic. `--changelog-file` writes that description outside the repository,
+so it isn't committed. A workflow written by an older `quran-pm autoupdate` keeps working with a
+one-line description; run `quran-pm autoupdate --force` to get the release notes.
 
 The pull request includes `quran-assets.lock`, and the asset files too if you commit them. Add
 `--flutter` to the install if you use [Flutter](#flutter), so `pubspec.yaml` stays in step.
