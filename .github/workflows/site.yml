@@ -39,34 +39,34 @@ jobs:
           cache-suffix: site
       - name: Build
         run: uv run --only-group site python site/build.py --out _site
-      # main goes live; a pull request uploads a version that only its preview URL serves.
-      - name: Choose the Wrangler command
-        id: command
+      # main goes live; a pull request uploads a version that only its preview URL serves. Before
+      # the first deploy from main there is no Worker to add a version to, so a pull request then
+      # skips its preview instead of failing.
+      - name: Deploy
+        # GitHub gives fork pull requests no secrets, so they only build.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.number }}
         run: |
+          set +e -o pipefail  # keep going after a failure, with wrangler's status (not tee's)
           if [ "$EVENT" = pull_request ]; then
-            echo "command=versions upload --message \"PR #$PR $GITHUB_SHA\"" >> "$GITHUB_OUTPUT"
+            npx --yes wrangler@4 versions upload --message "PR #$PR $GITHUB_SHA" 2>&1 | tee wrangler.log
+            status=$?
           else
-            echo "command=deploy" >> "$GITHUB_OUTPUT"
+            npx --yes wrangler@4 deploy 2>&1 | tee wrangler.log
+            status=$?
           fi
-      - name: Deploy
-        id: deploy
-        # GitHub gives fork pull requests no secrets, so they only build.
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: ${{ steps.command.outputs.command }}
-      - name: Summary
-        if: steps.deploy.outcome == 'success'
-        env:
-          OUTPUT: ${{ steps.deploy.outputs.command-output }}
-        run: |
+          if [ "$status" -ne 0 ] && [ "$EVENT" = pull_request ] && grep -q "does not yet exist" wrangler.log; then
+            echo "::notice::No preview: the quran-pm Worker is created by the first deploy from main."
+            echo "No preview yet: the quran-pm Worker is created by the first deploy from main." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo '```'
-            echo "$OUTPUT" | grep -E 'https://|Version ID|Deployed' || echo "$OUTPUT" | tail -20
+            grep -E 'https://|Version ID|Deployed|Uploaded' wrangler.log || tail -20 wrangler.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
