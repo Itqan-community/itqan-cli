@@ -57,7 +57,7 @@ def site(tmp_path_factory):
 
 def test_builds_the_expected_pages(site):
     out, _ = site
-    assert (out / "CNAME").read_text().strip() == "quran-pm.dev"
+    assert not (out / "CNAME").exists()  # GitHub Pages only; Cloudflare Pages takes the domain from its settings
     for page in ["index.html", "en/index.html", "docs/index.html", "docs/changelog/index.html", "404.html"]:
         assert (out / page).is_file(), page
     # Every ## section of the README has its own docs page.

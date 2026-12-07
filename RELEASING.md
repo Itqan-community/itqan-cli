@@ -118,50 +118,37 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
-- **Website** (https://quran-pm.dev): the `Website` workflow builds [site/](site/README.md)
-  and deploys it to GitHub Pages from `main`. Releases don't touch it; it redeploys whenever
-  `README.md`, `CHANGELOG.md` or `site/` change on `main`. To set it up:
-  1. Turn on Pages with GitHub Actions as the source (*Settings → Pages → Build and deployment →
-     Source: GitHub Actions*), or:
+- **Website** (https://quran-pm.dev): the `Website` workflow builds [site/](site/README.md) and
+  deploys it to the Cloudflare Pages project `quran-pm` with Wrangler: production from `main`, and
+  a preview at `<branch>.quran-pm.pages.dev` for each pull request from this repository. Releases
+  don't touch it; it redeploys whenever `README.md`, `CHANGELOG.md` or `site/` change on `main`.
+  To set it up, in the Cloudflare account that holds the `quran-pm.dev` zone:
+  1. Create the project: *Workers & Pages → Create → Pages → Upload assets* (Direct Upload, not
+     *Connect to Git*), name it `quran-pm`, and upload any placeholder folder (the workflow
+     replaces it). Its production branch must be `main`, so check *Settings → Builds* once.
+     Or with Wrangler:
 
      ```bash
-     gh api -X POST repos/Itqan-community/quran-pm/pages -f build_type=workflow
+     npx wrangler pages project create quran-pm --production-branch=main
      ```
 
-  2. In the DNS for `quran-pm.dev` (its Cloudflare zone, or the registrar's DNS), point the domain
-     at GitHub Pages. A root domain can't be a `CNAME`, so it gets GitHub's addresses; in
-     Cloudflare set every record to **DNS only** (grey cloud), because GitHub can only issue the
-     HTTPS certificate when it sees its own servers behind the name:
-
-     | Type | Name | Content |
-     |---|---|---|
-     | `A` | `@` | `185.199.108.153` |
-     | `A` | `@` | `185.199.109.153` |
-     | `A` | `@` | `185.199.110.153` |
-     | `A` | `@` | `185.199.111.153` |
-     | `AAAA` | `@` | `2606:50c0:8000::153` |
-     | `AAAA` | `@` | `2606:50c0:8001::153` |
-     | `AAAA` | `@` | `2606:50c0:8002::153` |
-     | `AAAA` | `@` | `2606:50c0:8003::153` |
-     | `CNAME` | `www` | `itqan-community.github.io` |
-
-     GitHub redirects `www.quran-pm.dev` to `quran-pm.dev` once both resolve.
-  3. Verify the domain for the organization, so no other GitHub account can serve a site on it:
-     *Organization settings → Pages → Add a domain*, enter `quran-pm.dev`, and add the `TXT`
-     record it shows. Then click *Verify*.
-  4. Set the custom domain on the repository. With a workflow deployment GitHub ignores the
-     `CNAME` file in the build, so this setting is what counts:
+  2. Create an API token: *My Profile → API Tokens → Create Token → Custom token* with the one
+     permission *Account → Cloudflare Pages → Edit*, limited to this account. Then store it and
+     the account ID (on the account's *Workers & Pages* overview page) in the repository:
 
      ```bash
-     gh api -X PUT repos/Itqan-community/quran-pm/pages -f cname=quran-pm.dev
+     gh secret set CLOUDFLARE_API_TOKEN --repo Itqan-community/quran-pm
+     gh secret set CLOUDFLARE_ACCOUNT_ID --repo Itqan-community/quran-pm
      ```
 
-  5. Run the workflow once (*Actions → Website → Run workflow*). When *Settings → Pages* says the
-     DNS check passed and the certificate is ready (minutes to an hour), tick *Enforce HTTPS*, or:
-
-     ```bash
-     gh api -X PUT repos/Itqan-community/quran-pm/pages -F https_enforced=true
-     ```
+  3. Run the workflow once (*Actions → Website → Run workflow* on `main`), so the project has a
+     production deployment.
+  4. Add the domains: in the project, *Custom domains → Set up a custom domain*, enter
+     `quran-pm.dev`, then again for `www.quran-pm.dev`. With the zone in the same account,
+     Cloudflare adds the DNS records and the certificate itself. Remove any older `A`/`AAAA`/`CNAME`
+     records for those names first, or the setup stops on a conflict.
+  5. Optionally send `www` to the bare domain: *Rules → Redirect Rules → Create rule → Redirect from
+     WWW to root* in the `quran-pm.dev` zone.
 
 ## Renaming from itqan-cli (one time)
 
