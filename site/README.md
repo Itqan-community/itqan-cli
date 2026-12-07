@@ -1,6 +1,6 @@
 # The quran-pm website
 
-The site at https://quran-pm.itqan.dev: an Arabic home page (`/`), an English one (`/en/`), and the
+The site at https://quran-pm.dev: an Arabic home page (`/`), an English one (`/en/`), and the
 docs (`/docs/`), which are built from the repository's `README.md` (one page per `##` section) and
 `CHANGELOG.md`. Edit the README and the docs follow; there is no second copy to keep in step.
 

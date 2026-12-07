@@ -1,6 +1,6 @@
 name: Website
 
-# Builds https://quran-pm.itqan.dev from site/, README.md and CHANGELOG.md, and deploys it to
+# Builds https://quran-pm.dev from site/, README.md and CHANGELOG.md, and deploys it to
 # GitHub Pages on every push to main that touches them. Pull requests only build it.
 
 on:

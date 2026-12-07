@@ -118,7 +118,7 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
-- **Website** (https://quran-pm.itqan.dev): the `Website` workflow builds [site/](site/README.md)
+- **Website** (https://quran-pm.dev): the `Website` workflow builds [site/](site/README.md)
   and deploys it to GitHub Pages from `main`. Releases don't touch it; it redeploys whenever
   `README.md`, `CHANGELOG.md` or `site/` change on `main`. To set it up:
   1. Turn on Pages with GitHub Actions as the source (*Settings → Pages → Build and deployment →
@@ -128,17 +128,32 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
      gh api -X POST repos/Itqan-community/quran-pm/pages -f build_type=workflow
      ```
 
-  2. In Cloudflare, in the `itqan.dev` zone, add a DNS record: type `CNAME`, name `quran-pm`,
-     target `itqan-community.github.io`, proxy status **DNS only** (grey cloud). GitHub can only
-     issue the HTTPS certificate when it sees its own servers behind the name.
+  2. In the DNS for `quran-pm.dev` (its Cloudflare zone, or the registrar's DNS), point the domain
+     at GitHub Pages. A root domain can't be a `CNAME`, so it gets GitHub's addresses; in
+     Cloudflare set every record to **DNS only** (grey cloud), because GitHub can only issue the
+     HTTPS certificate when it sees its own servers behind the name:
+
+     | Type | Name | Content |
+     |---|---|---|
+     | `A` | `@` | `185.199.108.153` |
+     | `A` | `@` | `185.199.109.153` |
+     | `A` | `@` | `185.199.110.153` |
+     | `A` | `@` | `185.199.111.153` |
+     | `AAAA` | `@` | `2606:50c0:8000::153` |
+     | `AAAA` | `@` | `2606:50c0:8001::153` |
+     | `AAAA` | `@` | `2606:50c0:8002::153` |
+     | `AAAA` | `@` | `2606:50c0:8003::153` |
+     | `CNAME` | `www` | `itqan-community.github.io` |
+
+     GitHub redirects `www.quran-pm.dev` to `quran-pm.dev` once both resolve.
   3. Verify the domain for the organization, so no other GitHub account can serve a site on it:
-     *Organization settings → Pages → Add a domain*, enter `itqan.dev` (covers every subdomain),
-     and add the `TXT` record it shows in Cloudflare. Then click *Verify*.
+     *Organization settings → Pages → Add a domain*, enter `quran-pm.dev`, and add the `TXT`
+     record it shows. Then click *Verify*.
   4. Set the custom domain on the repository. With a workflow deployment GitHub ignores the
      `CNAME` file in the build, so this setting is what counts:
 
      ```bash
-     gh api -X PUT repos/Itqan-community/quran-pm/pages -f cname=quran-pm.itqan.dev
+     gh api -X PUT repos/Itqan-community/quran-pm/pages -f cname=quran-pm.dev
      ```
 
   5. Run the workflow once (*Actions → Website → Run workflow*). When *Settings → Pages* says the
