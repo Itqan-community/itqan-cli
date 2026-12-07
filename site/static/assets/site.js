@@ -1,4 +1,4 @@
-// quran-pm website: the install picker and the copy buttons. No dependencies; the pages work
+// quran-pm website: the install picker (ItqanDS Tabs) and the copy buttons (ItqanDS Button). No dependencies; the pages work
 // without it (every install command is in the page, only the inactive ones are hidden).
 (function () {
   'use strict';
@@ -8,11 +8,13 @@
   var COPY = ar ? 'انسخ' : 'Copy';
   var COPIED = ar ? 'نُسخ' : 'Copied';
 
+  // Copies text and says so on the button (its label span, so an ItqanDS Button keeps its icon).
   function copyText(text, button) {
+    var label = button.querySelector('.copy-label') || button;
     function done() {
-      button.textContent = COPIED;
+      label.textContent = COPIED;
       setTimeout(function () {
-        button.textContent = COPY;
+        label.textContent = COPY;
       }, 1600);
     }
     if (navigator.clipboard && window.isSecureContext) {
@@ -29,6 +31,7 @@
       tabs.forEach(function (t, j) {
         var on = i === j;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.classList.toggle('is-on', on); // ItqanDS Tabs state
         t.tabIndex = on ? 0 : -1;
         panels[j].hidden = !on;
       });
@@ -78,8 +81,9 @@
     wrap.appendChild(pre);
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'copy';
-    b.textContent = COPY;
+    b.className = 'uui uui-btn uui-btn--sm uui-btn--secondary copy';
+    b.innerHTML = '<span class="copy-label"></span>';
+    b.firstChild.textContent = COPY;
     b.addEventListener('click', function () {
       copyText(pre.textContent.replace(/\n$/, ''), b);
     });

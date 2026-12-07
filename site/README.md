@@ -8,7 +8,8 @@ docs (`/docs/`), which are built from the repository's `README.md` (one page per
 |---|---|
 | `build.py` | Builds everything into `site/dist` (or `--out <folder>`) |
 | `templates/home.ar.html`, `templates/home.en.html` | The home pages: title, `---`, description, `---`, body. `{{root}}` is the relative path to the site root |
-| `static/` | Copied as-is: CSS, JavaScript, the favicon, `robots.txt` |
+| `ds/` | A copy of [ITQAN DS](https://claude.ai/artifact/ABbKrpG6j9jYxPAcg3KuYD): its component styles (`bundle.css`), its tokens (`tokens.json`, turned into `assets/ds/tokens.css` by the build) and the icons the site uses (`icons.json`, rendered from its `Icon` component) |
+| `static/` | Copied as-is: the page layout (`assets/site.css`), JavaScript, the favicon, `robots.txt` |
 | `../.github/workflows/site.yml` | Builds on pull requests, deploys to GitHub Pages from `main` |
 
 Build and look at it locally:
@@ -22,7 +23,13 @@ python3 -m http.server -d site/dist 8000    # then open http://localhost:8000
 `#anchor`, exists. A new `##` section in the README gets a docs page by itself; add its slug to
 `DOC_GROUPS` in `build.py` to place it in the sidebar (otherwise it is listed under "More").
 
-The design follows ITQAN DS, technical side (navy, blue, mint), as in the Fanar landing pages. The
-Thmanyah fonts are licensed to the Itqan team only, so the site names them first in its font stacks
-but never serves them; visitors get IBM Plex Sans Arabic, Noto Naskh Arabic and JetBrains Mono from
-Google Fonts.
+The site is built on ITQAN DS. Its pages use the system's components as static HTML (the markup
+its React components render): Navbar, LanguageSwitch, Hero, SectionHeader, Tabs, Button,
+CTABanner, SideNav, Breadcrumb and Footer, styled by the system's own `bundle.css`.
+`assets/site.css` only lays them out on the page and styles the code samples and the docs prose,
+with the system's tokens and no colours of its own; `tests/test_site.py` checks that. To pick up
+a new version of the system, copy its `components/bundle.css` and `tokens.json` into `ds/`.
+
+The Thmanyah fonts are licensed to the Itqan team only, so the site names them first in its font
+stacks but never serves them; visitors get IBM Plex Sans Arabic, Noto Naskh Arabic and JetBrains
+Mono from Google Fonts.

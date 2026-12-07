@@ -3,18 +3,19 @@ quran-pm: the Quran package manager
 Add mushafs, tafsirs, translations and fonts from Fanar to your project the way you add any library, with versions pinned in a lockfile. Works with web, Flutter, React Native and Python.
 ---
 <main id="main">
-<section class="hero">
-<div class="wrap">
-<div class="hero-copy">
-<p class="eyebrow">The Quran package manager · from the Itqan community</p>
-<h1 class="display-1">Add <em>Quranic data</em> to your project the way you add any library</h1>
-<p class="lead"><span class="mono">quran-pm</span> adds mushafs, tafsirs, translations and fonts from Fanar, Itqan's Quranic data registry, to a folder in your project, and pins their versions in a lockfile so your team and your CI get exactly the same files.</p>
-<div class="actions">
-<a class="btn btn--primary" href="#start">Get started</a>
-<a class="btn btn--ghost" href="https://cms.itqan.dev">Browse Fanar</a>
+<div class="wrap hero-wrap">
+<section class="uui uui-hero uui-hero--split hero">
+<div class="uui-hero__text">
+<span class="uui-hero__eyebrow">The Quran package manager · from the Itqan community</span>
+<h1 class="uui-hero__title">Add <em>Quranic data</em> to your project the way you add any library</h1>
+<p class="uui-hero__desc"><span class="mono">quran-pm</span> adds mushafs, tafsirs, translations and fonts from Fanar, Itqan's Quranic data registry, to a folder in your project, and pins their versions in a lockfile so your team and your CI get exactly the same files.</p>
+<div class="uui-hero__actions">
+<a class="uui uui-btn uui-btn--lg uui-btn--primary" href="#start"><span>Get started</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a>
+<a class="uui uui-btn uui-btn--lg uui-btn--secondary" href="https://cms.itqan.dev"><span>Browse Fanar</span></a>
 </div>
 <p class="hero-note">For web, Flutter, React Native, Python or any other project, on macOS, Linux and Windows.</p>
 </div>
+<div class="uui-hero__media hero-media">
 <figure class="term" aria-label="Example terminal session">
 <div class="term-bar"><span>~/my-quran-app</span><span>zsh</span></div>
 <pre><span class="c-cmd">$ quran-pm init</span>      <span class="c-dim"># create quran-assets.yaml</span>
@@ -31,20 +32,19 @@ your-project/
 </figure>
 </div>
 </section>
+</div>
 
-<section id="start" class="section section--tight" style="border-block-end: 1px solid var(--line)">
+<section id="start" class="section section--tight">
 <div class="wrap stack" data-install data-copy-scope>
 <div class="install-head">
-<div class="section-head">
-<h2 class="display-2">Install it with the tools you already have</h2>
-<p class="muted">Each line gives you the same <span class="mono">quran-pm</span> command, also available as the shorter <span class="mono">quran</span>.</p>
-</div>
-<div class="tabs" role="tablist" aria-label="Install with">
-<button type="button" role="tab" id="t-npm" aria-controls="p-npm" aria-selected="true">npm</button>
-<button type="button" role="tab" id="t-dart" aria-controls="p-dart" aria-selected="false" tabindex="-1">Dart and Flutter</button>
-<button type="button" role="tab" id="t-brew" aria-controls="p-brew" aria-selected="false" tabindex="-1">Homebrew</button>
-<button type="button" role="tab" id="t-python" aria-controls="p-python" aria-selected="false" tabindex="-1">Python</button>
-<button type="button" role="tab" id="t-action" aria-controls="p-action" aria-selected="false" tabindex="-1">GitHub Actions</button>
+<header class="uui uui-shead uui-shead--start uui-shead--lg"><div class="uui-shead__text"><h2 class="uui-shead__title">Install it with the tools you already have</h2>
+<p class="uui-shead__desc">Each line gives you the same <span class="mono">quran-pm</span> command, also available as the shorter <span class="mono">quran</span>.</p></div></header>
+<div class="uui uui-tabs uui-tabs--contained" role="tablist" aria-label="Install with">
+<button type="button" role="tab" id="t-npm" aria-controls="p-npm" aria-selected="true" class="uui-tab is-on"><span class="uui-tab__label" data-text="npm">npm</span></button>
+<button type="button" role="tab" id="t-dart" aria-controls="p-dart" aria-selected="false" tabindex="-1" class="uui-tab"><span class="uui-tab__label" data-text="Dart and Flutter">Dart and Flutter</span></button>
+<button type="button" role="tab" id="t-brew" aria-controls="p-brew" aria-selected="false" tabindex="-1" class="uui-tab"><span class="uui-tab__label" data-text="Homebrew">Homebrew</span></button>
+<button type="button" role="tab" id="t-python" aria-controls="p-python" aria-selected="false" tabindex="-1" class="uui-tab"><span class="uui-tab__label" data-text="Python">Python</span></button>
+<button type="button" role="tab" id="t-action" aria-controls="p-action" aria-selected="false" tabindex="-1" class="uui-tab"><span class="uui-tab__label" data-text="GitHub Actions">GitHub Actions</span></button>
 </div>
 </div>
 <div class="install-line">
@@ -53,19 +53,17 @@ your-project/
 <div role="tabpanel" id="p-brew" aria-labelledby="t-brew" class="install-panel"><code class="install-cmd">brew install itqan-community/tap/quran-pm</code><span class="install-note">macOS and Linux, no Python needed</span></div>
 <div role="tabpanel" id="p-python" aria-labelledby="t-python" class="install-panel"><code class="install-cmd">pipx install quran-pm</code><span class="install-note">Python 3.11 or newer, or <span class="mono">uv tool install quran-pm</span></span></div>
 <div role="tabpanel" id="p-action" aria-labelledby="t-action" class="install-panel"><code class="install-cmd">uses: itqan-community/setup-quran-pm@v1</code><span class="install-note">Linux, macOS and Windows runners</span></div>
-<button type="button" class="btn btn--secondary btn--sm" data-copy=".install-cmd">Copy</button>
+<button type="button" class="uui uui-btn uui-btn--md uui-btn--secondary" data-copy=".install-cmd"><span class="uui-btn__icon" aria-hidden="true">{{icon:copy-01}}</span><span class="copy-label">Copy</span></button>
 </div>
-<p class="muted" style="font-size: 15px">None of these? <a href="{{root}}docs/install/#download-the-program-directly">Download the program</a> for your system.</p>
+<p class="muted small">None of these? <a href="{{root}}docs/install/#download-the-program-directly">Download the program</a> for your system.</p>
 </div>
 </section>
 
 <section class="section">
 <div class="wrap split">
 <div class="stack-lg">
-<div class="section-head">
-<p class="eyebrow">How it works</p>
-<h2 class="display-2">Two files in your repository, and the whole team on the same versions</h2>
-</div>
+<header class="uui uui-shead uui-shead--start uui-shead--lg"><div class="uui-shead__text"><span class="uui-shead__eyebrow">How it works</span>
+<h2 class="uui-shead__title">Two files in your repository, and the whole team on the same versions</h2></div></header>
 <ol class="steps">
 <li><svg class="star" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,1.5 16.37,4.87 21.13,4.87 21.13,9.63 24.5,13 21.13,16.37 21.13,21.13 16.37,21.13 13,24.5 9.63,21.13 4.87,21.13 4.87,16.37 1.5,13 4.87,9.63 4.87,4.87 9.63,4.87"/><text x="13" y="17" text-anchor="middle">1</text></svg><div><b>quran-assets.yaml</b><p>You list the assets you want, and which versions you accept.</p></div></li>
 <li><svg class="star" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,1.5 16.37,4.87 21.13,4.87 21.13,9.63 24.5,13 21.13,16.37 21.13,21.13 16.37,21.13 13,24.5 9.63,21.13 4.87,21.13 4.87,16.37 1.5,13 4.87,9.63 4.87,4.87 9.63,4.87"/><text x="13" y="17" text-anchor="middle">2</text></svg><div><b>quran-pm install</b><p>Downloads them into a folder in your project, and writes the lockfile only after every download succeeded.</p></div></li>
@@ -88,42 +86,38 @@ assets:
     language: en
     version: "~1.3"</pre>
 </figure>
-<p class="muted" style="font-size: 15px">Each language of an asset has its own version history. That's why the tafsir is on 2.x while its English translation is on 1.3.x.</p>
+<p class="muted small">Each language of an asset has its own version history. That's why the tafsir is on 2.x while its English translation is on 1.3.x.</p>
 </div>
 </div>
 </section>
 
 <section class="section section--soft">
 <div class="wrap stack-lg">
-<div class="section-head">
-<h2 class="display-2">You choose which versions you accept</h2>
-<p class="muted">A publisher changes the first number when an update could break apps that use the asset. Use <span class="mono">^</span> unless you have a reason not to.</p>
-</div>
+<header class="uui uui-shead uui-shead--start uui-shead--lg"><div class="uui-shead__text"><h2 class="uui-shead__title">You choose which versions you accept</h2>
+<p class="uui-shead__desc">A publisher changes the first number when an update could break apps that use the asset. Use <span class="mono">^</span> unless you have a reason not to.</p></div></header>
 <div class="columns">
-<div><span class="glyph">^</span><b style="font-size: 18px">Any newer version with the same first number</b><p class="muted">The default. Below 1.0 the second number plays that role.</p><span class="example">^2.1.0 → 2.1.0, 2.4.3 · not 3.0.0</span></div>
-<div><span class="glyph">~</span><b style="font-size: 18px">Only fixes</b><p class="muted">2.1 releases only.</p><span class="example">~2.1 → 2.1.0, 2.1.7 · not 2.2.0</span></div>
-<div><span class="glyph">2.1.0</span><b style="font-size: 18px">Exactly this version</b><p class="muted">It stays until you change it.</p><span class="example">2.1.0 only</span></div>
+<div><span class="glyph">^</span><b class="col-head">Any newer version with the same first number</b><p class="muted">The default. Below 1.0 the second number plays that role.</p><span class="example">^2.1.0 → 2.1.0, 2.4.3 · not 3.0.0</span></div>
+<div><span class="glyph">~</span><b class="col-head">Only fixes</b><p class="muted">2.1 releases only.</p><span class="example">~2.1 → 2.1.0, 2.1.7 · not 2.2.0</span></div>
+<div><span class="glyph">2.1.0</span><b class="col-head">Exactly this version</b><p class="muted">It stays until you change it.</p><span class="example">2.1.0 only</span></div>
 </div>
 </div>
 </section>
 
 <section id="apps" class="section">
 <div class="wrap stack-lg">
-<div class="section-head">
-<p class="eyebrow">In your app</p>
-<h2 class="display-2">Plain files, in the folder your framework already serves</h2>
-</div>
+<header class="uui uui-shead uui-shead--start uui-shead--lg"><div class="uui-shead__text"><span class="uui-shead__eyebrow">In your app</span>
+<h2 class="uui-shead__title">Plain files, in the folder your framework already serves</h2></div></header>
 <div class="columns">
 <div>
-<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9M12 3C9.5 5.5 8.5 8.5 8.5 12s1 6.5 3.5 9"/></svg>Web apps</p>
+<p class="col-title">{{icon:globe-01}}Web apps</p>
 <p class="muted">Vite, Next.js and others: install into <span class="mono">public/</span>, which they serve as-is.</p>
 <pre class="snippet">assets_dir: "public/quran"
 
 fetch("/quran/english-translation/tr-ab-en_hilali.csv")</pre>
-<a href="{{root}}docs/use-the-assets-in-your-app/#web-apps-vite-nextjs-create-react-app-and-others">Details</a>
+<a class="uui uui-btn uui-btn--md uui-btn--link-color" href="{{root}}docs/use-the-assets-in-your-app/#web-apps-vite-nextjs-create-react-app-and-others"><span>Details</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a>
 </div>
 <div>
-<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM11 18h2"/></svg>Flutter</p>
+<p class="col-title">{{icon:phone}}Flutter</p>
 <p class="muted">Install once with <span class="mono">--flutter</span>, and the assets list in <span class="mono">pubspec.yaml</span> stays in step with the manifest.</p>
 <pre class="snippet">flutter:
   assets:
@@ -131,24 +125,25 @@ fetch("/quran/english-translation/tr-ab-en_hilali.csv")</pre>
     # quran-pm:start
     - assets/tafsir-jalalayn/
     # quran-pm:end</pre>
-<a href="{{root}}docs/use-the-assets-in-your-app/#flutter">Details</a>
+<a class="uui uui-btn uui-btn--md uui-btn--link-color" href="{{root}}docs/use-the-assets-in-your-app/#flutter"><span>Details</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a>
 </div>
 <div>
-<p class="col-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>React Native, Python and the rest</p>
+<p class="col-title">{{icon:folder}}React Native, Python and the rest</p>
 <p class="muted">Each asset is in its own folder, <span class="mono">&lt;assets_dir&gt;/&lt;entry&gt;/</span>. Read it or bundle it the way you handle any other data file.</p>
 </div>
 </div>
 </div>
 </section>
 
-<section id="ci" class="section section--blue">
-<div class="wrap split split--center on-dark">
-<div class="stack">
-<p class="eyebrow" style="color: #ffffff">CI</p>
-<h2 class="display-2">A newer version? You get a pull request</h2>
-<p style="font-size: 18px"><span class="mono">quran-pm autoupdate</span> writes a GitHub Actions workflow that runs <span class="mono">quran-pm install --force</span> every week and opens a pull request when the lockfile changes. It never goes past the ranges you wrote.</p>
+<section id="ci" class="section">
+<div class="wrap">
+<div class="uui uui-cta uui-cta--tech cta-split">
+<div class="uui-cta__text">
+<span class="uui-cta__eyebrow">CI</span>
+<h2 class="uui-cta__title">A newer version? You get a pull request</h2>
+<p class="uui-cta__desc"><span class="mono">quran-pm autoupdate</span> writes a GitHub Actions workflow that runs <span class="mono">quran-pm install --force</span> every week and opens a pull request when the lockfile changes. It never goes past the ranges you wrote.</p>
 <p>On any other CI: install the tool, then <span class="mono">quran-pm install</span> downloads exactly the versions in the lockfile.</p>
-<a href="{{root}}docs/ci/" style="color: #ffffff; text-decoration: underline">The CI guide</a>
+<div class="uui-cta__actions"><a class="uui uui-btn uui-btn--md uui-btn--primary" href="{{root}}docs/ci/"><span>The CI guide</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a></div>
 </div>
 <figure class="codeblock">
 <figcaption class="code-title">.github/workflows/update-quran-assets.yml</figcaption>
@@ -164,15 +159,14 @@ jobs:
       - uses: peter-evans/create-pull-request@v8</pre>
 </figure>
 </div>
+</div>
 </section>
 
 <section class="section">
 <div class="wrap split">
-<div class="section-head">
-<p class="eyebrow">Assets that need approval</p>
-<h2 class="display-3">Ask for access from the terminal; the publisher approves</h2>
-<p class="muted">Some publishers approve each developer before their assets can be downloaded. <span class="mono">quran-pm browse</span> shows each asset's status, and it installs once access is granted.</p>
-</div>
+<header class="uui uui-shead uui-shead--start uui-shead--md"><div class="uui-shead__text"><span class="uui-shead__eyebrow">Assets that need approval</span>
+<h2 class="uui-shead__title">Ask for access from the terminal; the publisher approves</h2>
+<p class="uui-shead__desc">Some publishers approve each developer before their assets can be downloaded. <span class="mono">quran-pm browse</span> shows each asset's status, and it installs once access is granted.</p></div></header>
 <div class="rows">
 <div><code>quran-pm login</code><p>Save the API key from your Fanar account.</p></div>
 <div><code>quran-pm request-access tafsir-jalalayn</code><p>Asks for the intended use and sends your purpose to the publisher. Repeating it doesn't create a second request.</p></div>
@@ -181,9 +175,9 @@ jobs:
 </div>
 </section>
 
-<section id="commands" class="section" style="padding-block-start: 0">
+<section id="commands" class="section section--flush">
 <div class="wrap stack">
-<h2 class="display-3">Every command</h2>
+<header class="uui uui-shead uui-shead--start uui-shead--md"><div class="uui-shead__text"><h2 class="uui-shead__title">Every command</h2></div></header>
 <div class="cmd-grid">
 <div><code>quran-pm init</code><span>Create quran-assets.yaml with examples from the catalog, then offer to run browse.</span></div>
 <div><code>quran-pm browse</code><span>Search the catalog, pick assets and add them to the manifest.</span></div>
@@ -200,20 +194,22 @@ jobs:
 </div>
 </section>
 
-<section class="section section--forest">
-<div class="wrap split on-dark">
-<div class="stack">
-<h2 class="display-3">It was <span class="mono" style="color: var(--mint)">itqan-cli</span>; it is now <span class="mono" style="color: var(--mint)">quran-pm</span></h2>
-<p style="font-size: 18px">Since 0.10.0. Every old name keeps working, so you can switch whenever you like.</p>
+<section class="section section--last">
+<div class="wrap">
+<div class="uui uui-cta cta-forest cta-split">
+<div class="uui-cta__text">
+<h2 class="uui-cta__title">It was <span class="mono">itqan-cli</span>; it is now <span class="mono">quran-pm</span></h2>
+<p class="uui-cta__desc">Since 0.10.0. Every old name keeps working, so you can switch whenever you like.</p>
 <pre>quran-pm migrate --dry-run    # see what would change
 quran-pm migrate              # do it, after asking</pre>
-<a href="{{root}}docs/renamed-from-itqan-cli/" style="color: #ffffff; text-decoration: underline">Every old and new name</a>
+<div class="uui-cta__actions"><a class="uui uui-btn uui-btn--md uui-btn--secondary" href="{{root}}docs/renamed-from-itqan-cli/"><span>Every old and new name</span><span class="uui-btn__icon" aria-hidden="true">{{icon:arrow-right}}</span></a></div>
 </div>
 <div class="renames">
 <div><span>itqan-cli · itqan</span><span>quran-pm · quran</span></div>
 <div><span>itqan-assets.yaml</span><span>quran-assets.yaml</span></div>
 <div><span>ITQAN_API_KEY</span><span>QURAN_PM_API_KEY</span></div>
 <div><span>setup-itqan@v1</span><span>setup-quran-pm@v1</span></div>
+</div>
 </div>
 </div>
 </section>
