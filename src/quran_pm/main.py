@@ -13,7 +13,18 @@ import tempfile
 
 import click
 
-from quran_pm import add, autoupdate, browse, credentials, flutter as flutter_pubspec, migrate, names, progress, updates
+from quran_pm import (
+    add,
+    autoupdate,
+    browse,
+    changelog,
+    credentials,
+    flutter as flutter_pubspec,
+    migrate,
+    names,
+    progress,
+    updates,
+)
 from quran_pm.client import (
     DEFAULT_REGISTRY_URL,
     INVALID_API_KEY,
@@ -56,6 +67,7 @@ def _run_install(
     force: bool,
     flutter: bool | None = None,
     no_progress: bool = False,
+    changelog_file: str | None = None,
 ) -> int:
     m_path = Path(manifest_path)
     l_path = Path(lockfile_path)
@@ -188,11 +200,45 @@ def _run_install(
         else:
             click.echo(f"{pubspec} already lists the asset folders.")
 
+    if changelog_file:
+        locked = {name: entry.version for name, entry in lockfile.assets.items()} if lockfile else {}
+        _write_changelog(Path(changelog_file), client, m_path, locked, resolved_payloads)
+
     click.echo(f"Success! {len(download_summary)} asset(s) materialized successfully.")
     if not manifest.assets:
         click.echo(f"{m_path.name} has no assets yet: run `quran-pm browse` to add some, or uncomment its examples.")
     _notify_updates(resolved_payloads, manifest)
     return 0
+
+
+def _write_changelog(
+    path: Path,
+    client: RegistryClient,
+    m_path: Path,
+    locked: dict[str, str],
+    payloads: list[ResolvedAssetPayload],
+) -> None:
+    """Write the pull request body for what this install changed: a table of the updates and
+    their release notes. Without the notes (an older registry, a network error) the table is
+    still written; a failure here only warns, as the install itself has succeeded."""
+    changes = changelog.changes_between(
+        locked,
+        {item.entry_name: (item.resolved_version, item.slug, item.language, item.asset_name) for item in payloads},
+    )
+    notes = None
+    if changes:
+        try:
+            notes = client.changelog(changes)
+        except QuranPmError as exc:
+            click.echo(f"Warning: release notes left out of {path}: {exc.message}", err=True)
+    body = changelog.render_pr_body(changes, notes, manifest_name=m_path.name)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body + "\n", encoding="utf-8")
+    except OSError as exc:
+        click.echo(f"Warning: could not write {path}: {exc}", err=True)
+        return
+    click.echo(f"Wrote the changes to {path}")
 
 
 def _refresh_column_notes(m_path: Path, payloads: list[ResolvedAssetPayload]) -> None:
@@ -291,6 +337,13 @@ def _notify_updates(resolved_payloads: list[ResolvedAssetPayload], manifest: Ass
     default=False,
     help="Don't draw download progress. It's only drawn in a terminal, and not when TERM=dumb.",
 )
+@click.option(
+    "--changelog-file",
+    default=None,
+    metavar="PATH",
+    help="Write what the install changed, with each update's release notes, to PATH as Markdown "
+    "(a pull request body; `quran-pm autoupdate`'s workflow uses it).",
+)
 def install_command(
     manifest_path: str,
     lockfile_path: str,
@@ -300,6 +353,7 @@ def install_command(
     force: bool,
     flutter: bool | None = None,
     no_progress: bool = False,
+    changelog_file: str | None = None,
 ) -> None:
     """Install the assets declared in the manifest (quran-assets.yaml)."""
     api_key = _api_key(api_key, registry_url)
@@ -313,6 +367,7 @@ def install_command(
             force=force,
             flutter=flutter,
             no_progress=no_progress,
+            changelog_file=changelog_file,
         )
         sys.exit(exit_code)
     except QuranPmError as exc:
