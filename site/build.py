@@ -2,7 +2,7 @@
 
 The landing pages come from ``site/templates``; the docs come from the repository's README.md (one
 page per ``##`` section) and CHANGELOG.md, so the site never drifts from them. Every link between
-pages is relative, so the output works at https://quran-pm.itqan.dev/ and under a project path such
+pages is relative, so the output works at https://quran-pm.dev/ and under a project path such
 as https://itqan-community.github.io/quran-pm/ alike.
 
     uv run --group site python site/build.py            # writes site/dist
@@ -25,7 +25,7 @@ import markdown
 
 SITE = Path(__file__).resolve().parent
 REPO_ROOT = SITE.parent
-DOMAIN = "quran-pm.itqan.dev"
+DOMAIN = "quran-pm.dev"
 BASE_URL = f"https://{DOMAIN}/"
 REPO_URL = "https://github.com/Itqan-community/quran-pm"
 

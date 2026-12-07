@@ -57,7 +57,7 @@ def site(tmp_path_factory):
 
 def test_builds_the_expected_pages(site):
     out, _ = site
-    assert (out / "CNAME").read_text().strip() == "quran-pm.itqan.dev"
+    assert (out / "CNAME").read_text().strip() == "quran-pm.dev"
     for page in ["index.html", "en/index.html", "docs/index.html", "docs/changelog/index.html", "404.html"]:
         assert (out / page).is_file(), page
     # Every ## section of the README has its own docs page.
@@ -69,7 +69,7 @@ def test_builds_the_expected_pages(site):
         if not in_fence and line.startswith("## "):
             slug = build.github_slug(line[3:])
             assert (out / "docs" / slug / "index.html").is_file(), slug
-    assert "https://quran-pm.itqan.dev/docs/ci/" in (out / "sitemap.xml").read_text()
+    assert "https://quran-pm.dev/docs/ci/" in (out / "sitemap.xml").read_text()
 
 
 def test_language_and_direction(site):
