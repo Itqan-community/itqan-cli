@@ -118,33 +118,34 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
-- **Website** (https://quran-pm.dev): the Cloudflare Pages project `quran-pm` builds
-  [site/](site/README.md) from this repository itself: production from `main`, and a preview
-  (linked in a comment on the pull request) for every other branch. Releases don't touch it; it
-  rebuilds whenever `README.md`, `CHANGELOG.md` or `site/` change. The site's build and links are
-  tested by `tests/test_site.py` in CI. To set it up, in the Cloudflare account that holds the
-  `quran-pm.dev` zone:
-  1. *Workers & Pages → Create application → From Git repository* (or the Pages flow's *Import an
-     existing Git repository*), pick `Itqan-community/quran-pm`, and name the project `quran-pm`.
-  2. Build settings:
+- **Website** (https://quran-pm.dev): the Cloudflare Worker `quran-pm` serves
+  [site/](site/README.md) as static assets ([`wrangler.jsonc`](wrangler.jsonc)). Cloudflare
+  Workers Builds builds it from this repository: `main` deploys to production, and every other
+  branch uploads a preview version, linked in a comment on its pull request. Releases don't touch
+  it. The site's build and links are tested by `tests/test_site.py` in CI. To set it up, in the
+  Cloudflare account that holds the `quran-pm.dev` zone:
+  1. *Workers & Pages → Create application → From Git repository*, pick `Itqan-community/quran-pm`.
+     If it isn't listed, give the *Cloudflare Workers and Pages* GitHub app access to the repo.
+  2. Settings:
 
      | Setting | Value |
      |---|---|
-     | Production branch | `main` |
-     | Framework preset | None |
+     | Project name | `quran-pm` (must match `name` in `wrangler.jsonc`) |
      | Build command | `pip install uv && uv run --only-group site python site/build.py --out _site` |
-     | Build output directory | `_site` |
-     | Root directory | (empty) |
+     | Deploy command | `npx wrangler deploy` |
+     | Non-production branch deploy command | `npx wrangler versions upload` |
+     | Path | `/` |
 
-     Then *Save and Deploy*.
-  3. So other changes don't rebuild it: *Settings → Build → Build watch paths*, include
-     `site/*`, `README.md` and `CHANGELOG.md`.
-  4. Add the domains: in the project, *Custom domains → Set up a custom domain*, enter
-     `quran-pm.dev`, then again for `www.quran-pm.dev`. With the zone in the same account,
-     Cloudflare adds the DNS records and the certificate itself. Remove any older `A`/`AAAA`/`CNAME`
-     records for those names first, or the setup stops on a conflict.
-  5. Optionally send `www` to the bare domain: *Rules → Redirect Rules → Create rule → Redirect from
-     WWW to root* in the `quran-pm.dev` zone.
+     Under *Advanced*, tick *Builds for non-production branches*. Then *Deploy*.
+  3. So other changes don't rebuild it: *Settings → Build → Build watch paths*, include `site/*`,
+     `README.md`, `CHANGELOG.md` and `wrangler.jsonc`.
+  4. The first production deploy attaches `quran-pm.dev` and `www.quran-pm.dev` (the `routes` in
+     `wrangler.jsonc`) and creates their DNS records and certificate. Remove any older
+     `A`/`AAAA`/`CNAME` records for those names first, or the deploy stops on a conflict.
+  5. Send `www` to the bare domain: *Rules → Redirect Rules → Create rule → Redirect from WWW to
+     root* in the `quran-pm.dev` zone.
+
+  Leave Cloudflare Access off: the site is public.
 
 ## Renaming from itqan-cli (one time)
 

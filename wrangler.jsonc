@@ -1,0 +1,22 @@
+// The quran-pm website (https://quran-pm.dev) as a static-assets Worker. Cloudflare Workers Builds
+// runs the build command in RELEASING.md ("Website"), then `npx wrangler deploy` on main and
+// `npx wrangler versions upload` (a preview URL) on other branches.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quran-pm",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site",
+    // Unknown paths get site/build.py's 404.html with a 404 status.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  // Deploying attaches both names and creates their DNS records and certificate (the quran-pm.dev
+  // zone is in the same account). www redirects to the bare domain with a zone Redirect Rule.
+  "routes": [
+    { "pattern": "quran-pm.dev", "custom_domain": true },
+    { "pattern": "www.quran-pm.dev", "custom_domain": true }
+  ]
+}

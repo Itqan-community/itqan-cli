@@ -11,7 +11,7 @@ docs (`/docs/`), which are built from the repository's `README.md` (one page per
 | `ds/` | A copy of [ITQAN DS](https://claude.ai/artifact/ABbKrpG6j9jYxPAcg3KuYD): its component styles (`bundle.css`), its tokens (`tokens.json`, turned into `assets/ds/tokens.css` by the build) and the icons the site uses (`icons.json`, rendered from its `Icon` component) |
 | `static/` | Copied as-is: the page layout (`assets/site.css`), JavaScript, the favicon, `robots.txt` |
 
-Cloudflare Pages builds and serves it from this repository (production from `main`, a preview per branch); the settings are in [RELEASING.md](../RELEASING.md) under "Website".
+Cloudflare builds it from this repository and serves it as a static-assets Worker ([`wrangler.jsonc`](../wrangler.jsonc)): production from `main`, a preview per branch. The settings are in [RELEASING.md](../RELEASING.md) under "Website".
 
 Build and look at it locally:
 
