@@ -121,3 +121,26 @@ def test_no_template_leftovers(site):
 )
 def test_github_slug_matches_github(heading, slug):
     assert build.github_slug(heading) == slug
+
+
+def test_styles_use_only_the_design_system_tokens(site):
+    """site.css lays out ITQAN DS components: no colours of its own, and every token it uses exists."""
+    out, _ = site
+    css = (ROOT / "site" / "static" / "assets" / "site.css").read_text(encoding="utf-8")
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", css), "use a token from assets/ds/tokens.css"
+    defined = set(re.findall(r"(--[\w-]+)\s*:", css))
+    for name in ("tokens.css", "bundle.css"):
+        defined |= set(re.findall(r"(--[\w-]+)\s*:", (out / "assets" / "ds" / name).read_text(encoding="utf-8")))
+    used = set(re.findall(r"var\((--[\w-]+)", css))
+    assert used <= defined, sorted(used - defined)
+
+
+def test_pages_use_the_design_system_components(site):
+    out, _ = site
+    home = (out / "index.html").read_text(encoding="utf-8")
+    for cls in ("uui-nav", "uui-hero", "uui-shead", "uui-tabs", "uui-cta", "uui-footer"):
+        assert cls in home, cls
+    docs = (out / "docs" / "install" / "index.html").read_text(encoding="utf-8")
+    for cls in ("uui-side", "uui-crumbs"):
+        assert cls in docs, cls
+    assert "{{icon:" not in home
