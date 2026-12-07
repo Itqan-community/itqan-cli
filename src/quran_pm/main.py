@@ -1136,7 +1136,8 @@ def request_access_command(
     click.echo("Check the status with `quran-pm browse`; once it shows `granted`, run `quran-pm install`.")
 
 
-@cli.command("migrate", short_help="Switch this project from the itqan-cli names to the quran-pm ones.")
+# Hidden from the command list: only projects made before 0.10.0 need it (see MIGRATING.md).
+@cli.command("migrate", hidden=True, short_help="Switch this project from the itqan-cli names to the quran-pm ones.")
 @click.option("--dry-run", is_flag=True, help="Only show what would change.")
 @click.option("--yes", "-y", is_flag=True, help="Don't ask before changing files (needed outside a terminal).")
 def migrate_command(dry_run: bool, yes: bool) -> None:
@@ -1203,7 +1204,7 @@ def logout_command(registry_url: str) -> None:
 OLD_COMMAND_NAMES = ("itqan", "itqan-cli")
 RENAME_NOTICE = (
     "Note: itqan-cli is now quran-pm, and the `itqan` command is now `quran-pm`. "
-    "`itqan` still works for now. See https://github.com/Itqan-community/quran-pm#renamed-from-itqan-cli"
+    "`itqan` still works for now. See https://github.com/Itqan-community/quran-pm/blob/main/MIGRATING.md"
 )
 
 
