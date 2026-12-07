@@ -116,7 +116,7 @@ def test_no_template_leftovers(site):
         ("Web apps (Vite, Next.js, Create React App, and others)", "web-apps-vite-nextjs-create-react-app-and-others"),
         ("Get a pull request when assets have new versions", "get-a-pull-request-when-assets-have-new-versions"),
         ("React Native, Python and everything else", "react-native-python-and-everything-else"),
-        ("Renamed from itqan-cli", "renamed-from-itqan-cli"),
+        ("Assets that need access approval", "assets-that-need-access-approval"),
     ],
 )
 def test_github_slug_matches_github(heading, slug):

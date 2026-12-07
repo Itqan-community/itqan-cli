@@ -35,7 +35,7 @@ REPO_URL = "https://github.com/Itqan-community/quran-pm"
 DOC_GROUPS = [
     ("Start", ["overview", "install", "quick-start", "use-the-assets-in-your-app"]),
     ("Guides", ["the-manifest", "updating-assets", "assets-that-need-access-approval", "ci"]),
-    ("Reference", ["commands", "configuration", "troubleshooting", "renamed-from-itqan-cli", "changelog"]),
+    ("Reference", ["commands", "configuration", "troubleshooting", "changelog"]),
     ("Contributing", ["development"]),
 ]
 
@@ -479,6 +479,12 @@ def build_docs(out: Path) -> list[str]:
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     pages_list = split_readme(readme)
     cl_body = re.sub(r"^# .*\n", "", changelog, count=1)
+    # The site lists quran-pm's own releases; the ones from before the rename stay in CHANGELOG.md.
+    first_release = cl_body.find("\n## v0.9.0")
+    if first_release != -1:
+        cl_body = cl_body[:first_release].rstrip() + (
+            f"\n\nEarlier releases are in [CHANGELOG.md]({REPO_URL}/blob/main/CHANGELOG.md).\n"
+        )
     pages_list.append(Page("changelog", "Changelog", cl_body))
 
     for p in pages_list:

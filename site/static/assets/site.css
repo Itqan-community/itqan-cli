@@ -457,8 +457,7 @@ pre,
 }
 
 .cta-split > .uui-cta__text,
-.cta-split > .codeblock,
-.cta-split > .renames {
+.cta-split > .codeblock {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -473,54 +472,6 @@ pre,
 
 .uui-cta__text > p:not(.uui-cta__desc) {
   color: var(--alpha-white-80);
-}
-
-/* The forest section surface, for the rename notice. */
-.cta-forest {
-  background: var(--bg-section-forest);
-  color: var(--text-white);
-}
-
-.cta-forest .uui-cta__title {
-  color: var(--text-white);
-}
-
-.cta-forest pre {
-  padding: var(--spacing-xl) var(--spacing-2xl);
-  border-radius: var(--radius-sm);
-  background: var(--alpha-white-10);
-  font-size: 13px;
-  line-height: 22px;
-  color: var(--text-white);
-  direction: ltr;
-  text-align: left;
-  overflow-x: auto;
-}
-
-.renames {
-  display: flex;
-  flex-direction: column;
-}
-
-.renames > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-xl);
-  padding-block: var(--spacing-lg);
-  border-block-end: 1px solid var(--alpha-white-20);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  direction: ltr;
-}
-
-.renames > div > span:first-child {
-  color: var(--alpha-white-60);
-  text-decoration: line-through;
-}
-
-.renames > div > span:last-child {
-  color: var(--text-section-forest, var(--text-white));
-  font-weight: 700;
 }
 
 /* Latin code in Arabic rows: written left to right, but kept on the row's start (right) edge. */
