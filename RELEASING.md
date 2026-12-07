@@ -77,10 +77,10 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
      ```bash
      v=0.1.1   # the latest release
-     gh release download "v$v" --pattern "quran-pm-$v-*" --dir /tmp/itqan-bin
-     python3 scripts/npm_packages.py "$v" /tmp/itqan-bin /tmp/itqan-npm
+     gh release download "v$v" --pattern "quran-pm-$v-*" --dir /tmp/qpm-bin
+     python3 scripts/npm_packages.py "$v" /tmp/qpm-bin /tmp/qpm-npm
      npm login
-     for p in /tmp/itqan-npm/cli-* /tmp/itqan-npm/quran-pm; do npm publish "$p" --access public; done
+     for p in /tmp/qpm-npm/cli-* /tmp/qpm-npm/quran-pm; do npm publish "$p" --access public; done
      ```
 
   3. Trust this repository's release workflow for each package (npm 11.10+):
@@ -106,8 +106,8 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
      ```bash
      v=0.2.0   # the latest final release
-     python3 scripts/dart_package.py "$v" /tmp/itqan-dart
-     cd /tmp/itqan-dart && dart pub get && dart pub publish
+     python3 scripts/dart_package.py "$v" /tmp/qpm-dart
+     cd /tmp/qpm-dart && dart pub get && dart pub publish
      ```
 
      If you created the publisher, move the package to it under *Admin* on its pub.dev page.
@@ -142,43 +142,3 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
      bare domain: *Rules → Redirect Rules → Create rule → Redirect from WWW to root* in the zone.
 
   Leave Cloudflare Access off: the site is public.
-
-## Renaming from itqan-cli (one time)
-
-0.10.0 is the first release as quran-pm. Before tagging it, in this order:
-
-1. **Backend:** deploy the backend change that accepts the quran-pm names as well as the itqan
-   ones: `quran-pm/<version>` user agents, the `X-Quran-Pm-Install-Id` / `X-Quran-Pm-Command`
-   headers, and `quran-assets.yaml` / `quran-assets.lock` (with `# quran-pm:columns`) in
-   Dependabot. The Cloudflare Logpush job must also log the `x-quran-pm-install-id` request
-   header, or installs from quran-pm go uncounted in the logs.
-2. **GitHub:** rename the repository `Itqan-community/itqan-cli` to `quran-pm` (Settings →
-   General). GitHub redirects the old URLs, including old release downloads.
-3. **Trusted publishers:** add the new names under the steps above: PyPI pending publisher for
-   `quran-pm` (repository `quran-pm`), npm `npm trust github quran-pm ...` (the `@itqan-community/cli-*`
-   platform packages keep their names, so update their trust entries to repository `quran-pm`),
-   and pub.dev automated publishing for `quran_pm`. New packages can't be trusted before they
-   exist: publish the first npm and pub.dev versions by hand as described above.
-4. **Setup action:** rename `setup-itqan` to `setup-quran-pm` and release a version that
-   downloads `quran-pm-<version>-<platform>` binaries for 0.10.0 and later (and `itqan-*` before
-   that), puts `quran-pm`, `quran` and `itqan` on the `PATH`, takes `QURAN_PM_*` inputs and variables
-   (still reading `ITQAN_*`), runs `quran-pm install`, and moves the `v1` tag. `quran-pm autoupdate`
-   writes workflows that use `setup-quran-pm@v1`.
-5. **Tag** `v0.10.0` as usual.
-
-After quran-pm 0.10.0 is on every registry:
-
-6. **Old packages:** publish the last releases in [`legacy/`](legacy/) by hand. Each installs
-   quran-pm and keeps an `itqan` command that prints a rename notice.
-
-   ```bash
-   (cd legacy/pypi && uv build && uv publish)      # PyPI itqan-cli 0.10.0
-   (cd legacy/npm && npm publish)                  # npm itqan-cli 0.10.0
-   (cd legacy/dart && dart pub publish)            # pub.dev itqan_cli 0.10.0
-   npm deprecate itqan-cli "Renamed to quran-pm: npm install quran-pm"
-   ```
-
-   On pub.dev, mark `itqan_cli` as discontinued, replaced by `quran_pm` (package Admin page).
-7. **Homebrew:** in `Itqan-community/homebrew-tap`, delete `Formula/itqan.rb` and add
-   `formula_renames.json` with `{"itqan": "quran-pm"}`, so `brew upgrade` moves people to
-   `quran-pm` (which also links `itqan`).
