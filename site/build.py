@@ -2,8 +2,8 @@
 
 The landing pages come from ``site/templates``; the docs come from the repository's README.md (one
 page per ``##`` section) and CHANGELOG.md, so the site never drifts from them. Every link between
-pages is relative, so the output works at https://quran-pm.dev/ and at a Cloudflare Pages preview
-URL alike.
+pages is relative, so the output works at https://quran-pm.dev/ and at a Cloudflare preview URL
+alike.
 
     uv run --group site python site/build.py            # writes site/dist
     uv run --group site python site/build.py --out _site
