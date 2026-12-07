@@ -10,6 +10,8 @@ from quran_pm.main import cli
 
 WORKFLOW = Path(".github/workflows/update-quran-assets.yml")
 MANIFEST = "schema_version: 1\nassets: {}\n"
+# Every install step writes the pull request body outside the checkout.
+BODY = " --changelog-file '${{ runner.temp }}/quran-pm-pr-body.md'"
 
 
 @pytest.fixture
@@ -53,10 +55,12 @@ def test_writes_the_workflow_at_the_repository_root(repo):
         "peter-evans/create-pull-request",
     ]
     install = _install_step(repo)
-    assert install["run"] == "quran-pm install --force"
+    assert install["run"] == "quran-pm install --force" + BODY
     assert "working-directory" not in install
     assert install["env"] == {"QURAN_PM_API_KEY": "${{ secrets.QURAN_PM_API_KEY || secrets.ITQAN_API_KEY }}"}
     assert steps[-1]["with"]["branch"] == "quran-pm/update-assets"
+    assert steps[-1]["with"]["body-path"] == "${{ runner.temp }}/quran-pm-pr-body.md"
+    assert "body" not in steps[-1]["with"]
 
 
 def test_refuses_to_overwrite_without_force(repo):
@@ -93,7 +97,7 @@ def test_runs_from_the_current_subfolder(repo, monkeypatch):
     assert result.exit_code == 0, result.output
     install = _install_step(repo)
     assert install["working-directory"] == "apps/my app"
-    assert install["run"] == "quran-pm install --force"
+    assert install["run"] == "quran-pm install --force" + BODY
 
 
 def test_passes_non_default_manifest_and_lockfile(repo):
@@ -103,7 +107,7 @@ def test_passes_non_default_manifest_and_lockfile(repo):
     result = _run("-m", "config/assets.yaml", "-l", str(repo / "config" / "assets lock"))
 
     assert result.exit_code == 0, result.output
-    assert _install_step(repo)["run"] == "quran-pm install --force -m config/assets.yaml -l 'config/assets lock'"
+    assert _install_step(repo)["run"] == "quran-pm install --force -m config/assets.yaml -l 'config/assets lock'" + BODY
 
 
 def test_rejects_a_manifest_outside_the_repository(repo, tmp_path_factory):
@@ -120,15 +124,15 @@ def test_adds_flutter_in_a_flutter_project(repo):
     (repo / "pubspec.yaml").write_text("name: app\nflutter:\n  uses-material-design: true\n")
 
     assert _run().exit_code == 0
-    assert _install_step(repo)["run"] == "quran-pm install --force --flutter"
+    assert _install_step(repo)["run"] == "quran-pm install --force --flutter" + BODY
 
     assert _run("--force", "--no-flutter").exit_code == 0
-    assert _install_step(repo)["run"] == "quran-pm install --force"
+    assert _install_step(repo)["run"] == "quran-pm install --force" + BODY
 
 
 def test_flutter_flag_without_a_pubspec(repo):
     assert _run("--flutter").exit_code == 0
-    assert _install_step(repo)["run"] == "quran-pm install --force --flutter"
+    assert _install_step(repo)["run"] == "quran-pm install --force --flutter" + BODY
 
 
 def test_custom_schedule(repo):

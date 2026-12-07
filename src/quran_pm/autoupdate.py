@@ -2,7 +2,8 @@
 
 The workflow runs `quran-pm install --force` on a schedule, from the same folder and with the same
 manifest and lockfile options the user would use locally, and hands any lockfile change to
-peter-evans/create-pull-request, which opens the pull request or updates the open one.
+peter-evans/create-pull-request, which opens the pull request or updates the open one. The pull
+request's body lists the updates with their release notes, from `install --changelog-file`.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ WORKFLOW_FILE = "update-quran-assets.yml"
 # Written by itqan-cli; `quran-pm autoupdate --force` replaces it with WORKFLOW_FILE.
 OLD_WORKFLOW_FILE = "update-itqan-assets.yml"
 PR_BRANCH = "quran-pm/update-assets"
+# The pull request body `install --changelog-file` writes, outside the checkout so it isn't committed.
+PR_BODY_FILE = "${{ runner.temp }}/quran-pm-pr-body.md"
 
 _CRON_FIELD_RE = re.compile(r"^[0-9A-Za-z*/,\-]+$")
 
@@ -60,9 +63,8 @@ def render_workflow(*, install_args: list[str], working_directory: str, schedule
     ``install_args`` follow `quran-pm install`, ``working_directory`` is the folder (relative to the
     repository root) the command runs in, "." for the root.
     """
-    command = shlex.join(["quran-pm", "install", *install_args])
+    command = shlex.join(["quran-pm", "install", *install_args, "--changelog-file", PR_BODY_FILE])
     workdir = "" if working_directory == "." else f"        working-directory: {_quote(working_directory)}\n"
-    body = f"`{command}` found newer versions allowed by the manifest."
     return f"""\
 # Written by `quran-pm autoupdate`. Runs `quran-pm install --force` on a schedule and opens a pull
 # request (or updates the open one) when that picks newer versions allowed by the manifest.
@@ -92,5 +94,5 @@ jobs:
           branch: {PR_BRANCH}
           commit-message: "chore: update Quran assets"
           title: "Update Quran assets"
-          body: {_quote(body)}
+          body-path: {_quote(PR_BODY_FILE)}
 """
