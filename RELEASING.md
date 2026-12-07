@@ -118,31 +118,27 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
-- **Website** (https://quran-pm.dev): the `Website` workflow builds [site/](site/README.md) and
-  deploys it to the Cloudflare Pages project `quran-pm` with Wrangler: production from `main`, and
-  a preview at `<branch>.quran-pm.pages.dev` for each pull request from this repository. Releases
-  don't touch it; it redeploys whenever `README.md`, `CHANGELOG.md` or `site/` change on `main`.
-  To set it up, in the Cloudflare account that holds the `quran-pm.dev` zone:
-  1. Create the project: *Workers & Pages → Create → Pages → Upload assets* (Direct Upload, not
-     *Connect to Git*), name it `quran-pm`, and upload any placeholder folder (the workflow
-     replaces it). Its production branch must be `main`, so check *Settings → Builds* once.
-     Or with Wrangler:
+- **Website** (https://quran-pm.dev): the Cloudflare Pages project `quran-pm` builds
+  [site/](site/README.md) from this repository itself: production from `main`, and a preview
+  (linked in a comment on the pull request) for every other branch. Releases don't touch it; it
+  rebuilds whenever `README.md`, `CHANGELOG.md` or `site/` change. The site's build and links are
+  tested by `tests/test_site.py` in CI. To set it up, in the Cloudflare account that holds the
+  `quran-pm.dev` zone:
+  1. *Workers & Pages → Create application → From Git repository* (or the Pages flow's *Import an
+     existing Git repository*), pick `Itqan-community/quran-pm`, and name the project `quran-pm`.
+  2. Build settings:
 
-     ```bash
-     npx wrangler pages project create quran-pm --production-branch=main
-     ```
+     | Setting | Value |
+     |---|---|
+     | Production branch | `main` |
+     | Framework preset | None |
+     | Build command | `pip install uv && uv run --only-group site python site/build.py --out _site` |
+     | Build output directory | `_site` |
+     | Root directory | (empty) |
 
-  2. Create an API token: *My Profile → API Tokens → Create Token → Custom token* with the one
-     permission *Account → Cloudflare Pages → Edit*, limited to this account. Then store it and
-     the account ID (on the account's *Workers & Pages* overview page) in the repository:
-
-     ```bash
-     gh secret set CLOUDFLARE_API_TOKEN --repo Itqan-community/quran-pm
-     gh secret set CLOUDFLARE_ACCOUNT_ID --repo Itqan-community/quran-pm
-     ```
-
-  3. Run the workflow once (*Actions → Website → Run workflow* on `main`), so the project has a
-     production deployment.
+     Then *Save and Deploy*.
+  3. So other changes don't rebuild it: *Settings → Build → Build watch paths*, include
+     `site/*`, `README.md` and `CHANGELOG.md`.
   4. Add the domains: in the project, *Custom domains → Set up a custom domain*, enter
      `quran-pm.dev`, then again for `www.quran-pm.dev`. With the zone in the same account,
      Cloudflare adds the DNS records and the certificate itself. Remove any older `A`/`AAAA`/`CNAME`
