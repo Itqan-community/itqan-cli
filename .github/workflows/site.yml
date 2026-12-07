@@ -39,6 +39,18 @@ jobs:
           cache-suffix: site
       - name: Build
         run: uv run --only-group site python site/build.py --out _site
+      # main goes live; a pull request uploads a version that only its preview URL serves.
+      - name: Choose the Wrangler command
+        id: command
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.number }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            echo "command=versions upload --message \"PR #$PR $GITHUB_SHA\"" >> "$GITHUB_OUTPUT"
+          else
+            echo "command=deploy" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy
         id: deploy
         # GitHub gives fork pull requests no secrets, so they only build.
@@ -47,8 +59,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # main goes live; a pull request uploads a version that only its preview URL serves.
-          command: ${{ github.event_name == 'pull_request' && format('versions upload --message "PR #{0} {1}"', github.event.number, github.sha) || 'deploy' }}
+          command: ${{ steps.command.outputs.command }}
       - name: Summary
         if: steps.deploy.outcome == 'success'
         env:
