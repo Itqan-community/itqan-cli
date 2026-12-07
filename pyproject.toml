@@ -37,7 +37,7 @@ quran-pm = "quran_pm.main:cli"
 quran = "quran_pm.main:cli"
 
 [project.urls]
-Homepage = "https://github.com/Itqan-community/quran-pm"
+Homepage = "https://quran-pm.dev"
 Repository = "https://github.com/Itqan-community/quran-pm"
 Issues = "https://github.com/Itqan-community/quran-pm/issues"
 "Manifest format" = "https://github.com/Itqan-community/cms-backend/blob/main/docs/ASSET_MANIFEST.md"

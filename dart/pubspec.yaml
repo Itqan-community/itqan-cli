@@ -4,7 +4,7 @@ description: >-
   translations, fonts) in Dart and Flutter projects. Runs the standalone quran-pm binary; no Python needed.
 # Set on each release by scripts/dart_package.py, to the CLI version it runs.
 version: 0.0.0-dev
-homepage: https://github.com/Itqan-community/quran-pm
+homepage: https://quran-pm.dev
 repository: https://github.com/Itqan-community/quran-pm/tree/main/dart
 issue_tracker: https://github.com/Itqan-community/quran-pm/issues
 topics: [quran, flutter, assets, cli]

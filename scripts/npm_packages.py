@@ -53,7 +53,7 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
     common = {
         "version": semver,
         "license": "MIT",
-        "homepage": "https://github.com/Itqan-community/quran-pm",
+        "homepage": "https://quran-pm.dev",
         "repository": REPOSITORY,
     }
     folders = []
