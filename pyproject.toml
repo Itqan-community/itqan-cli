@@ -10,7 +10,7 @@ authors = [
     { name = "Hassaan Alansary", email = "hassaanalansary@yahoo.com" },
     { name = "Itqan" },
 ]
-keywords = ["quran-pm", "itqan", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "package-manager", "cli"]
+keywords = ["quran-pm", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "package-manager", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -68,7 +68,7 @@ packages = ["src/quran_pm"]
 [tool.hatch.build.targets.sdist]
 # The source archive is for building and testing the package, not for
 # developing it: leave out CI, editor and lock files.
-exclude = [".github", ".pre-commit-config.yaml", "uv.lock", ".idea", "legacy"]
+exclude = [".github", ".pre-commit-config.yaml", "uv.lock", ".idea"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
