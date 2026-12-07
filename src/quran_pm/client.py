@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 import requests
 
+from quran_pm.changelog import Change, EntryNotes, VersionNotes
 from quran_pm.columns_comment import PackageColumn, PackageStructure
 from quran_pm.exceptions import RegistryApiError
 from quran_pm.usage import usage_headers
@@ -381,6 +382,54 @@ class RegistryClient:
             )
         except (ValueError, KeyError, TypeError) as exc:
             raise RegistryApiError(f"Failed to parse access request response: {exc}") from exc
+
+    def changelog(self, changes: list[Change]) -> dict[str, EntryNotes]:
+        """Call POST /packages/changelog/ for the release notes of each update, keyed by entry name.
+
+        Raises:
+            RegistryApiError on any failure, including a registry that predates the endpoint (404/405).
+        """
+        entries = []
+        for change in changes:
+            entry: dict[str, str] = {"name": change.entry_name, "slug": change.slug, "to_version": change.new_version}
+            if change.language:
+                entry["language"] = change.language
+            if change.old_version:
+                entry["from_version"] = change.old_version
+            entries.append(entry)
+        try:
+            response = self.session.post(
+                f"{self.base_url}/packages/changelog/",
+                json={"entries": entries},
+                headers=self._headers(),
+                timeout=self.timeout,
+            )
+        except requests.RequestException as exc:
+            raise RegistryApiError(f"Failed to connect to package registry at {self.base_url}: {exc}") from exc
+        if response.status_code != 200:
+            raise RegistryApiError(
+                f"Release notes request failed with status {response.status_code}{_error_detail(response)}",
+                status_code=response.status_code,
+            )
+        try:
+            return {
+                item["name"]: EntryNotes(
+                    name=item["name"],
+                    url=item.get("url"),
+                    versions=[
+                        VersionNotes(
+                            version=v["version"],
+                            summary_en=v.get("summary_en") or "",
+                            summary_ar=v.get("summary_ar") or "",
+                            withdrawn=bool(v.get("withdrawn")),
+                        )
+                        for v in item["versions"]
+                    ],
+                )
+                for item in response.json()["results"]
+            }
+        except (ValueError, KeyError, TypeError) as exc:
+            raise RegistryApiError(f"Failed to parse release notes response: {exc}") from exc
 
     def resolve_manifest(self, assets: dict[str, str | dict[str, str]]) -> list[ResolvedAssetPayload]:
         """Call POST /packages/resolve/manifest/ to resolve manifest constraints.
