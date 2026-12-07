@@ -1,30 +1,19 @@
 ## v0.10.0 (2026-12-07)
 
-itqan-cli is now **quran-pm**, the Quran package manager. Install it as `quran-pm` from PyPI, npm
+The first release as **quran-pm**, the Quran package manager. Install it as `quran-pm` from PyPI, npm
 (`npx quran-pm`), pub.dev (`quran_pm`) and Homebrew (`brew install itqan-community/tap/quran-pm`).
-Everything that worked under the old names keeps working.
 
 ### Feat
 
-- The command is `quran-pm`, with `quran` as a shorter alias. The last `itqan-cli` releases on PyPI,
-  npm and pub.dev install quran-pm and keep an `itqan` command that prints a one-line note about the
-  new name; Homebrew links `itqan` too.
-- New names for files and variables: `quran-assets.yaml` / `quran-assets.lock`,
-  `QURAN_PM_API_KEY`, `QURAN_PM_REGISTRY_URL`, `QURAN_PM_CONFIG_DIR`, `QURAN_PM_NO_TELEMETRY`,
-  the `quran-pm` config folder, the `.quran-pm/` marker folder and `# quran-pm:` comments. The old
-  `itqan-*` files, `ITQAN_*` variables, `itqan` folder and `# itqan:` comments are still read, and
-  a project that still has `itqan-assets.yaml` keeps getting `# itqan:` comments, so teammates on an
-  older itqan-cli aren't broken. A saved login and install ID carry over.
-- `quran-pm migrate` moves a project to the new names: it renames the manifest, lockfile, marker
-  folder and update workflow (with `git mv` when tracked), rewrites the comment markers in the
-  manifest and `pubspec.yaml`, and lists other files that still name the old ones. `--dry-run` shows
-  the plan; it asks before changing anything (`--yes` skips the question).
+- The command is `quran-pm`, with `quran` as a shorter alias.
+- Projects use `quran-assets.yaml` and `quran-assets.lock`, settings use `QURAN_PM_API_KEY`,
+  `QURAN_PM_REGISTRY_URL`, `QURAN_PM_CONFIG_DIR` and `QURAN_PM_NO_TELEMETRY`, and keys are saved in
+  the `quran-pm` config folder. Projects and settings from earlier versions keep working;
+  [MIGRATING.md](MIGRATING.md) explains how to move them over, and `quran-pm migrate` does it.
 - `quran-pm autoupdate` writes `.github/workflows/update-quran-assets.yml`, which uses
   `itqan-community/setup-quran-pm@v1`, opens PRs from `quran-pm/update-assets` and reads the
-  `QURAN_PM_API_KEY` secret, falling back to `ITQAN_API_KEY`. It replaces an existing
-  `update-itqan-assets.yml`.
-- The Dart launcher reads `QURAN_PM_CACHE_DIR` and `QURAN_PM_DOWNLOAD_URL`, falling back to the
-  `ITQAN_` names.
+  `QURAN_PM_API_KEY` secret.
+- The Dart launcher reads `QURAN_PM_CACHE_DIR` and `QURAN_PM_DOWNLOAD_URL`.
 - A website at https://quran-pm.dev, in Arabic and English, with the docs built from this README and
   changelog.
 
