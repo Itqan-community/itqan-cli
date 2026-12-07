@@ -100,7 +100,7 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
   [automated publishing](https://dart.dev/tools/pub/automated-publishing), so no token is stored.
   Pre-releases are skipped: pub.dev needs the tag to read `v<pub version>`, and `v0.2.0rc1` isn't
   `v0.2.0-rc.1`. As with npm, the first version has to be published by hand:
-  1. Optionally, create a [verified publisher](https://pub.dev/create-publisher) for `itqan.dev`
+  1. Optionally, create a [verified publisher](https://pub.dev/create-publisher) for `quran-pm.dev`
      (needs a DNS TXT record on the domain), so the package shows as published by it.
   2. Build the package from the latest final release and publish it:
 
