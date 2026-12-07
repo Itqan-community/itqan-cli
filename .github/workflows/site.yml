@@ -1,0 +1,61 @@
+name: Website
+
+# Builds https://quran-pm.dev from site/, README.md and CHANGELOG.md and deploys it as the
+# static-assets Worker in wrangler.jsonc: production on every push to main that touches them, and a
+# preview version (its URL in the job summary) for each pull request from this repository.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "wrangler.jsonc"
+      - ".github/workflows/site.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "wrangler.jsonc"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0  # no moving major tags since v8
+        with:
+          cache-suffix: site
+      - name: Build
+        run: uv run --only-group site python site/build.py --out _site
+      - name: Deploy
+        id: deploy
+        # GitHub gives fork pull requests no secrets, so they only build.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # main goes live; a pull request uploads a version that only its preview URL serves.
+          command: ${{ github.event_name == 'pull_request' && format('versions upload --message "PR #{0} {1}"', github.event.number, github.sha) || 'deploy' }}
+      - name: Summary
+        if: steps.deploy.outcome == 'success'
+        env:
+          OUTPUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          {
+            echo '```'
+            echo "$OUTPUT" | grep -E 'https://|Version ID|Deployed' || echo "$OUTPUT" | tail -20
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

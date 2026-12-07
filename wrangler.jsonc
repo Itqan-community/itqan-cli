@@ -1,6 +1,6 @@
-// The quran-pm website (https://quran-pm.dev) as a static-assets Worker. Cloudflare Workers Builds
-// runs the build command in RELEASING.md ("Website"), then `npx wrangler deploy` on main and
-// `npx wrangler versions upload` (a preview URL) on other branches.
+// The quran-pm website (https://quran-pm.dev) as a static-assets Worker. The Website workflow
+// (.github/workflows/site.yml) builds site/ into _site, then runs `wrangler deploy` on main and
+// `wrangler versions upload` (a preview URL) on pull requests.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quran-pm",

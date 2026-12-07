@@ -118,32 +118,28 @@ quran-pm` skips them unless asked for explicitly: `pipx install quran-pm==0.2.0r
 
   If the job fails, the release is still out everywhere else; fix the cause and re-run the job.
   It skips a version that's already published.
-- **Website** (https://quran-pm.dev): the Cloudflare Worker `quran-pm` serves
-  [site/](site/README.md) as static assets ([`wrangler.jsonc`](wrangler.jsonc)). Cloudflare
-  Workers Builds builds it from this repository: `main` deploys to production, and every other
-  branch uploads a preview version, linked in a comment on its pull request. Releases don't touch
-  it. The site's build and links are tested by `tests/test_site.py` in CI. To set it up, in the
-  Cloudflare account that holds the `quran-pm.dev` zone:
-  1. *Workers & Pages → Create application → From Git repository*, pick `Itqan-community/quran-pm`.
-     If it isn't listed, give the *Cloudflare Workers and Pages* GitHub app access to the repo.
-  2. Settings:
+- **Website** (https://quran-pm.dev): the `Website` workflow builds [site/](site/README.md) and
+  deploys it with Wrangler as the static-assets Worker `quran-pm` ([`wrangler.jsonc`](wrangler.jsonc)):
+  production on every push to `main` that changes `README.md`, `CHANGELOG.md`, `site/` or
+  `wrangler.jsonc`, and a preview version for each pull request from this repository (its URL is
+  in the job summary). Releases don't touch it. Nothing has to be created in Cloudflare first: the
+  first deploy creates the Worker and attaches `quran-pm.dev` and `www.quran-pm.dev` (the `routes`
+  in `wrangler.jsonc`), with their DNS records and certificate. To set it up:
+  1. In the Cloudflare account that holds the `quran-pm.dev` zone, create an API token:
+     *My Profile → API Tokens → Create Token → Edit Cloudflare Workers* template. Under *Account
+     Resources* pick that account, under *Zone Resources* pick `quran-pm.dev`, and add the
+     permission *Zone → DNS → Edit* (for the custom domains' records).
+  2. Store it and the account ID (on the account's *Workers & Pages* overview page):
 
-     | Setting | Value |
-     |---|---|
-     | Project name | `quran-pm` (must match `name` in `wrangler.jsonc`) |
-     | Build command | `pip install uv && uv run --only-group site python site/build.py --out _site` |
-     | Deploy command | `npx wrangler deploy` |
-     | Non-production branch deploy command | `npx wrangler versions upload` |
-     | Path | `/` |
+     ```bash
+     gh secret set CLOUDFLARE_API_TOKEN --repo Itqan-community/quran-pm
+     gh secret set CLOUDFLARE_ACCOUNT_ID --repo Itqan-community/quran-pm
+     ```
 
-     Under *Advanced*, tick *Builds for non-production branches*. Then *Deploy*.
-  3. So other changes don't rebuild it: *Settings → Build → Build watch paths*, include `site/*`,
-     `README.md`, `CHANGELOG.md` and `wrangler.jsonc`.
-  4. The first production deploy attaches `quran-pm.dev` and `www.quran-pm.dev` (the `routes` in
-     `wrangler.jsonc`) and creates their DNS records and certificate. Remove any older
-     `A`/`AAAA`/`CNAME` records for those names first, or the deploy stops on a conflict.
-  5. Send `www` to the bare domain: *Rules → Redirect Rules → Create rule → Redirect from WWW to
-     root* in the `quran-pm.dev` zone.
+  3. Remove any existing `A`/`AAAA`/`CNAME` records for `quran-pm.dev` and `www.quran-pm.dev`, or
+     the first deploy stops on a conflict.
+  4. After the first deploy from `main` (or *Actions → Website → Run workflow*), send `www` to the
+     bare domain: *Rules → Redirect Rules → Create rule → Redirect from WWW to root* in the zone.
 
   Leave Cloudflare Access off: the site is public.
 
