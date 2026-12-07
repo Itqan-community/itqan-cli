@@ -2,8 +2,8 @@
 
 The landing pages come from ``site/templates``; the docs come from the repository's README.md (one
 page per ``##`` section) and CHANGELOG.md, so the site never drifts from them. Every link between
-pages is relative, so the output works at https://quran-pm.dev/ and under a project path such
-as https://itqan-community.github.io/quran-pm/ alike.
+pages is relative, so the output works at https://quran-pm.dev/ and at a Cloudflare Pages preview
+URL alike.
 
     uv run --group site python site/build.py            # writes site/dist
     uv run --group site python site/build.py --out _site
@@ -576,7 +576,6 @@ def build(out: Path) -> list[str]:
     build_home(out, "ar", "")
     build_home(out, "en", "en/")
     paths = ["", "en/"] + build_docs(out)
-    (out / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8")
     today = dt.date.today().isoformat()
     urls = "".join(f"<url><loc>{BASE_URL + p}</loc><lastmod>{today}</lastmod></url>" for p in paths)
     write(

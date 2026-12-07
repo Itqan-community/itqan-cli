@@ -10,7 +10,7 @@ docs (`/docs/`), which are built from the repository's `README.md` (one page per
 | `templates/home.ar.html`, `templates/home.en.html` | The home pages: title, `---`, description, `---`, body. `{{root}}` is the relative path to the site root |
 | `ds/` | A copy of [ITQAN DS](https://claude.ai/artifact/ABbKrpG6j9jYxPAcg3KuYD): its component styles (`bundle.css`), its tokens (`tokens.json`, turned into `assets/ds/tokens.css` by the build) and the icons the site uses (`icons.json`, rendered from its `Icon` component) |
 | `static/` | Copied as-is: the page layout (`assets/site.css`), JavaScript, the favicon, `robots.txt` |
-| `../.github/workflows/site.yml` | Builds on pull requests, deploys to GitHub Pages from `main` |
+| `../.github/workflows/site.yml` | Deploys to Cloudflare Pages: production from `main`, a preview for each pull request |
 
 Build and look at it locally:
 
