@@ -98,7 +98,7 @@ def build(version: str, binaries: Path, out: Path) -> list[Path]:
             "name": "quran-pm",
             "description": "quran-pm, the Quran package manager: install and pin Quranic assets from Itqan's Fanar registry in your project.",
             **common,
-            "keywords": ["quran-pm", "itqan", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "cli"],
+            "keywords": ["quran-pm", "fanar", "quran", "quranic", "tafsir", "mushaf", "assets", "cli"],
             "bin": {"quran-pm": "bin/quran-pm.js", "quran": "bin/quran-pm.js"},
             "files": ["bin"],
             "engines": {"node": ">=18"},
