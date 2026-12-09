@@ -767,6 +767,14 @@ def _add_to_manifest(
     "--language", "-L", default=None, help="Language to add, such as `en`. Default: each asset's source language."
 )
 @click.option(
+    "--format",
+    "-F",
+    "file_format",
+    default=None,
+    help="File format to install, such as `json` or `sqlite` (`quran-pm browse` lists each asset's). "
+    "Default: the file as published (CSV for translations and tafsirs).",
+)
+@click.option(
     "--install/--no-install",
     default=True,
     show_default=True,
@@ -804,6 +812,7 @@ def _add_to_manifest(
 def add_command(
     specs: tuple[str, ...],
     language: str | None,
+    file_format: str | None,
     install: bool,
     manifest_path: str,
     lockfile_path: str,
@@ -815,8 +824,8 @@ def add_command(
     ASSET is the asset's name in the catalog, as `quran-pm browse` shows it. Add
     @RANGE to choose which versions it accepts, as in `tafsir-jalalayn@~2.1`;
     without it, the entry accepts the newest version and later compatible ones
-    (`^`). An asset already in the manifest gets the new range. The manifest is
-    created if missing.
+    (`^`). An asset already in the manifest gets the new range, and the new
+    format with --format. The manifest is created if missing.
     """
     m_path = Path(manifest_path)
     api_key = _api_key(api_key, registry_url)
@@ -828,6 +837,7 @@ def add_command(
 
         picks: list[tuple[CatalogPackage, CatalogLanguage]] = []
         constraints: dict[tuple[str, str], str] = {}
+        formats: dict[str, str] = {}
         blocked: list[CatalogPackage] = []
         changed: list[str] = []
         for slug, constraint in requested:
@@ -836,15 +846,25 @@ def add_command(
                 blocked.append(package)
                 continue
             rendition = add.pick_language(package, language)
+            wanted_format = add.pick_format(package, file_format) if file_format is not None else None
             existing = add.existing_entry(manifest, package, rendition)
             if existing is None:
                 picks.append((package, rendition))
                 if constraint:
                     constraints[(package.slug, rendition.language)] = constraint
-            elif constraint and manifest.assets[existing].version != constraint:
+                if wanted_format:
+                    formats[package.slug] = wanted_format
+                continue
+            updated = False
+            if constraint and manifest.assets[existing].version != constraint:
                 content = add.set_entry_version(content, existing, constraint)
                 changed.append(f"{existing} → {constraint}")
-            else:
+                updated = True
+            if wanted_format and manifest.assets[existing].format != wanted_format:
+                content = add.set_entry_format(content, existing, wanted_format)
+                changed.append(f"{existing} → {wanted_format}")
+                updated = True
+            if not updated:
                 click.echo(f"{existing} is already in {m_path.name}.")
         if blocked:
             slugs = ", ".join(package.slug for package in blocked)
@@ -857,7 +877,11 @@ def add_command(
         for warning in warnings:
             click.echo(f"Warning: {warning}", err=True)
         entries = [
-            dataclasses.replace(entry, constraint=constraints.get((entry.package.slug, entry.language.language)))
+            dataclasses.replace(
+                entry,
+                constraint=constraints.get((entry.package.slug, entry.language.language)),
+                format=formats.get(entry.package.slug),
+            )
             for entry in entries
         ]
         if entries:

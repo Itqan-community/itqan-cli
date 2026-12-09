@@ -73,15 +73,18 @@ def entry_lines(
     language: str | None = None,
     indent: str = "  ",
     constraint: str | None = None,
+    file_format: str | None = None,
 ) -> list[str]:
     """One manifest entry under `assets:`, constrained to ``^version`` unless
-    ``constraint`` is given; ``indent`` is the entry key's indentation, and its
-    fields go one level deeper."""
+    ``constraint`` is given, in ``file_format`` when given; ``indent`` is the entry
+    key's indentation, and its fields go one level deeper."""
     lines = [f"{indent}{_quote(name)}:"]
     if asset is not None:
         lines.append(f"{indent * 2}asset: {_quote(asset)}")
     if language is not None:
         lines.append(f"{indent * 2}language: {_quote(language)}")
+    if file_format is not None:
+        lines.append(f"{indent * 2}format: {_quote(file_format)}")
     lines.append(f"{indent * 2}version: {_quote(constraint or _constraint(version))}")
     return lines
 

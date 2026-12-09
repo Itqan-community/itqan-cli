@@ -73,6 +73,9 @@ class CatalogPackage:
     # Recitations: the finest timing they have (ayah | word | sentence); None without
     # timings, for other categories, or from a registry that predates it.
     timing_level: str | None = None
+    # File formats an entry can ask for with `format`, the default first; empty
+    # when the asset comes only as uploaded, or from a registry that predates formats.
+    formats: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -322,6 +325,7 @@ class RegistryClient:
                     access_request_url=item.get("access_request_url"),
                     tags=tuple(tag_item["slug"] for tag_item in item.get("tags") or ()),
                     timing_level=item.get("timing_level"),
+                    formats=tuple(str(fmt) for fmt in item.get("formats") or ()),
                     languages=tuple(
                         CatalogLanguage(
                             language=lang["language"],

@@ -52,6 +52,20 @@ def pick_language(package: CatalogPackage, language: str | None) -> CatalogLangu
     raise QuranPmError(f"{package.slug} is not available in {language or 'any language'}; it has: {available}.")
 
 
+def pick_format(package: CatalogPackage, file_format: str) -> str:
+    """``file_format`` lower-cased, when the asset comes in it.
+
+    Raises:
+        QuranPmError when the catalog doesn't list it for the asset.
+    """
+    normalized = file_format.strip().lower()
+    if normalized in package.formats:
+        return normalized
+    if package.formats:
+        raise QuranPmError(f"{package.slug} is available as {', '.join(package.formats)}, not {file_format}.")
+    raise QuranPmError(f"{package.slug} comes only in its uploaded format; leave out --format.")
+
+
 def existing_entry(manifest: AssetManifest | None, package: CatalogPackage, language: CatalogLanguage) -> str | None:
     """The name of the manifest entry that already installs this language of the package."""
     if manifest is None:
@@ -65,6 +79,51 @@ def existing_entry(manifest: AssetManifest | None, package: CatalogPackage, lang
 
 
 _VERSION_LINE = re.compile(r"^(?P<indent>[ \t]+)version[ \t]*:.*$")
+_FORMAT_LINE = re.compile(r"^(?P<indent>[ \t]+)format[ \t]*:.*$")
+
+
+def _entry_body(lines: list[str], name: str) -> range:
+    """The line numbers of entry ``name``'s fields (comments and blank lines included).
+
+    Raises:
+        ManifestError when the entry can't be found.
+    """
+    key = re.compile(rf"^(?P<indent>[ \t]+)(\"{re.escape(name)}\"|'{re.escape(name)}'|{re.escape(name)})[ \t]*:")
+    start = next((i for i, line in enumerate(lines) if key.match(line)), None)
+    if start is None:
+        raise ManifestError(f"Could not find the {name!r} entry to update.")
+    key_indent = len(key.match(lines[start]).group("indent"))
+    end = start + 1
+    for i in range(start + 1, len(lines)):
+        line = lines[i]
+        if line.strip() and not line.lstrip().startswith("#") and len(line) - len(line.lstrip()) <= key_indent:
+            break  # the next entry or key
+        end = i + 1
+    return range(start + 1, end)
+
+
+def set_entry_format(content: str, name: str, file_format: str) -> str:
+    """``content`` with entry ``name``'s `format:` set to ``file_format``, added
+    above its `version:` line when it has none; every other line is kept.
+
+    Raises:
+        ManifestError when the entry can't be found or the result is invalid.
+    """
+    lines = content.splitlines()
+    body = _entry_body(lines, name)
+    line = f'format: "{file_format}"'
+    existing = next((i for i in body if _FORMAT_LINE.match(lines[i])), None)
+    if existing is not None:
+        lines[existing] = _FORMAT_LINE.match(lines[existing]).group("indent") + line
+    else:
+        version = next((i for i in body if _VERSION_LINE.match(lines[i])), None)
+        if version is None:
+            raise ManifestError(f"The {name!r} entry has no `version:` line to put `format:` next to.")
+        lines.insert(version, _VERSION_LINE.match(lines[version]).group("indent") + line)
+    updated = "\n".join(lines) + "\n"
+    if parse_manifest_content(updated.encode("utf-8")).assets[name].format != file_format:
+        raise ManifestError(f"Could not update the {name!r} entry's format.")
+    return updated
 
 
 def set_entry_version(content: str, name: str, constraint: str) -> str:
