@@ -35,6 +35,9 @@ class ResolvedAssetPayload:
     # Translations / tafsirs: the resolved version's CSV layout. None from other
     # categories and from registries that predate it.
     structure: PackageStructure | None = None
+    # The file format download_url serves, as requested (json, sqlite, ...); None
+    # for the file as stored.
+    format: str | None = None
 
     @property
     def entry_name(self) -> str:
@@ -70,6 +73,9 @@ class CatalogPackage:
     # Recitations: the finest timing they have (ayah | word | sentence); None without
     # timings, for other categories, or from a registry that predates it.
     timing_level: str | None = None
+    # File formats an entry can ask for with `format`, the default first; empty
+    # when the asset comes only as uploaded, or from a registry that predates formats.
+    formats: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +164,26 @@ VERSION_CONSTRAINT_ERRORS = frozenset(
         "category_not_installable",
     }
 )
+
+
+FORMAT_NOT_AVAILABLE = "format_not_available"
+
+
+def _check_formats(assets: dict[str, str | dict[str, str]], results: list) -> None:
+    """Fail when the registry answered an entry that asked for a format without
+    serving it: a registry that predates formats ignores the field and would hand
+    back the stored file instead."""
+    for item in results:
+        name = item.get("name") or item["slug"]
+        request = assets.get(name)
+        wanted = request.get("format") if isinstance(request, dict) else None
+        if wanted is None:
+            continue
+        served = item.get("format")
+        if not isinstance(served, str) or served.lower() != wanted.lower():
+            raise RegistryApiError(
+                f"The registry did not serve {name} as {wanted}; it may be too old to support `format`."
+            )
 
 
 def _raise_if_invalid_key(response: requests.Response) -> None:
@@ -299,6 +325,7 @@ class RegistryClient:
                     access_request_url=item.get("access_request_url"),
                     tags=tuple(tag_item["slug"] for tag_item in item.get("tags") or ()),
                     timing_level=item.get("timing_level"),
+                    formats=tuple(str(fmt) for fmt in item.get("formats") or ()),
                     languages=tuple(
                         CatalogLanguage(
                             language=lang["language"],
@@ -478,6 +505,7 @@ class RegistryClient:
                         f"Registry resolved {len(returned_slugs)} of {len(requested_slugs)} requested assets. "
                         f"Missing: {', '.join(sorted(missing))}"
                     )
+                _check_formats(assets, results_raw)
                 return [
                     ResolvedAssetPayload(
                         slug=item["slug"],
@@ -494,6 +522,7 @@ class RegistryClient:
                         latest_version=item.get("latest_version"),
                         latest_in_range=item.get("latest_in_range"),
                         structure=parse_structure(item.get("structure")),
+                        format=item.get("format"),
                     )
                     for item in results_raw
                 ]
@@ -516,7 +545,9 @@ class RegistryClient:
         except Exception:
             message = response.text or message
 
-        if error_name in VERSION_CONSTRAINT_ERRORS or status_code == 422:
+        if error_name == FORMAT_NOT_AVAILABLE:
+            friendly_msg = f"Format not available: {message} Change or remove `format` in your manifest."
+        elif error_name in VERSION_CONSTRAINT_ERRORS or status_code == 422:
             friendly_msg = f"Cannot satisfy version constraints: {message}"
         elif status_code == 401:
             friendly_msg = f"Authentication required (API key missing or invalid): {message}"

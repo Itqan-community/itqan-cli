@@ -21,6 +21,9 @@ from quran_pm.semver import (
     parse_semver,
 )
 
+# Entry fields written only when the manifest entry sets them, in this order.
+OPTIONAL_FIELDS = ("asset", "language", "format")
+
 
 class LockfileState(StrEnum):
     ABSENT = "ABSENT"
@@ -34,13 +37,15 @@ class LockfileState(StrEnum):
 @dataclass(frozen=True, slots=True)
 class LockfileEntry:
     """``slug`` is the manifest entry name. ``asset`` is recorded only when the
-    entry installs a different slug; ``language`` only when the entry declares one."""
+    entry installs a different slug; ``language`` and ``format`` only when the
+    entry declares them."""
 
     slug: str
     constraint: str
     version: str
     asset: str | None = None
     language: str | None = None
+    format: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +111,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
         if not isinstance(entry_data, dict):
             raise LockfileError(f"Entry for asset '{slug}' must be a mapping.")
 
-        allowed_entry_keys = {"constraint", "version", "asset", "language"}
+        allowed_entry_keys = {"constraint", "version", "asset", "language", "format"}
         for ek in entry_data.keys():
             if ek not in allowed_entry_keys:
                 raise LockfileError(f"Unknown key '{ek}' in lockfile entry for '{slug}'.")
@@ -135,7 +140,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
             )
 
         optional: dict[str, str | None] = {}
-        for field in ("asset", "language"):
+        for field in OPTIONAL_FIELDS:
             value = entry_data.get(field)
             if value is not None and (not isinstance(value, str) or not value):
                 raise LockfileError(f"'{field}' for '{slug}' must be a non-empty string.")
@@ -147,6 +152,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
             version=version_val,
             asset=optional["asset"],
             language=optional["language"],
+            format=optional["format"],
         )
 
     return AssetLockfile(
@@ -185,7 +191,7 @@ def serialize_lockfile(lockfile: AssetLockfile) -> bytes:
             escaped_version = entry.version.replace("\\", "\\\\").replace('"', '\\"')
 
             lines.append(f'  "{escaped_slug}":')
-            for field in ("asset", "language"):
+            for field in OPTIONAL_FIELDS:
                 value = getattr(entry, field)
                 if value is not None:
                     escaped_value = value.replace("\\", "\\\\").replace('"', '\\"')
@@ -268,8 +274,12 @@ def evaluate_lockfile_state(
         if m_entry.version != l_entry.constraint:
             return LockfileState.STALE, parsed_manifest, parsed_lockfile
 
-        # The entry must still name the same asset and language rendition
-        if (l_entry.asset or slug) != m_entry.asset or l_entry.language != m_entry.language:
+        # The entry must still name the same asset, language rendition and format
+        if (
+            (l_entry.asset or slug) != m_entry.asset
+            or l_entry.language != m_entry.language
+            or l_entry.format != m_entry.format
+        ):
             return LockfileState.STALE, parsed_manifest, parsed_lockfile
 
         # Locked version must satisfy the constraint

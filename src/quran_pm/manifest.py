@@ -36,13 +36,15 @@ ASSETS_KEY_LINE = re.compile(r"^assets[ \t]*:[ \t]*(#.*)?$")
 class AssetManifestEntry:
     """One manifest entry. ``slug`` is the entry's key (its name); ``asset`` is
     the CMS slug it installs, which defaults to the key. ``language`` picks the
-    language rendition; None means the asset's source language."""
+    language rendition; None means the asset's source language. ``format`` picks
+    the file format (``json``, ``sqlite``, …); None means the file as stored."""
 
     slug: str
     version: str
     package: str | None = None
     asset: str = ""
     language: str | None = None
+    format: str | None = None
 
     def to_request(self, version: str | None = None) -> dict[str, str]:
         """Registry request for this entry, optionally pinned to ``version``. A
@@ -55,6 +57,8 @@ class AssetManifestEntry:
             request["asset"] = self.asset
         if self.language is not None:
             request["language"] = self.language
+        if self.format is not None:
+            request["format"] = self.format
         return request
 
 
@@ -166,7 +170,7 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
                 f"Asset '{slug}' entry must be a mapping with a 'version' key, not a scalar."
             )
 
-        allowed_entry_keys = {"version", "package", "asset", "language"}
+        allowed_entry_keys = {"version", "package", "asset", "language", "format"}
         for entry_k in entry_raw.keys():
             if entry_k not in allowed_entry_keys:
                 raise UnknownFieldError(f"Unknown field '{entry_k}' in entry for asset '{slug}'.")
@@ -194,6 +198,7 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
 
         asset_val = _optional_string_field(entry_raw, "asset", slug) or slug
         language_val = _optional_string_field(entry_raw, "language", slug)
+        format_val = _optional_string_field(entry_raw, "format", slug)
 
         target = (asset_val, language_val)
         if target in seen_targets:
@@ -209,6 +214,7 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
             package=package_val,
             asset=asset_val,
             language=language_val,
+            format=format_val,
         )
 
     return AssetManifest(

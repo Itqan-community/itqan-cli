@@ -33,13 +33,18 @@ class NewEntry:
     package: CatalogPackage
     language: CatalogLanguage
     constraint: str | None = None  # None: ^ the language's latest version
+    format: str | None = None  # None: the file as stored
 
     def lines(self, indent: str, marker: str = MARKER) -> list[str]:
         # A multi-column asset gets its `# quran-pm:columns` notes right above the entry.
         notes = render_block(self.language.structure, indent, marker) if self._describes_accepted_version() else []
         if self.language.is_source:
             return notes + entry_lines(
-                self.name, self.language.latest_version, indent=indent, constraint=self.constraint
+                self.name,
+                self.language.latest_version,
+                indent=indent,
+                constraint=self.constraint,
+                file_format=self.format,
             )
         return notes + entry_lines(
             self.name,
@@ -48,6 +53,7 @@ class NewEntry:
             language=self.language.language,
             indent=indent,
             constraint=self.constraint,
+            file_format=self.format,
         )
 
     def _describes_accepted_version(self) -> bool:
@@ -158,6 +164,12 @@ def _languages_text(package: CatalogPackage) -> str:
     return ",".join(lang.language or "source" for lang in package.languages)
 
 
+def formats_text(package: CatalogPackage) -> str:
+    """The formats an entry can ask for, the default first; `-` when the asset
+    comes only as uploaded."""
+    return ",".join(package.formats) or "-"
+
+
 def _latest_text(package: CatalogPackage) -> str:
     source = next((lang for lang in package.languages if lang.is_source), None)
     first = source or (package.languages[0] if package.languages else None)
@@ -222,7 +234,7 @@ def kind_text(package: CatalogPackage) -> str:
 
 def render_table(packages: list[CatalogPackage], targets: set[Target]) -> str:
     """Plain-text listing for pipes, CI and `--no-interactive`."""
-    header = ("SLUG", "CATEGORY", "LANGUAGES", "LATEST", "ACCESS", "NAME")
+    header = ("SLUG", "CATEGORY", "LANGUAGES", "LATEST", "ACCESS", "FORMATS", "NAME")
     rows = [header] + [
         (
             ("* " if package.languages and not missing_languages(targets, package) else "") + package.slug,
@@ -230,6 +242,7 @@ def render_table(packages: list[CatalogPackage], targets: set[Target]) -> str:
             _languages_text(package),
             _latest_text(package),
             _access_column(package),
+            formats_text(package),
             " ".join(package.name.split()),
         )
         for package in packages
@@ -246,6 +259,7 @@ def to_json(packages: list[CatalogPackage], targets: set[Target]) -> list[dict]:
             "category": package.category,
             "tags": list(package.tags),
             "timing_level": package.timing_level,
+            "formats": list(package.formats),
             "is_open_access": package.is_open_access,
             "access": package.access,
             "access_request_url": package.access_request_url,
@@ -293,6 +307,8 @@ def choice_description(package: CatalogPackage, has_api_key: bool) -> str:
     if package.publisher_name:
         parts.append(package.publisher_name)
     parts.append(access_label(package))
+    if package.formats:
+        parts.append(f"formats: {', '.join(package.formats)}")
     if not can_install(package, has_api_key) and package.access_request_url:
         parts.append(f"request at {package.access_request_url}")
         if not has_api_key:
