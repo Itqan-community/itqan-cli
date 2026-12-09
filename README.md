@@ -271,6 +271,20 @@ Each language of an asset has its own version history. That's why `tafsir-jalala
 2.x while its English translation is on 1.3.x. Leave out `language` to get the asset's original
 language.
 
+Translations and tafsirs come as CSV. Add `format: json` or `format: sqlite` to an entry to get the
+same rows and columns as JSON (one object per row, keyed by the CSV header) or as a SQLite database
+(one `entries` table), or pass `--format` to `quran-pm add`. `quran-pm browse` lists the formats
+each asset comes in; other assets (mushafs, fonts, …) come only as published.
+
+```yaml
+assets:
+  tafsir-jalalayn:
+    version: "^2.0.0"
+    format: json
+```
+
+The lockfile records the format too, so changing it downloads the asset again in the new format.
+
 Some translations and tafsirs have several text columns, such as a question and an answer for
 each ayah. For those, `quran-pm add` writes a note above the entry saying what the downloaded CSV
 holds:
@@ -442,8 +456,8 @@ example, `npm ci` for a project with `quran-pm` in its `devDependencies`, or
 | Command | What it does |
 |---|---|
 | `quran-pm init` | Create `quran-assets.yaml` with a few assets from the catalog as commented-out examples (placeholder examples when offline), then offers to run `quran-pm browse` when run in a terminal. `--assets-dir` sets where assets go; `--force` overwrites an existing manifest. |
-| `quran-pm browse [SEARCH]` | Search the catalog, pick assets, add them to `quran-assets.yaml` (created if missing), and optionally install them. `--category` limits it to one kind of asset; `--no-interactive` prints a table (the default when not in a terminal); `--json` prints JSON. |
-| `quran-pm add ASSET[@RANGE]...` | Add assets to `quran-assets.yaml` (created if missing) and install them. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--no-install` only edits the manifest. |
+| `quran-pm browse [SEARCH]` | Search the catalog, pick assets, add them to `quran-assets.yaml` (created if missing), and optionally install them. It shows the formats each asset comes in. `--category` limits it to one kind of asset; `--no-interactive` prints a table (the default when not in a terminal); `--json` prints JSON. |
+| `quran-pm add ASSET[@RANGE]...` | Add assets to `quran-assets.yaml` (created if missing) and install them. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--format` (`json`, `sqlite`, …) a file format other than the published one, also for an asset already in the manifest; `--no-install` only edits the manifest. |
 | `quran-pm install` | Download the assets and write `quran-assets.lock`. Uses the lockfile's exact versions while it matches the manifest. `--force` picks the newest allowed versions and downloads again. `--flutter` keeps `pubspec.yaml` up to date (see [Flutter](#flutter)). `--assets-dir` overrides the manifest's folder for one run. In a terminal it shows each download's progress; `--no-progress` turns that off. `--changelog-file PATH` writes what changed, with each update's release notes, as a Markdown pull request description. |
 | `quran-pm sync` | Same as `quran-pm install`. |
 | `quran-pm autoupdate` | Write a GitHub Actions workflow that opens a pull request when `quran-pm install --force` finds newer allowed versions (see [Get a pull request when assets have new versions](#get-a-pull-request-when-assets-have-new-versions)). `--schedule` sets when it runs; `--force` overwrites an existing workflow. |
