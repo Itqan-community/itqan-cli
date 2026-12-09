@@ -41,6 +41,7 @@ class LockfileEntry:
     version: str
     asset: str | None = None
     language: str | None = None
+    shelf: str | None = None  # recorded only for a community package
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +107,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
         if not isinstance(entry_data, dict):
             raise LockfileError(f"Entry for asset '{slug}' must be a mapping.")
 
-        allowed_entry_keys = {"constraint", "version", "asset", "language"}
+        allowed_entry_keys = {"constraint", "version", "asset", "language", "shelf"}
         for ek in entry_data.keys():
             if ek not in allowed_entry_keys:
                 raise LockfileError(f"Unknown key '{ek}' in lockfile entry for '{slug}'.")
@@ -135,7 +136,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
             )
 
         optional: dict[str, str | None] = {}
-        for field in ("asset", "language"):
+        for field in ("asset", "language", "shelf"):
             value = entry_data.get(field)
             if value is not None and (not isinstance(value, str) or not value):
                 raise LockfileError(f"'{field}' for '{slug}' must be a non-empty string.")
@@ -147,6 +148,7 @@ def parse_lockfile_content(content_bytes: bytes) -> AssetLockfile:
             version=version_val,
             asset=optional["asset"],
             language=optional["language"],
+            shelf=optional["shelf"],
         )
 
     return AssetLockfile(
@@ -185,7 +187,7 @@ def serialize_lockfile(lockfile: AssetLockfile) -> bytes:
             escaped_version = entry.version.replace("\\", "\\\\").replace('"', '\\"')
 
             lines.append(f'  "{escaped_slug}":')
-            for field in ("asset", "language"):
+            for field in ("asset", "language", "shelf"):
                 value = getattr(entry, field)
                 if value is not None:
                     escaped_value = value.replace("\\", "\\\\").replace('"', '\\"')
@@ -270,6 +272,10 @@ def evaluate_lockfile_state(
 
         # The entry must still name the same asset and language rendition
         if (l_entry.asset or slug) != m_entry.asset or l_entry.language != m_entry.language:
+            return LockfileState.STALE, parsed_manifest, parsed_lockfile
+
+        # ...from the same place: a shelf, or the official packages
+        if l_entry.shelf != m_entry.shelf:
             return LockfileState.STALE, parsed_manifest, parsed_lockfile
 
         # Locked version must satisfy the constraint

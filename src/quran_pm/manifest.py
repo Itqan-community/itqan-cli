@@ -36,13 +36,15 @@ ASSETS_KEY_LINE = re.compile(r"^assets[ \t]*:[ \t]*(#.*)?$")
 class AssetManifestEntry:
     """One manifest entry. ``slug`` is the entry's key (its name); ``asset`` is
     the CMS slug it installs, which defaults to the key. ``language`` picks the
-    language rendition; None means the asset's source language."""
+    language rendition; None means the asset's source language. ``shelf`` is the
+    ``<owner>/<shelf>`` a community package comes from; None for an official one."""
 
     slug: str
     version: str
     package: str | None = None
     asset: str = ""
     language: str | None = None
+    shelf: str | None = None
 
     def to_request(self, version: str | None = None) -> dict[str, str]:
         """Registry request for this entry, optionally pinned to ``version``. A
@@ -55,6 +57,8 @@ class AssetManifestEntry:
             request["asset"] = self.asset
         if self.language is not None:
             request["language"] = self.language
+        if self.shelf is not None:
+            request["shelf"] = self.shelf
         return request
 
 
@@ -63,6 +67,8 @@ class AssetManifest:
     schema_version: int
     assets: dict[str, AssetManifestEntry]
     assets_dir: str | None = None
+    # The shelves `quran-pm shelf add` subscribed to, as `<owner>/<shelf>`.
+    shelves: tuple[str, ...] = ()
 
     @property
     def raw_constraints(self) -> dict[str, str]:
@@ -124,7 +130,7 @@ class _StrictYamlLoader(Reader, Scanner, Parser, Composer, SafeConstructor, Reso
 
 def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
     """Validate parsed manifest mapping against the V1 specification."""
-    allowed_top_keys = {"schema_version", "assets", "assets_dir"}
+    allowed_top_keys = {"schema_version", "assets", "assets_dir", "shelves"}
     for key in data.keys():
         if key not in allowed_top_keys:
             raise UnknownFieldError(f"Unknown top-level field: '{key}'. Allowed: {allowed_top_keys}")
@@ -166,7 +172,7 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
                 f"Asset '{slug}' entry must be a mapping with a 'version' key, not a scalar."
             )
 
-        allowed_entry_keys = {"version", "package", "asset", "language"}
+        allowed_entry_keys = {"version", "package", "asset", "language", "shelf"}
         for entry_k in entry_raw.keys():
             if entry_k not in allowed_entry_keys:
                 raise UnknownFieldError(f"Unknown field '{entry_k}' in entry for asset '{slug}'.")
@@ -194,6 +200,11 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
 
         asset_val = _optional_string_field(entry_raw, "asset", slug) or slug
         language_val = _optional_string_field(entry_raw, "language", slug)
+        shelf_val = _optional_string_field(entry_raw, "shelf", slug)
+        if shelf_val is not None and not is_shelf_address(shelf_val):
+            raise UnknownFieldError(
+                f"Field 'shelf' for asset '{slug}' must look like <owner>/<shelf>, got '{shelf_val}'."
+            )
 
         target = (asset_val, language_val)
         if target in seen_targets:
@@ -209,13 +220,32 @@ def _validate_manifest_dict(data: dict[str, Any]) -> AssetManifest:
             package=package_val,
             asset=asset_val,
             language=language_val,
+            shelf=shelf_val,
         )
 
     return AssetManifest(
         schema_version=schema_version_val,
         assets=parsed_assets,
         assets_dir=validate_assets_dir(data["assets_dir"]) if "assets_dir" in data else None,
+        shelves=validate_shelves(data["shelves"]) if "shelves" in data else (),
     )
+
+
+def is_shelf_address(value: str) -> bool:
+    """Whether ``value`` is a shelf address, ``<owner>/<shelf>``."""
+    owner, sep, shelf = value.partition("/")
+    return bool(sep and owner.strip() and shelf.strip() and "/" not in shelf and value == value.strip())
+
+
+def validate_shelves(value: Any) -> tuple[str, ...]:
+    """``shelves`` must be a list of distinct ``<owner>/<shelf>`` strings (``shelves:`` alone is empty)."""
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(isinstance(item, str) and is_shelf_address(item) for item in value):
+        raise UnknownFieldError("'shelves' must be a list of shelf addresses like \"owner/shelf\".")
+    if len(set(value)) != len(value):
+        raise DuplicateAssetEntryError("'shelves' lists the same shelf twice.")
+    return tuple(value)
 
 
 def validate_assets_dir(value: Any) -> str:

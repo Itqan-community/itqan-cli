@@ -1,3 +1,13 @@
+## Unreleased
+
+### Feat
+
+- Shelves: community package sources, like Homebrew taps or apt PPAs. `quran-pm shelf add <owner>/<shelf>`,
+  `quran-pm shelf list` (`--all` for every shelf) and `quran-pm shelf remove`; `quran-pm add <owner>/<shelf>/<slug>`
+  adds one community package. A bare name is looked up among official packages first, then on the manifest's
+  shelves. `quran-pm install`, `add` and `browse` label community packages. The manifest gains `shelves:` and a
+  `shelf:` per community entry, which the lockfile records too. Needs a registry with shelves.
+
 ## v0.10.0 (2026-12-07)
 
 The first release as **quran-pm**, the Quran package manager. Install it as `quran-pm` from PyPI, npm

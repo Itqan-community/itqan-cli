@@ -35,6 +35,8 @@ class ResolvedAssetPayload:
     # Translations / tafsirs: the resolved version's CSV layout. None from other
     # categories and from registries that predate it.
     structure: PackageStructure | None = None
+    # `<owner>/<shelf>` of a community package; None for an official one.
+    shelf: str | None = None
 
     @property
     def entry_name(self) -> str:
@@ -70,6 +72,19 @@ class CatalogPackage:
     # Recitations: the finest timing they have (ayah | word | sentence); None without
     # timings, for other categories, or from a registry that predates it.
     timing_level: str | None = None
+    # `<owner>/<shelf>` of a community package; None for an official one.
+    shelf: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ShelfInfo:
+    """A shelf from GET /packages/shelves/."""
+
+    address: str
+    name: str
+    publisher_name: str
+    description: str = ""
+    package_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +175,18 @@ VERSION_CONSTRAINT_ERRORS = frozenset(
 )
 
 
+# A missing shelf, or one Itqan took down: the registry's message says which and why.
+SHELF_ERRORS = frozenset({"shelf_not_found", "shelf_suspended"})
+
+
+def _error_name(response: requests.Response) -> str | None:
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    return body.get("error_name") if isinstance(body, dict) else None
+
+
 def _raise_if_invalid_key(response: requests.Response) -> None:
     """Turn the registry's `401 invalid_api_key` into one clear, actionable error."""
     if response.status_code != 401:
@@ -216,14 +243,22 @@ class RegistryClient:
         category: str | None = None,
         tag: str | None = None,
         page_size: int = 50,
+        shelf: str | None = None,
     ) -> list[CatalogPackage]:
-        """Call GET /packages/ for the first page of installable assets.
+        """Call GET /packages/ for the first page of installable assets (``shelf``'s
+        community packages when given, else the official ones).
 
         Raises:
             RegistryApiError when the registry can't be reached or answers badly.
         """
         packages, _ = self._catalog_page(
-            open_access=open_access, search=search, category=category, tag=tag, page=1, page_size=page_size
+            open_access=open_access,
+            search=search,
+            category=category,
+            tag=tag,
+            page=1,
+            page_size=page_size,
+            shelf=shelf,
         )
         return packages
 
@@ -235,6 +270,7 @@ class RegistryClient:
         category: str | None = None,
         tag: str | None = None,
         page_size: int = 50,
+        shelf: str | None = None,
     ) -> list[CatalogPackage]:
         """Every installable asset matching the filters, following GET /packages/ pagination.
 
@@ -245,7 +281,13 @@ class RegistryClient:
         page = 1
         while True:
             batch, count = self._catalog_page(
-                open_access=open_access, search=search, category=category, tag=tag, page=page, page_size=page_size
+                open_access=open_access,
+                search=search,
+                category=category,
+                tag=tag,
+                page=page,
+                page_size=page_size,
+                shelf=shelf,
             )
             packages.extend(batch)
             if not batch or len(packages) >= count:
@@ -261,6 +303,7 @@ class RegistryClient:
         tag: str | None,
         page: int,
         page_size: int,
+        shelf: str | None = None,
     ) -> tuple[list[CatalogPackage], int]:
         """One page of GET /packages/ and the total number of matching assets."""
         params: dict[str, str] = {"page_size": str(page_size)}
@@ -274,6 +317,8 @@ class RegistryClient:
             params["category"] = category
         if tag:
             params["tag"] = tag
+        if shelf:
+            params["shelf"] = shelf
         try:
             response = self.session.get(
                 f"{self.base_url}/packages/", params=params, headers=self._headers(), timeout=self.timeout
@@ -285,6 +330,7 @@ class RegistryClient:
             raise RegistryApiError(
                 f"Registry catalog request failed with status {response.status_code}{_error_detail(response)}",
                 status_code=response.status_code,
+                error_name=_error_name(response),
             )
         try:
             body = response.json()
@@ -299,6 +345,8 @@ class RegistryClient:
                     access_request_url=item.get("access_request_url"),
                     tags=tuple(tag_item["slug"] for tag_item in item.get("tags") or ()),
                     timing_level=item.get("timing_level"),
+                    # An older registry sends no shelf and lists official packages only.
+                    shelf=item.get("shelf") or shelf,
                     languages=tuple(
                         CatalogLanguage(
                             language=lang["language"],
@@ -337,6 +385,70 @@ class RegistryClient:
             return Account(name=body["name"], email=body["email"])
         except (ValueError, KeyError, TypeError) as exc:
             raise RegistryApiError(f"Failed to parse API key check response: {exc}") from exc
+
+    def get_shelf(self, address: str) -> ShelfInfo:
+        """Call GET /packages/shelves/{owner}/{shelf}/.
+
+        Raises:
+            RegistryApiError with the registry's message: error_name `shelf_not_found`
+                (404) or `shelf_suspended` (410, with Itqan's reason). A registry that
+                predates shelves answers a plain 404.
+        """
+        owner, _, slug = address.partition("/")
+        url = f"{self.base_url}/packages/shelves/{quote(owner, safe='')}/{quote(slug, safe='')}/"
+        try:
+            response = self.session.get(url, headers=self._headers(), timeout=self.timeout)
+        except requests.RequestException as exc:
+            raise RegistryApiError(f"Failed to connect to package registry at {self.base_url}: {exc}") from exc
+        _raise_if_invalid_key(response)
+        if response.status_code != 200:
+            error_name = _error_name(response)
+            detail = _error_detail(response)
+            message = (
+                detail[2:]
+                if error_name in SHELF_ERRORS and detail
+                else (f"Shelf lookup failed with status {response.status_code}{detail}")
+            )
+            raise RegistryApiError(message, status_code=response.status_code, error_name=error_name)
+        try:
+            return _shelf_info(response.json())
+        except (ValueError, KeyError, TypeError) as exc:
+            raise RegistryApiError(f"Failed to parse shelf response: {exc}") from exc
+
+    def list_shelves(self, *, search: str | None = None, page_size: int = 100) -> list[ShelfInfo]:
+        """Every shelf on the registry (GET /packages/shelves/), following pagination.
+
+        Raises:
+            RegistryApiError when the registry can't be reached or answers badly.
+        """
+        shelves: list[ShelfInfo] = []
+        page = 1
+        while True:
+            params = {"page_size": str(page_size), "page": str(page)}
+            if search:
+                params["search"] = search
+            try:
+                response = self.session.get(
+                    f"{self.base_url}/packages/shelves/", params=params, headers=self._headers(), timeout=self.timeout
+                )
+            except requests.RequestException as exc:
+                raise RegistryApiError(f"Failed to connect to package registry at {self.base_url}: {exc}") from exc
+            _raise_if_invalid_key(response)
+            if response.status_code != 200:
+                raise RegistryApiError(
+                    f"Shelf list request failed with status {response.status_code}{_error_detail(response)}",
+                    status_code=response.status_code,
+                )
+            try:
+                body = response.json()
+                batch = [_shelf_info(item) for item in body["results"]]
+                count = int(body.get("count", len(batch)))
+            except (ValueError, KeyError, TypeError) as exc:
+                raise RegistryApiError(f"Failed to parse shelf list response: {exc}") from exc
+            shelves.extend(batch)
+            if not batch or len(shelves) >= count:
+                return shelves
+            page += 1
 
     def request_access(self, slug: str, *, intended_use: str, purpose: str | None = None) -> AccessRequestResult:
         """Call POST /packages/{slug}/request-access/ to ask the publisher for access.
@@ -396,6 +508,8 @@ class RegistryClient:
                 entry["language"] = change.language
             if change.old_version:
                 entry["from_version"] = change.old_version
+            if change.shelf:
+                entry["shelf"] = change.shelf
             entries.append(entry)
         try:
             response = self.session.post(
@@ -494,6 +608,7 @@ class RegistryClient:
                         latest_version=item.get("latest_version"),
                         latest_in_range=item.get("latest_in_range"),
                         structure=parse_structure(item.get("structure")),
+                        shelf=item.get("shelf"),
                     )
                     for item in results_raw
                 ]
@@ -522,6 +637,8 @@ class RegistryClient:
             friendly_msg = f"Authentication required (API key missing or invalid): {message}"
         elif status_code == 403:
             friendly_msg = f"Access denied for requested assets (approved access required): {message}"
+        elif error_name in SHELF_ERRORS:
+            friendly_msg = message
         elif status_code == 404:
             friendly_msg = f"Asset or version not found in registry: {message}"
         elif status_code == 410:
@@ -537,3 +654,13 @@ class RegistryClient:
             status_code=status_code,
             error_name=error_name,
         )
+
+
+def _shelf_info(item: dict) -> ShelfInfo:
+    return ShelfInfo(
+        address=item["address"],
+        name=item["name"],
+        publisher_name=item.get("publisher_name") or "",
+        description=item.get("description") or "",
+        package_count=item.get("package_count"),
+    )

@@ -57,7 +57,7 @@ def existing_entry(manifest: AssetManifest | None, package: CatalogPackage, lang
     if manifest is None:
         return None
     for name, entry in manifest.assets.items():
-        if (entry.asset or entry.slug) != package.slug:
+        if (entry.asset or entry.slug) != package.slug or entry.shelf != package.shelf:
             continue
         if entry.language == language.language or (entry.language is None and language.is_source):
             return name

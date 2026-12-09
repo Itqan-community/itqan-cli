@@ -290,6 +290,37 @@ own comments and the file's line endings. Assets with a single text column get n
 `quran-pm add name@range --no-install` leaves it to `quran-pm install` when the range doesn't accept the
 newest version (the note would describe a version the entry won't install).
 
+### Community packages from shelves
+
+A shelf is a publisher's own package source on Fanar, like a Homebrew tap or an apt PPA. The
+publisher releases packages on it without Itqan review, so `quran-pm` labels them as **community**
+packages wherever it lists or installs them.
+
+```sh
+quran-pm shelf add tafsir-center/notes          # subscribe: browse and add now see its packages
+quran-pm add tafsir-center/notes/tafsir-notes   # or add one package directly (subscribes too)
+quran-pm shelf list                              # the manifest's shelves; --all lists every shelf
+quran-pm shelf remove tafsir-center/notes       # once no entry uses it
+```
+
+The manifest records the shelves and, on each community entry, where it comes from:
+
+```yaml
+shelves:
+  - "tafsir-center/notes"
+
+assets:
+  tafsir-notes:
+    shelf: "tafsir-center/notes"
+    version: "^1.2.0"
+```
+
+Official packages keep their plain names and always win: `quran-pm add <name>` looks among them
+first and only then on your shelves, and an entry without `shelf:` never installs a community
+package. The lockfile records each entry's `shelf:` too. If Itqan takes a shelf down, installing
+from it fails and says why. Manifests and lockfiles that use shelves need quran-pm 0.11 or newer;
+others are unchanged.
+
 The full format, including every rule and error, is specified in
 [ASSET_MANIFEST.md](https://github.com/Itqan-community/cms-backend/blob/main/docs/ASSET_MANIFEST.md).
 
@@ -443,7 +474,8 @@ example, `npm ci` for a project with `quran-pm` in its `devDependencies`, or
 |---|---|
 | `quran-pm init` | Create `quran-assets.yaml` with a few assets from the catalog as commented-out examples (placeholder examples when offline), then offers to run `quran-pm browse` when run in a terminal. `--assets-dir` sets where assets go; `--force` overwrites an existing manifest. |
 | `quran-pm browse [SEARCH]` | Search the catalog, pick assets, add them to `quran-assets.yaml` (created if missing), and optionally install them. `--category` limits it to one kind of asset; `--no-interactive` prints a table (the default when not in a terminal); `--json` prints JSON. |
-| `quran-pm add ASSET[@RANGE]...` | Add assets to `quran-assets.yaml` (created if missing) and install them. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--no-install` only edits the manifest. |
+| `quran-pm add ASSET[@RANGE]...` | Add assets to `quran-assets.yaml` (created if missing) and install them. `OWNER/SHELF/ASSET` adds a community package from a shelf. Without `@RANGE` an entry accepts `^` the newest version; an asset already in the manifest gets the new range. `--language` picks a language other than the source; `--no-install` only edits the manifest. |
+| `quran-pm shelf add\|list\|remove` | Manage the shelves (community package sources) the manifest uses; see [Community packages from shelves](#community-packages-from-shelves). `shelf list --all` lists every shelf on the registry. |
 | `quran-pm install` | Download the assets and write `quran-assets.lock`. Uses the lockfile's exact versions while it matches the manifest. `--force` picks the newest allowed versions and downloads again. `--flutter` keeps `pubspec.yaml` up to date (see [Flutter](#flutter)). `--assets-dir` overrides the manifest's folder for one run. In a terminal it shows each download's progress; `--no-progress` turns that off. `--changelog-file PATH` writes what changed, with each update's release notes, as a Markdown pull request description. |
 | `quran-pm sync` | Same as `quran-pm install`. |
 | `quran-pm autoupdate` | Write a GitHub Actions workflow that opens a pull request when `quran-pm install --force` finds newer allowed versions (see [Get a pull request when assets have new versions](#get-a-pull-request-when-assets-have-new-versions)). `--schedule` sets when it runs; `--force` overwrites an existing workflow. |

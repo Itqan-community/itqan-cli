@@ -23,6 +23,7 @@ from quran_pm import (
     migrate,
     names,
     progress,
+    shelves,
     updates,
 )
 from quran_pm.client import (
@@ -134,6 +135,7 @@ def _run_install(
                 version=item.resolved_version,
                 asset=declared.asset if declared.asset != item.entry_name else None,
                 language=declared.language,
+                shelf=declared.shelf,
             )
 
         new_lockfile = AssetLockfile(
@@ -144,6 +146,7 @@ def _run_install(
         pending_lockfile_bytes = serialize_lockfile(new_lockfile)
 
     _warn_withdrawn(resolved_payloads)
+    _warn_community(resolved_payloads)
 
     # --- Materialize assets BEFORE writing the lockfile ---
     # If any download fails, we raise immediately and the lockfile is untouched.
@@ -163,7 +166,7 @@ def _run_install(
             if bar:
                 bar.clear()
         status_str = "downloaded" if res.downloaded else "cached (up-to-date)"
-        click.echo(f"  * {res.slug} [{res.version}]: {status_str} -> {res.target_path}")
+        click.echo(f"  * {res.slug} [{res.version}]{shelves.label(item.shelf)}: {status_str} -> {res.target_path}")
         download_summary.append(res)
 
     # --- All downloads succeeded: now atomically write the lockfile ---
@@ -223,7 +226,10 @@ def _write_changelog(
     still written; a failure here only warns, as the install itself has succeeded."""
     changes = changelog.changes_between(
         locked,
-        {item.entry_name: (item.resolved_version, item.slug, item.language, item.asset_name) for item in payloads},
+        {
+            item.entry_name: (item.resolved_version, item.slug, item.language, item.asset_name, item.shelf)
+            for item in payloads
+        },
     )
     notes = None
     if changes:
@@ -392,6 +398,18 @@ def _warn_withdrawn(resolved_payloads: list[ResolvedAssetPayload]) -> None:
             f"Warning: {item.entry_name} {item.resolved_version} was withdrawn by its publisher{reason}\n"
             "  Run `quran-pm install --force` to move to a supported version "
             "(or change its version in your manifest if it is pinned there).",
+            fg="yellow",
+            err=True,
+        )
+
+
+def _warn_community(resolved_payloads: list[ResolvedAssetPayload]) -> None:
+    """Say which packages come from shelves, once per install."""
+    community = sorted({item.shelf for item in resolved_payloads if item.shelf})
+    if community:
+        click.secho(
+            f"Note: {len([i for i in resolved_payloads if i.shelf])} community package(s) from "
+            f"{', '.join(community)}. {shelves.COMMUNITY_NOTICE}",
             fg="yellow",
             err=True,
         )
@@ -680,6 +698,12 @@ def browse_command(
         targets = browse.manifest_targets(manifest)
         client = RegistryClient(base_url=registry_url, api_key=api_key)
         packages = client.list_all_packages(search=query, category=category, tag=tag)
+        # Then the community packages of the shelves the manifest subscribed to.
+        for address in manifest.shelves if manifest is not None else ():
+            try:
+                packages += client.list_all_packages(search=query, category=category, tag=tag, shelf=address)
+            except RegistryApiError as exc:
+                click.echo(f"Warning: skipped the shelf {address}: {exc.message}", err=True)
     except QuranPmError as exc:
         click.echo(f"Error: {exc.message}", err=True)
         sys.exit(exc.exit_code)
@@ -755,6 +779,8 @@ def _add_to_manifest(
         return []
     content = m_path.read_text(encoding="utf-8") if manifest is not None else render_header(DEFAULT_ASSETS_DIR)
     updated = browse.add_entries(content, entries, names.comment_prefix(m_path) + "columns")
+    for shelf in dict.fromkeys(entry.package.shelf for entry in entries if entry.package.shelf):
+        updated = shelves.add_shelf(updated, shelf)
     m_path.parent.mkdir(parents=True, exist_ok=True)
     m_path.write_text(updated, encoding="utf-8")
     return [entry.name for entry in entries]
@@ -816,6 +842,10 @@ def add_command(
     without it, the entry accepts the newest version and later compatible ones
     (`^`). An asset already in the manifest gets the new range. The manifest is
     created if missing.
+
+    A community package from a shelf is named `<owner>/<shelf>/<slug>`; adding one
+    also adds its shelf to the manifest. A bare name is an official package, or else
+    a package on one of the manifest's shelves.
     """
     m_path = Path(manifest_path)
     api_key = _api_key(api_key, registry_url)
@@ -830,7 +860,7 @@ def add_command(
         blocked: list[CatalogPackage] = []
         changed: list[str] = []
         for slug, constraint in requested:
-            package = _find_package(client, slug)
+            package = _find_package(client, slug, manifest.shelves if manifest is not None else ())
             if not browse.can_install(package, has_api_key=bool(api_key)):
                 blocked.append(package)
                 continue
@@ -861,6 +891,9 @@ def add_command(
         ]
         if entries:
             content = browse.add_entries(content, entries, names.comment_prefix(m_path) + "columns")
+            # `add <owner>/<shelf>/<slug>` subscribes to the shelf, like `brew install user/tap/formula`.
+            for shelf in dict.fromkeys(entry.package.shelf for entry in entries if entry.package.shelf):
+                content = shelves.add_shelf(content, shelf)
         if entries or changed:
             m_path.parent.mkdir(parents=True, exist_ok=True)
             m_path.write_text(content, encoding="utf-8")
@@ -870,6 +903,9 @@ def add_command(
 
     if entries:
         click.echo(f"Added to {m_path}: {', '.join(entry.name for entry in entries)}")
+        community = [browse.package_name(entry.package) for entry in entries if entry.package.shelf]
+        if community:
+            click.secho(f"Community package(s): {', '.join(community)}. {shelves.COMMUNITY_NOTICE}", fg="yellow")
     if changed:
         click.echo(f"Updated in {m_path}: {', '.join(changed)}")
     if not install:
@@ -885,16 +921,172 @@ def add_command(
     )
 
 
-def _find_package(client: RegistryClient, slug: str) -> CatalogPackage:
-    """The catalog asset named ``slug``.
+def _find_package(client: RegistryClient, name: str, manifest_shelves: tuple[str, ...] = ()) -> CatalogPackage:
+    """The catalog asset named ``name``: ``<owner>/<shelf>/<slug>`` names a community
+    package; a bare slug is looked up among the official packages first, then on the
+    manifest's shelves, so official packages win on name clashes.
 
     Raises:
-        QuranPmError when the catalog has no installable asset by that name.
+        QuranPmError when there is no installable asset by that name, or a bare slug is
+            on several of the manifest's shelves.
     """
+    shelf, slug = shelves.split_package(name)
+    if shelf is not None:
+        package = next((p for p in client.list_all_packages(search=slug, shelf=shelf) if p.slug == slug), None)
+        if package is None:
+            raise QuranPmError(f"The shelf {shelf} has no installable package named {slug!r}.")
+        return package
     package = next((p for p in client.list_all_packages(search=slug) if p.slug == slug), None)
-    if package is None:
-        raise QuranPmError(f"No installable asset named {slug!r}. Search for it with `quran-pm browse {slug}`.")
-    return package
+    if package is not None:
+        return package
+    found: list[CatalogPackage] = []
+    for address in manifest_shelves:
+        try:
+            found += [p for p in client.list_all_packages(search=slug, shelf=address) if p.slug == slug]
+        except RegistryApiError as exc:
+            click.echo(f"Warning: skipped the shelf {address}: {exc.message}", err=True)
+    if len(found) == 1:
+        click.echo(f"{slug} isn't an official package; using the community package {browse.package_name(found[0])}.")
+        return found[0]
+    if found:
+        options = ", ".join(browse.package_name(p) for p in found)
+        raise QuranPmError(f"{slug!r} is on several of your shelves; name the one you want: {options}.")
+    raise QuranPmError(f"No installable asset named {slug!r}. Search for it with `quran-pm browse {slug}`.")
+
+
+_MANIFEST_OPTION = click.option(
+    "--manifest",
+    "-m",
+    "manifest_path",
+    default=names.default_manifest,
+    show_default=names.MANIFEST,
+    help="Path to the manifest.",
+)
+_REGISTRY_OPTION = click.option(
+    "--registry-url",
+    envvar=names.env_names("REGISTRY_URL"),
+    default=DEFAULT_REGISTRY_URL,
+    show_default=True,
+    help="URL of the Fanar package registry API.",
+)
+
+
+@cli.group("shelf", short_help="Add, list and remove shelves (community package sources).")
+def shelf_group() -> None:
+    """Shelves are community package sources, like Homebrew taps or apt PPAs.
+
+    A publisher on Fanar releases packages on its own shelf without Itqan review.
+    Add a shelf to find its packages with `quran-pm browse` and `quran-pm add <slug>`,
+    or add one package directly as `quran-pm add <owner>/<shelf>/<slug>`. Official
+    packages always win on name clashes.
+    """
+
+
+@shelf_group.command("add", short_help="Add a shelf to the manifest.")
+@click.argument("address", metavar="OWNER/SHELF")
+@_MANIFEST_OPTION
+@_REGISTRY_OPTION
+def shelf_add_command(address: str, manifest_path: str, registry_url: str) -> None:
+    """Check that the shelf OWNER/SHELF exists and add it to the manifest (created if missing)."""
+    m_path = Path(manifest_path)
+    try:
+        address = shelves.parse_address(address)
+        info = RegistryClient(base_url=registry_url).get_shelf(address)
+        content = m_path.read_text(encoding="utf-8") if m_path.exists() else render_header(DEFAULT_ASSETS_DIR)
+        updated = shelves.add_shelf(content, address)
+    except QuranPmError as exc:
+        click.echo(f"Error: {exc.message}", err=True)
+        sys.exit(exc.exit_code)
+    if updated == content and m_path.exists():
+        click.echo(f"{address} is already in {m_path.name}.")
+        return
+    m_path.parent.mkdir(parents=True, exist_ok=True)
+    m_path.write_text(updated, encoding="utf-8")
+    click.echo(f"Added the shelf {address} ({info.name}, by {info.publisher_name}) to {m_path}.")
+    click.secho(shelves.COMMUNITY_NOTICE, fg="yellow")
+    click.echo(f"Find its packages with `quran-pm browse`, or add one with `quran-pm add {address}/<slug>`.")
+
+
+@shelf_group.command("list", short_help="List the manifest's shelves, or every shelf.")
+@click.option("--all", "show_all", is_flag=True, default=False, help="List every shelf on the registry.")
+@click.option("--json", "as_json", is_flag=True, default=False, help="Print the list as JSON.")
+@_MANIFEST_OPTION
+@_REGISTRY_OPTION
+def shelf_list_command(show_all: bool, as_json: bool, manifest_path: str, registry_url: str) -> None:
+    """List the shelves the manifest uses, with how many of its entries come from each."""
+    m_path = Path(manifest_path)
+    try:
+        client = RegistryClient(base_url=registry_url)
+        if show_all:
+            found = client.list_shelves()
+            rows = [(info.address, str(info.package_count or 0), info.name, info.publisher_name) for info in found]
+            header = ("SHELF", "PACKAGES", "NAME", "PUBLISHER")
+            data = [dataclasses.asdict(info) for info in found]
+        else:
+            manifest = load_manifest(m_path) if m_path.exists() else None
+            addresses = list(manifest.shelves) if manifest is not None else []
+            for entry in manifest.assets.values() if manifest is not None else ():
+                if entry.shelf and entry.shelf not in addresses:
+                    addresses.append(entry.shelf)  # an entry naming a shelf the list lacks
+            rows, data = [], []
+            for address in addresses:
+                used = len(shelves.entries_using(manifest, address))
+                try:
+                    info = client.get_shelf(address)
+                    name, publisher, status = info.name, info.publisher_name, "ok"
+                except RegistryApiError as exc:
+                    name, publisher = "-", "-"
+                    status = exc.error_name or "unreachable"
+                rows.append((address, str(used), name, publisher, status))
+                data.append(
+                    {"address": address, "entries": used, "name": name, "publisher": publisher, "status": status}
+                )
+            header = ("SHELF", "ENTRIES", "NAME", "PUBLISHER", "STATUS")
+    except QuranPmError as exc:
+        click.echo(f"Error: {exc.message}", err=True)
+        sys.exit(exc.exit_code)
+    if as_json:
+        click.echo(json.dumps(data, ensure_ascii=False, indent=2))
+        return
+    if not rows:
+        click.echo(
+            "No shelves yet."
+            if show_all
+            else f"{m_path.name} uses no shelves. Add one with `quran-pm shelf add <owner>/<shelf>`."
+        )
+        return
+    table = [header, *rows]
+    widths = [max(len(row[col]) for row in table) for col in range(len(header) - 1)]
+    for row in table:
+        click.echo("  ".join([cell.ljust(width) for cell, width in zip(row, widths)] + [row[-1]]))
+    click.echo(f"\n{shelves.COMMUNITY_NOTICE}")
+
+
+@shelf_group.command("remove", short_help="Remove a shelf from the manifest.")
+@click.argument("address", metavar="OWNER/SHELF")
+@_MANIFEST_OPTION
+def shelf_remove_command(address: str, manifest_path: str) -> None:
+    """Remove OWNER/SHELF from the manifest's shelves. Remove the entries that install
+    its packages first; the command lists them."""
+    m_path = Path(manifest_path)
+    try:
+        address = shelves.parse_address(address)
+        if not m_path.exists():
+            raise QuranPmError(f"No manifest found at {m_path}.")
+        content = m_path.read_text(encoding="utf-8")
+        manifest = parse_manifest_content(content.encode("utf-8"))
+        using = shelves.entries_using(manifest, address)
+        if using:
+            raise QuranPmError(
+                f"{', '.join(using)} still install(s) packages from {address}; remove those entries first."
+            )
+        if address not in manifest.shelves:
+            raise QuranPmError(f"{m_path.name} has no shelf {address}.")
+        m_path.write_text(shelves.remove_shelf(content, address), encoding="utf-8")
+    except QuranPmError as exc:
+        click.echo(f"Error: {exc.message}", err=True)
+        sys.exit(exc.exit_code)
+    click.echo(f"Removed the shelf {address} from {m_path}.")
 
 
 @cli.command("autoupdate", short_help="Add a GitHub Actions workflow that opens pull requests for asset updates.")
