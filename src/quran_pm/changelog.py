@@ -24,6 +24,7 @@ class Change:
     asset_name: str
     old_version: str | None
     new_version: str
+    shelf: str | None = None  # `<owner>/<shelf>` of a community package
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,18 +44,18 @@ class EntryNotes:
     versions: list[VersionNotes] = field(default_factory=list)
 
 
-def changes_between(old: dict[str, str], new: dict[str, tuple[str, str, str | None, str]]) -> list[Change]:
+def changes_between(old: dict[str, str], new: dict[str, tuple]) -> list[Change]:
     """The entries whose version changed, sorted by name.
 
     ``old`` maps entry name to the locked version; ``new`` maps entry name to
-    (version, slug, language, asset name) as the install resolved them.
+    (version, slug, language, asset name[, shelf]) as the install resolved them.
     """
     changes = []
     for name in sorted(new):
-        version, slug, language, asset_name = new[name]
+        version, slug, language, asset_name, *rest = new[name]
         previous = old.get(name)
         if previous != version:
-            changes.append(Change(name, slug, language, asset_name, previous, version))
+            changes.append(Change(name, slug, language, asset_name, previous, version, rest[0] if rest else None))
     return changes
 
 
