@@ -1,6 +1,6 @@
 [project]
 name = "quran-pm"
-version = "0.10.0"
+version = "0.11.0"
 description = "quran-pm, the Quran package manager: install and pin Quranic assets (mushafs, tafsirs, translations, fonts) from Itqan's Fanar registry in your project."
 readme = "README.md"
 license = "MIT"

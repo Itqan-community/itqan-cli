@@ -1,3 +1,18 @@
+## v0.11.0 (2026-12-09)
+
+### Feat
+
+- `quran-pm install --changelog-file PATH` writes a Markdown pull request description of what the
+  install changed: a table of the updated entries (from, to, gallery link) and the release notes of
+  every version in between, in English and Arabic, with withdrawn versions marked. It needs a
+  registry that has `POST /packages/changelog/`; with an older registry, or if the request fails,
+  it writes the table only and warns.
+- The workflow `quran-pm autoupdate` writes now uses that description for its pull requests.
+  Workflows written earlier keep their one-line description until `quran-pm autoupdate --force`
+  rewrites them.
+- `quran-pm migrate` no longer shows in the command list (it still works), and the notice about
+  old itqan names links to [MIGRATING.md](MIGRATING.md).
+
 ## v0.10.0 (2026-12-07)
 
 The first release as **quran-pm**, the Quran package manager. Install it as `quran-pm` from PyPI, npm
