@@ -134,6 +134,7 @@ def _run_install(
                 version=item.resolved_version,
                 asset=declared.asset if declared.asset != item.entry_name else None,
                 language=declared.language,
+                format=declared.format,
             )
 
         new_lockfile = AssetLockfile(
